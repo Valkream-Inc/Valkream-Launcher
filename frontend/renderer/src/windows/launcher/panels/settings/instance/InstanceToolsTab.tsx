@@ -243,7 +243,7 @@ function HashFolderTool() {
 function DepotVersionsTool() {
   const { t } = useTranslation();
   const [appId, setAppId] = useState("892970");
-  const [depotId, setDepotId] = useState("892971");
+  const [depotId, setDepotId] = useState("892972");
   const [platform, setPlatform] = useState<"windows" | "linux" | "macos">("windows");
   const [versionsText, setVersionsText] = useState("");
   const [ignoreText, setIgnoreText] = useState("");
