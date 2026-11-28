@@ -51,6 +51,7 @@ export const buildDepotArgs = (appId: number, depot: DepotOptions, outDir: strin
     "-os", os,
     "-dir", outDir,
     "-qr", // connexion par QR code (application mobile Steam) : aucun mot de passe saisi ici
+    "-remember-password", // mémorise la session : évite de rescanner le QR aux téléchargements suivants
     "-max-downloads", "8",
   ];
 };

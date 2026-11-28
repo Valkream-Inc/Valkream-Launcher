@@ -28,7 +28,7 @@ describe("arguments DepotDownloader", () => {
     const args = buildDepotArgs(892970, { id: 892971, manifest: "1234567890123456789" }, "/out", "windows");
     assert.deepEqual(args, [
       "-app", "892970", "-depot", "892971", "-manifest", "1234567890123456789",
-      "-os", "windows", "-dir", "/out", "-qr", "-max-downloads", "8",
+      "-os", "windows", "-dir", "/out", "-qr", "-remember-password", "-max-downloads", "8",
     ]);
     assert.ok(!args.includes("-password"));
     assert.ok(!args.includes("-username"));
