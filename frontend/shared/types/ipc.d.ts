@@ -23,6 +23,10 @@ import type {
   DepotInfo,
   ModsApi,
   ModsListResult,
+  DepotVersionResult,
+  DepotVersionsOutput,
+  DepotVersionsProgress,
+  DepotVersionsRequest,
   ToolsHashFileSummary,
   ToolsHashSummary,
   ToolsProgress,
@@ -82,6 +86,11 @@ export interface ElectronAPI {
   /** Choisit un dossier puis le hashe (même algorithme que le launcher). `null` si annulé. */
   toolsHashFolder(ignore: string[]): Promise<ToolsHashSummary | null>;
   toolsHashFile(ignore: string[]): Promise<ToolsHashFileSummary | null>;
+  toolsDepotVersions(request: DepotVersionsRequest): Promise<DepotVersionsOutput>;
+  toolsDepotCancel(): Promise<void>;
+  toolsDepotExport(results: DepotVersionResult[], snippet: string): Promise<{ output: string } | null>;
+  onToolsDepotProgress(callback: (data: DepotVersionsProgress) => void): void;
+  removeToolsDepotProgressListeners(): void;
   /** Écrit `hash.json` + `hash/` du dernier dossier hashé dans un dossier choisi. `null` si annulé. */
   toolsExportHash(ignore: string[]): Promise<{ output: string } | null>;
   /** Liste `Auteur-Nom-Version` (texte, JSON ou lien) → mods avec image, description et lien. `key` : chemin du tableau dans un JSON (ex : `dependencies`). Un lien de page Thunderstore donne le mod (+ ses dépendances si `withDependencies`, défaut oui). */

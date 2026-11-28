@@ -490,6 +490,49 @@ export interface InstanceInfos extends CheckInfosResult {}
 /* Outils admin                                                       */
 /* ------------------------------------------------------------------ */
 
+/** Version Steam (manifeste d'un depot) téléchargée puis hashée. */
+export interface DepotVersionResult {
+  /** Identifiant du manifeste du depot. */
+  manifest: string;
+  buildid?: string;
+  label?: string;
+  /** `hash` de l'entrée (latest.yml). */
+  hash: string;
+  fileCount: number;
+  totalBytes: number;
+  /** `hash.json` : `{ "chemin/relatif": sha256 }`. */
+  files: Record<string, string>;
+}
+
+/** Entrée de l'outil « versions Steam ». */
+export interface DepotVersionsRequest {
+  appId: number;
+  depotId: string;
+  os: "windows" | "linux" | "macos";
+  /** Une version par ligne : `manifeste [buildid] [libellé]`. */
+  versions: string;
+  ignore: string[];
+  entryName: string;
+  contentBase: string;
+}
+
+export interface DepotVersionsOutput {
+  results: DepotVersionResult[];
+  /** Entrées `depot_steam` prêtes à recopier dans le latest.yml. */
+  snippet: string;
+}
+
+/** Avancement de l'outil « versions Steam » (événement `tools:depot-progress`). */
+export interface DepotVersionsProgress {
+  index: number;
+  total: number;
+  manifest: string;
+  phase: "download" | "hash";
+  percent?: number;
+  line?: string;
+  step?: DepotStepName;
+}
+
 /** Hash d'un fichier isolé : manifeste (`kind: "manifest"`) ou fichier quelconque (sha256 des octets). */
 export interface ToolsHashFileSummary {
   file: string;

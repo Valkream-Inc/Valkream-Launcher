@@ -47,6 +47,12 @@ const electronAPI: ElectronAPI = {
   // outils admin
   toolsHashFolder: (ignore) => ipcRenderer.invoke("tools:hash-folder", ignore),
   toolsHashFile: (ignore) => ipcRenderer.invoke("tools:hash-file", ignore),
+  toolsDepotVersions: (request) => ipcRenderer.invoke("tools:depot-versions", request),
+  toolsDepotCancel: () => ipcRenderer.invoke("tools:depot-cancel"),
+  toolsDepotExport: (results, snippet) => ipcRenderer.invoke("tools:depot-export", results, snippet),
+  onToolsDepotProgress: (callback) =>
+    ipcRenderer.on("tools:depot-progress", (_event, data) => callback(data)),
+  removeToolsDepotProgressListeners: () => ipcRenderer.removeAllListeners("tools:depot-progress"),
   toolsExportHash: (ignore) => ipcRenderer.invoke("tools:export-hash", ignore),
   toolsModsList: (source, apiUrl, key, withDependencies, community) =>
     ipcRenderer.invoke(
