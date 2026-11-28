@@ -99,14 +99,14 @@ const CLEAN_SCROLLBAR_SX = {
 const ESC = String.fromCharCode(0x1b);
 const ANSI_ESCAPE_REGEX = new RegExp(`${ESC}\\[[0-9;]*[A-Za-z]`, "g");
 
-const sanitizeTerminalLine = (raw: string): string =>
+export const sanitizeTerminalLine = (raw: string): string =>
   raw
     .replace(ANSI_ESCAPE_REGEX, "")
     .replace(/\uFFFD/g, " ")
     .replace(/\r/g, "");
 
 /** Détection de secours si une ligne appartient à un QR code console. */
-const isQrLineFallback = (line: string): boolean => {
+export const isQrLineFallback = (line: string): boolean => {
   const trimmed = line.trim();
   if (trimmed.length < 10) return false;
   return /^[█▀▄▌▐■□#\s]+$/.test(line) && /[█▀▄▌▐■#]/.test(line);
@@ -195,7 +195,7 @@ const trimGrid = (grid: boolean[][]): boolean[][] => {
 };
 
 /** QR code de connexion redessiné en SVG (carrés pleins noirs sur fond blanc, marge symétrique de 2 modules). */
-const QrCode = ({ lines }: { lines: string[] }) => {
+export const QrCode = ({ lines }: { lines: string[] }) => {
   const { t } = useTranslation();
   const [zoomed, setZoomed] = useState(false);
   const parsed = qrModules(lines) ?? parseQrFallback(lines);

@@ -24,11 +24,13 @@ import {
   Typography,
 } from "@mui/material";
 import { enqueueSnackbar } from "notistack";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type {
   ModsApi,
   ModsListResult,
+  DepotVersionResult,
+  DepotVersionsProgress,
   ToolsHashFileSummary,
   ToolsHashSummary,
   ToolsProgress,
@@ -37,6 +39,12 @@ import type {
 import { useTranslation } from "react-i18next";
 import i18n from "../../../../../i18n";
 import { formatBytes } from "../../../../../i18n/format-bytes";
+import { isQrLine } from "../../../../../i18n/qr-block";
+import {
+  isQrLineFallback,
+  QrCode,
+  sanitizeTerminalLine,
+} from "../../home/component/buttons-bar/steam-source-dialog";
 import PagedList from "../component/paged-list/paged-list";
 import SettingsBox from "../component/settings-box/settings-box";
 import SettingsTitle from "../component/settings-title/settings-title";
@@ -222,6 +230,188 @@ function HashFolderTool() {
                 >
                   {t("tools.saveManifest")}
                 </Button>
+              </Box>
+            </>
+          )}
+        </Stack>
+      </SettingsBox>
+    </>
+  );
+}
+
+/** Versions Steam : télécharge chaque manifeste d'un depot (DepotDownloader), le hashe, génère le latest.yml. */
+function DepotVersionsTool() {
+  const { t } = useTranslation();
+  const [appId, setAppId] = useState("892970");
+  const [depotId, setDepotId] = useState("892971");
+  const [platform, setPlatform] = useState<"windows" | "linux" | "macos">("windows");
+  const [versionsText, setVersionsText] = useState("");
+  const [ignoreText, setIgnoreText] = useState("");
+  const [entryName, setEntryName] = useState("valheim");
+  const [contentBase, setContentBase] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<DepotVersionsProgress | null>(null);
+  const [log, setLog] = useState<string[]>([]);
+  const [qrLines, setQrLines] = useState<string[]>([]);
+  const qrRun = useRef<string[]>([]);
+  const [results, setResults] = useState<DepotVersionResult[]>([]);
+  const [snippet, setSnippet] = useState("");
+
+  useEffect(() => {
+    if (!busy) return;
+    window.electron_API.onToolsDepotProgress((data) => {
+      setProgress((previous) => ({ ...previous, ...data }) as DepotVersionsProgress);
+      if (data.line === undefined) return;
+      for (const raw of sanitizeTerminalLine(data.line).split("\n")) {
+        const line = raw.trimEnd();
+        if (isQrLine(line) || isQrLineFallback(line)) {
+          qrRun.current = [...qrRun.current, line];
+          setQrLines(qrRun.current);
+        } else if (line.trim()) {
+          qrRun.current = [];
+          setLog((previous) => [...previous, line].slice(-40));
+        }
+      }
+    });
+    return () => window.electron_API.removeToolsDepotProgressListeners();
+  }, [busy]);
+
+  const run = async () => {
+    setBusy(true);
+    setResults([]);
+    setSnippet("");
+    setLog([]);
+    setQrLines([]);
+    qrRun.current = [];
+    setProgress(null);
+    try {
+      const output = await window.electron_API.toolsDepotVersions({
+        appId: Number(appId),
+        depotId: depotId.trim(),
+        os: platform,
+        versions: versionsText,
+        ignore: lines(ignoreText),
+        entryName: entryName.trim(),
+        contentBase: contentBase.trim(),
+      });
+      setResults(output.results);
+      setSnippet(output.snippet);
+    } catch (error) {
+      fail(error);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const exportAll = async () => {
+    try {
+      const done = await window.electron_API.toolsDepotExport(results, snippet);
+      if (done) enqueueSnackbar(t("tools.exported", { output: done.output }), { variant: "success" });
+    } catch (error) {
+      fail(error);
+    }
+  };
+
+  const percent = progress?.percent;
+  return (
+    <>
+      <SettingsTitle warn={false}>{t("tools.depotTitle")}</SettingsTitle>
+      <SettingsBox warn={false}>
+        <Stack spacing={1.5} sx={{ width: "100%" }}>
+          <Typography variant="body2">{t("tools.depotHelp")}</Typography>
+          <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+            <TextField size="small" label="App ID" value={appId} onChange={(event) => setAppId(event.target.value)} />
+            <TextField size="small" label="Depot ID" value={depotId} onChange={(event) => setDepotId(event.target.value)} />
+            <TextField
+              select
+              size="small"
+              label={t("tools.depotOs")}
+              value={platform}
+              onChange={(event) => setPlatform(event.target.value as typeof platform)}
+              sx={{ minWidth: 130 }}
+            >
+              <MenuItem value="windows">Windows</MenuItem>
+              <MenuItem value="linux">Linux</MenuItem>
+              <MenuItem value="macos">macOS</MenuItem>
+            </TextField>
+          </Box>
+          <TextField
+            fullWidth
+            size="small"
+            multiline
+            minRows={4}
+            label={t("tools.depotVersions")}
+            placeholder={"5099988776655443322 17000000 0.221.12\n4088877665544332211 16500000 0.220.5"}
+            helperText={t("tools.depotVersionsHelp")}
+            value={versionsText}
+            onChange={(event) => setVersionsText(event.target.value)}
+          />
+          <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+            <TextField size="small" label={t("tools.depotEntry")} value={entryName} onChange={(event) => setEntryName(event.target.value)} />
+            <TextField
+              size="small"
+              sx={{ flex: 1, minWidth: 240 }}
+              label={t("tools.depotContentBase")}
+              placeholder="/games/Valheim-Valkream-v3/hash"
+              value={contentBase}
+              onChange={(event) => setContentBase(event.target.value)}
+            />
+          </Box>
+          <TextField
+            fullWidth
+            size="small"
+            multiline
+            minRows={2}
+            label={t("tools.ignoreLabel")}
+            value={ignoreText}
+            onChange={(event) => setIgnoreText(event.target.value)}
+          />
+          <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+            <Button variant="contained" disabled={busy || !versionsText.trim()} onClick={run}>
+              {busy ? t("tools.computing") : t("tools.depotRun")}
+            </Button>
+            {busy && <Button onClick={() => window.electron_API.toolsDepotCancel()}>{t("common.cancel")}</Button>}
+            <Button
+              disabled={!depotId.trim()}
+              onClick={() => window.open(`https://steamdb.info/depot/${encodeURIComponent(depotId.trim())}/manifests/`, "_blank")}
+            >
+              {t("tools.depotSteamDb")}
+            </Button>
+          </Box>
+          {busy && (
+            <Box sx={{ width: "100%" }} role="status" aria-live="polite">
+              <LinearProgress
+                variant={percent === undefined ? "indeterminate" : "determinate"}
+                value={percent}
+                sx={{ height: 8, borderRadius: 4 }}
+              />
+              {progress?.manifest && (
+                <Typography variant="caption" sx={{ display: "block", mt: 0.5 }}>
+                  {t("tools.depotProgress", {
+                    index: (progress.index ?? 0) + 1,
+                    total: progress.total ?? 1,
+                    manifest: progress.manifest,
+                    phase: t(progress.phase === "hash" ? "tools.depotPhaseHash" : "tools.depotPhaseDownload"),
+                  })}
+                </Typography>
+              )}
+              {qrLines.length > 0 && <QrCode lines={qrLines} />}
+              {log.length > 0 && (
+                <Typography component="pre" variant="caption" sx={{ m: 0, mt: 1, maxHeight: 120, overflow: "auto", whiteSpace: "pre-wrap", userSelect: "text" }}>
+                  {log.slice(-8).join("\n")}
+                </Typography>
+              )}
+            </Box>
+          )}
+          {snippet && (
+            <>
+              <Typography variant="body2">
+                {t("tools.depotDone", { count: results.length })}
+              </Typography>
+              <TextField fullWidth size="small" multiline minRows={6} maxRows={18} value={snippet} slotProps={{ input: { readOnly: true, sx: { fontFamily: "monospace", fontSize: 12 } } }} />
+              <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+                <Button onClick={() => copy(snippet, "latest.yml")}>{t("tools.depotCopy")}</Button>
+                <Button onClick={exportAll}>{t("tools.depotExport")}</Button>
               </Box>
             </>
           )}
@@ -499,6 +689,7 @@ export default function InstanceToolsTab() {
     <>
       <HashFolderTool />
       <HashFileTool />
+      <DepotVersionsTool />
       <ModsListTool />
     </>
   );
