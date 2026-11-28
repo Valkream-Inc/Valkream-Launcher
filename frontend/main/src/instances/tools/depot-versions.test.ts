@@ -7,6 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
+import type { DepotVersionResult } from "@shared/types";
 import type { DepotRunner } from "../install/depot/depot-runner.js";
 import {
   buildLatestSnippet,
@@ -81,7 +82,7 @@ describe("generateDepotVersions", () => {
 });
 
 describe("buildLatestSnippet / exportDepotVersions", () => {
-  const results = [
+  const results: DepotVersionResult[] = [
     { manifest: "111", buildid: "17", label: "0.221", hash: "ab", fileCount: 2, totalBytes: 10, files: { "a.txt": "h1" } },
     { manifest: "222", hash: "cd", fileCount: 1, totalBytes: 5, files: { "b.txt": "h2" } },
   ];
