@@ -21,6 +21,7 @@ import type { GamePlatform, RawOption, ReleaseConfig } from "@shared/types";
 import { isFetchableLink } from "./link.js";
 import type { ParamResolver } from "./ParamResolver.js";
 import { resolveVariants, type VariantContext } from "./variants.js";
+import { isObject } from "../../lib/format/guards.js";
 
 export const RELEASE_TIERS = ["game-base", "game-details"] as const;
 
@@ -45,12 +46,9 @@ const REQUIRED_OPTIONS = ["type", "content"] as const;
 
 type RawRecord = Record<string, unknown>;
 
-const isRecord = (value: unknown): value is RawRecord =>
-  value !== null && typeof value === "object" && !Array.isArray(value);
-
 /** Une table par plateforme : un objet dont TOUTES les clés sont des plateformes (ou `default`). */
 export const isPlatformTable = (value: unknown): value is Record<string, unknown> =>
-  isRecord(value) &&
+  isObject(value) &&
   Object.keys(value).length > 0 &&
   Object.keys(value).every((key) => PLATFORM_KEYS.includes(key));
 
@@ -63,7 +61,7 @@ export const pickPlatform = (value: unknown, platform: GamePlatform): unknown =>
  * proposée sur cette plateforme. Ne touche pas aux liens de données.
  */
 export const selectEntryPlatform = (entry: unknown, platform: GamePlatform): RawRecord | null => {
-  if (!isRecord(entry)) return entry as never;
+  if (!isObject(entry)) return entry as never;
 
   const selected: RawRecord = {};
   for (const [key, value] of Object.entries(entry)) {
@@ -90,7 +88,7 @@ const resolveEntryLinks = async (
   resolver: ParamResolver,
   prefix: string,
 ): Promise<{ entry: unknown; errors: string[] }> => {
-  if (!isRecord(entry)) return { entry, errors: [] };
+  if (!isObject(entry)) return { entry, errors: [] };
 
   const resolved: RawRecord = { ...entry };
   const errors: string[] = [];
@@ -135,14 +133,14 @@ export const flattenRelease = async (
   entryPaths: Readonly<Record<string, RawOption<string>>>,
   context: VariantContext = {},
 ): Promise<FlatRelease> => {
-  if (!isRecord(raw)) return { release: raw as ReleaseConfig, errors: [] };
+  if (!isObject(raw)) return { release: raw as ReleaseConfig, errors: [] };
 
   const release: RawRecord = { ...raw };
   const errors: string[] = [];
 
   for (const tier of RELEASE_TIERS) {
     const entries = raw[tier];
-    if (!isRecord(entries)) continue;
+    if (!isObject(entries)) continue;
 
     const flat: RawRecord = {};
     await Promise.all(
@@ -152,7 +150,7 @@ export const flattenRelease = async (
         if (selected === null) return; // non proposée sur cette plateforme
 
         // Le dossier d'installation est décidé par le main, jamais par le remote.
-        const declaredPath = isRecord(entry) ? entry.path : undefined;
+        const declaredPath = isObject(entry) ? entry.path : undefined;
         if (declaredPath !== undefined) {
           errors.push(`${prefix}.path : interdit dans le latest.yml (le dossier est décidé par la config main, entryPaths)`);
         }

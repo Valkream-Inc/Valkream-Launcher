@@ -484,7 +484,7 @@ export interface InstanceStatus {
 }
 
 /** Infos serveur / événement / maintenance d'une instance (`instances:infos`). */
-export interface InstanceInfos extends CheckInfosResult {}
+export type InstanceInfos = CheckInfosResult;
 
 /* ------------------------------------------------------------------ */
 /* Outils admin                                                       */

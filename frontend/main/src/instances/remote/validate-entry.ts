@@ -8,9 +8,9 @@
 import { isLocalContent, parseLocalContent } from "../install/files/local-content.js";
 import { isValidKey } from "../../lib/format/json-key.js";
 import { classifyLink, isFetchableLink, isPerPlatformContent } from "./link.js";
-import { isSafeRelativePath, isSafeSegment } from "../../lib/fs/paths.js";
+import { isSafeRelativePath } from "../../lib/fs/paths.js";
 import { isValidRange } from "../../lib/format/version.js";
-import { isNonEmptyString, isObject } from "./validate-common.js";
+import { isNonEmptyString, isObject, isSha256 } from "../../lib/format/guards.js";
 
 const ENTRY_TYPES = [
   "zip_url",
@@ -27,7 +27,6 @@ const isHashType = (type: string): boolean => type === "hash_url" || type === "s
 /** Types dont le jeu est un manifeste de hash fourni par Steam (et non hébergé). */
 const isSteamType = (type: string): boolean => type === "steam_library" || type === "depot_steam";
 
-const SHA256 = /^[a-f0-9]{64}$/i;
 const NEXUS_REFERENCE = /^[a-z0-9_]+-\d+-\d+$/; // jeu-idMod-idFichier
 const THUNDERSTORE_DEPENDENCY = /^[^-\s]+-[^-\s]+-[^\s]+$/; // Auteur-Nom-Version
 
@@ -69,7 +68,7 @@ const checkContentValue = (
     if (!isHashType(type)) return [`${where} : lien ou liste attendu`];
     return Object.entries(content).flatMap(([filePath, hash]) => [
       ...(isSafeRelativePath(filePath) ? [] : [`${where}.${filePath} : chemin invalide`]),
-      ...(typeof hash === "string" && SHA256.test(hash)
+      ...(isSha256(hash)
         ? []
         : [`${where}.${filePath} : sha256 attendu`]),
     ]);
@@ -139,7 +138,7 @@ export const checkEntry = (entry: unknown, where: string): string[] => {
   if (
     entry.hash !== undefined &&
     !isDataLink(entry.hash) &&
-    !(typeof entry.hash === "string" && SHA256.test(entry.hash))
+    !(isSha256(entry.hash))
   ) {
     errors.push(`${where}.hash : sha256 hexadécimal attendu`);
   }

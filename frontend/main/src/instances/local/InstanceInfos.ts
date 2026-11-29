@@ -26,6 +26,7 @@ import { variantContext } from "../remote/variant-context.js";
 import type { VariantContext } from "../remote/variants.js";
 import type { ParamResolver } from "../remote/ParamResolver.js";
 import { LocalizedError } from "../../lib/errors/localized-error.js";
+import { errorMessage } from "../../lib/format/guards.js";
 
 export interface InfosOptions {
   configs: readonly InstanceMainConfig[];
@@ -50,9 +51,6 @@ interface Cached {
 /** Clés définies d'un objet (une valeur `undefined` n'écrase pas la valeur par défaut). */
 const definedOnly = <T extends object>(value: T | undefined): Partial<T> =>
   Object.fromEntries(Object.entries(value ?? {}).filter(([, item]) => item !== undefined)) as Partial<T>;
-
-const messageOf = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
 
 export class InstanceInfos {
   private readonly cache = new Map<string, Cached>();
@@ -132,7 +130,7 @@ export class InstanceInfos {
       const { value } = await this.options.resolver.getJson<T>(param as string | T, context);
       return value && typeof value === "object" ? transform(value) : false;
     } catch (error) {
-      console.error(`Error getting ${label}:`, messageOf(error));
+      console.error(`Error getting ${label}:`, errorMessage(error));
       return false;
     }
   }

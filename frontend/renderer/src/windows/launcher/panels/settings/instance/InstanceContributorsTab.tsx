@@ -19,13 +19,15 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { InstanceReport } from "@shared/types";
 
 import { useGames } from "@/src/windows/launcher/context/games.context";
 import { localized } from "../../../../../i18n";
+import { searchSorted, sortByName, type SearchField } from "@/src/utils/search";
+import { usePagedList } from "@/src/utils/use-paged-list";
 import SettingsBox from "../component/settings-box/settings-box";
 import SettingsTitle from "../component/settings-title/settings-title";
 
@@ -36,87 +38,11 @@ const PAGE_SIZE = 24;
 const open = (url: string) =>
   window.electron_API.openLink(url).catch(console.error);
 
-const foldText = (value: string) =>
-  value
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase()
-    .trim();
-
-/**
- * Calcule un score de pertinence (>= 0) pour une requête sur une cible donnée.
- * 0 signifie aucune correspondance.
- */
-function scoreField(query: string, target: string, weight = 1): number {
-  if (!query || !target) return 0;
-
-  if (target === query) return 1000 * weight;
-  if (target.startsWith(query)) return 700 * weight;
-
-  const subIndex = target.indexOf(query);
-  if (subIndex !== -1) {
-    const boundaryBonus =
-      subIndex === 0 || /[\s\-_:/]/.test(target[subIndex - 1]) ? 120 : 0;
-    return (500 - Math.min(subIndex, 200) + boundaryBonus) * weight;
-  }
-
-  let qIdx = 0;
-  let score = 0;
-  let streak = 0;
-  let lastMatchIdx = -2;
-
-  for (let i = 0; i < target.length && qIdx < query.length; i++) {
-    if (target[i] === query[qIdx]) {
-      streak = i === lastMatchIdx + 1 ? streak + 1 : 1;
-      score += 25 + streak * 15;
-      if (i === 0 || /[\s\-_:/]/.test(target[i - 1])) {
-        score += 20;
-      }
-      lastMatchIdx = i;
-      qIdx++;
-    }
-  }
-
-  if (qIdx < query.length) return 0;
-
-  const compactnessBonus = Math.max(
-    0,
-    60 - Math.max(0, target.length - query.length),
-  );
-  return (score + compactnessBonus) * weight;
-}
-
-function rankContributor(person: ContributorItem, rawQuery: string): number {
-  const query = foldText(rawQuery);
-  if (!query) return 1;
-
-  const name = foldText(person.name ?? "");
-  const role = foldText((person.role ? localized(person.role) : "") ?? "");
-  const link = foldText(String(person.link ?? ""));
-
-  const nameScore = scoreField(query, name, 2);
-  const roleScore = scoreField(query, role, 1.3);
-  const linkScore = scoreField(query, link, 0.75);
-
-  const tokens = query.split(/\s+/).filter(Boolean);
-  if (tokens.length > 1) {
-    let tokenTotal = 0;
-    for (const token of tokens) {
-      const bestToken = Math.max(
-        scoreField(token, name, 2),
-        scoreField(token, role, 1.3),
-        scoreField(token, link, 0.75),
-      );
-      if (bestToken === 0) {
-        return Math.max(nameScore, roleScore, linkScore);
-      }
-      tokenTotal += bestToken;
-    }
-    return Math.max(nameScore, roleScore, linkScore, tokenTotal * 1.1);
-  }
-
-  return Math.max(nameScore, roleScore, linkScore);
-}
+const contributorFields = (person: ContributorItem): SearchField[] => [
+  { text: person.name ?? "", weight: 2 },
+  { text: (person.role ? localized(person.role) : "") ?? "", weight: 1.3 },
+  { text: String(person.link ?? ""), weight: 0.75 },
+];
 
 export default function InstanceContributorsTab({
   report,
@@ -127,56 +53,9 @@ export default function InstanceContributorsTab({
   const { actualChannel: channel } = useGames();
   const { contributors } = report;
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
-  const listRef = useRef<HTMLDivElement | null>(null);
-  const prevPageRef = useRef<number | null>(null);
-
-  // Ordre alphabétique ; une recherche classe d'abord par pertinence, puis alphabétiquement
-  const sortedContributors = useMemo(
-    () => [...contributors].sort((a, b) => (a.name ?? "").localeCompare(b.name ?? "", undefined, { sensitivity: "base", numeric: true })),
-    [contributors],
-  );
-
-  const filteredContributors = useMemo(() => {
-    const trimmed = search.trim();
-    if (!trimmed) return sortedContributors;
-
-    return sortedContributors
-      .map((person, index) => ({
-        person,
-        index,
-        score: rankContributor(person, trimmed),
-      }))
-      .filter((entry) => entry.score > 0)
-      .sort((a, b) => b.score - a.score || a.index - b.index)
-      .map((entry) => entry.person);
-  }, [sortedContributors, search]);
-
-  useEffect(() => {
-    setPage(1);
-  }, [search, contributors]);
-
-  const pageCount = Math.max(
-    1,
-    Math.ceil(filteredContributors.length / PAGE_SIZE),
-  );
-  const safePage = Math.min(page, pageCount);
-
-  useEffect(() => {
-    if (prevPageRef.current !== null && prevPageRef.current !== safePage) {
-      listRef.current?.scrollTo({ top: 0, behavior: "smooth" });
-    }
-    prevPageRef.current = safePage;
-  }, [safePage]);
-
-  const visibleContributors = useMemo(
-    () =>
-      filteredContributors.slice(
-        (safePage - 1) * PAGE_SIZE,
-        safePage * PAGE_SIZE,
-      ),
-    [filteredContributors, safePage],
-  );
+  const sortedContributors = useMemo(() => sortByName(contributors, (item) => item.name), [contributors]);
+  const filteredContributors = useMemo(() => searchSorted(sortedContributors, search, contributorFields), [sortedContributors, search]);
+  const { visible: visibleContributors, page: safePage, pageCount, setPage, listRef } = usePagedList(filteredContributors, PAGE_SIZE, [search, contributors]);
 
   // Titre stable : évite de faire varier la largeur du titre quand on filtre
   const totalDigits = String(contributors.length).length;
