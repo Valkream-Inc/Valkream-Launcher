@@ -177,7 +177,9 @@ class LauncherBuilder {
               createDesktopShortcut: true,
               createStartMenuShortcut: true,
               runAfterFinish: true,
-              deleteAppDataOnUninstall: true,
+              // Désactivé : installer.nsh supprime lui-même les données, et seulement lors d'une désinstallation
+              // interactive (jamais lors d'une réinstallation par-dessus).
+              deleteAppDataOnUninstall: false,
               removeDefaultUninstallWelcomePage: false,
               perMachine: false,
               include: "./installer.nsh",
