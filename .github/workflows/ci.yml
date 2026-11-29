@@ -33,4 +33,7 @@ jobs:
 
       - run: yarn typecheck
 
+      # Le build de production (Vite + compilation du main) doit passer à chaque PR, pas seulement à la release
+      - run: yarn build:compile
+
       - run: yarn lint
