@@ -38,7 +38,7 @@ Seules les tâches **ouvertes** sont listées. Légende : (+) petit · (++) moye
 
 - [ ] (++) Tests du renderer (contexts, `InstanceSettings`, `InstanceButton`) avec Testing Library.
 - [ ] (++) Tests de bout en bout (Playwright + Electron) sur le backend de dev : installation, mise à jour, réparation.
-- [ ] (+) Découper `launcher-ipc` / `instance-ipc` par domaine et typer les canaux IPC de bout en bout (`shared/types/ipc.d.ts`).
+- [ ] (+) Découper `launcher-ipc` / `instance-ipc` par domaine (`admin-tools-ipc` est déjà séparé de l'outil Versions Steam) et typer les canaux IPC de bout en bout (`shared/types/ipc.d.ts`).
 - [ ] (+) Fenêtres Electron : activer `sandbox` et une CSP plus stricte.
 - [ ] (+) `yarn audit` en CI (Dependabot est configuré).
 - [ ] (+) Nombres et unités (« Mo ») de la progression : localiser le format.
@@ -54,7 +54,6 @@ Seules les tâches **ouvertes** sont listées. Légende : (+) petit · (++) moye
 
 ### Performance
 
-- [ ] (++) Fond 3D : réduire la définition et le nombre de particules selon la machine (`navigator.hardwareConcurrency`), pause quand la fenêtre est masquée ou minimisée.
 - [ ] (+) Vidéos des jeux : poster + chargement différé, formats plus légers (WebM/AV1) pour alléger l'installeur (les 3 vidéos et 2 modèles 3D pèsent le plus).
 - [ ] (+) Mesurer le temps de démarrage (fenêtre visible, premier panneau) et le garder sous un budget vérifié dans la CI.
 - [ ] (+) Analyseur de bundle Vite (`rollup-plugin-visualizer`) pour repérer les modules lourds du renderer (MUI icons importés un par un).
