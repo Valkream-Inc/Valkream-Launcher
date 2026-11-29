@@ -3,14 +3,14 @@
  * @license MIT-NC
  *
  * Téléchargement DepotDownloader d'une instance : état (étape, pourcentage, QR code, journal), annulation,
- * information préalable (acceptée une fois) et relance de l'installation à la fin.
+ * relance de l'installation à la fin.
  */
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { notify } from "@/src/utils/notify";
-import type { Channel, DepotInfo, DepotStepName, InstanceId } from "@shared/types";
+import type { Channel, DepotStepName, InstanceId } from "@shared/types";
 
 import { ipcErrorMessage } from "../../../../../../i18n/ipc-error";
 import { cleanLines, isAnyQrLine } from "./steam-terminal";
@@ -24,18 +24,9 @@ export interface DepotRunState {
 
 /** Lignes gardées à l'écran : assez pour le QR code et l'historique récent. */
 const MAX_LINES = 80;
-const INFO_KEY = "valkream.depot-info-accepted";
 
 /** Étapes avant le début du téléchargement : rien ne peut avancer seul (outil, QR code à scanner). */
 const BEFORE_DOWNLOAD: ReadonlySet<DepotStepName | null> = new Set(["tool-verify", "tool-download", "tool-extract", "login", null]);
-
-const infoAccepted = (): boolean => {
-  try {
-    return localStorage.getItem(INFO_KEY) === "1";
-  } catch {
-    return false;
-  }
-};
 
 interface Options {
   instanceId: InstanceId;
@@ -53,7 +44,6 @@ export function useDepotRun({ instanceId, channel, onDepotState, onRetry }: Opti
   const [step, setStep] = useState<DepotStepName | null>(null);
   const [qrLines, setQrLines] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [info, setInfo] = useState<DepotInfo | null>(null);
   const qrRun = useRef<string[]>([]);
   const mounted = useRef(true);
   // Dernier `onRetry` : appelé même si le popup a été démonté entre-temps (la suite de l'installation ne doit pas se perdre)
@@ -130,26 +120,6 @@ export function useDepotRun({ instanceId, channel, onDepotState, onRetry }: Opti
     }
   };
 
-  /** Premier lancement : l'information sur DepotDownloader est montrée une fois. */
-  const ask = async () => {
-    if (infoAccepted()) return start();
-    try {
-      setInfo(await window.electron_API.getDepotInfo(instanceId, channel));
-    } catch (err) {
-      setError(ipcErrorMessage(err));
-    }
-  };
-
-  const acceptInfo = () => {
-    try {
-      localStorage.setItem(INFO_KEY, "1");
-    } catch {
-      /* stockage indisponible : l'écran sera réaffiché */
-    }
-    setInfo(null);
-    void start();
-  };
-
   const cancel = () => window.electron_API.cancelDepotDownload(instanceId, channel);
 
   // Avant la fin de la connexion, fermer le popup arrête le téléchargement ; ensuite il est seulement masqué.
@@ -162,7 +132,7 @@ export function useDepotRun({ instanceId, channel, onDepotState, onRetry }: Opti
   };
 
   return {
-    running, lines, percent, step, qrLines, error, info, beforeDownload,
-    setError, dismissInfo: () => setInfo(null), ask, acceptInfo, cancel, stopIfBeforeDownload,
+    running, lines, percent, step, qrLines, error, beforeDownload,
+    setError, start, cancel, stopIfBeforeDownload,
   };
 }
