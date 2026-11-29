@@ -42,7 +42,7 @@ const open = (url: string) =>
 const modFields = (mod: ModItem): SearchField[] => [
   { text: mod.name ?? "", weight: 2 },
   { text: String(mod.id ?? ""), weight: 1.2 },
-  { text: mod.description ? localized(mod.description) : "", weight: 0.75 },
+  { text: (mod.description ? localized(mod.description) : "") ?? "", weight: 0.75 },
 ];
 
 export default function InstanceModsTab({

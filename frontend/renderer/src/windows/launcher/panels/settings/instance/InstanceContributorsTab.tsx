@@ -40,7 +40,7 @@ const open = (url: string) =>
 
 const contributorFields = (person: ContributorItem): SearchField[] => [
   { text: person.name ?? "", weight: 2 },
-  { text: person.role ? localized(person.role) : "", weight: 1.3 },
+  { text: (person.role ? localized(person.role) : "") ?? "", weight: 1.3 },
   { text: String(person.link ?? ""), weight: 0.75 },
 ];
 
