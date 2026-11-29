@@ -25,7 +25,7 @@ import { ensureSteamRunning, isSteamRunning } from "../instances/local/steam/ste
 import { cancelSync, runSync } from "./sync-registry.js";
 import { clearGameSourceDir, writeGameSourceDir } from "../instances/install/game-source.js";
 import { LocalizedError } from "../lib/errors/localized-error.js";
-import { assertNotMoving, resolve } from "./instance-ipc-common.js";
+import { assertNotMoving, resolve, listDeprecated } from "./instance-ipc-common.js";
 import registerInstanceDepotIpc from "./instance-depot-ipc.js";
 import registerInstanceUninstallIpc from "./instance-uninstall-ipc.js";
 

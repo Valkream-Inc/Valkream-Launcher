@@ -10,7 +10,8 @@ import type { Channel, GamePlatform } from "@shared/types";
 import DirsManager from "../core/dirs.js";
 import instancesConfig from "../instances/instances.config.js";
 import { installLocations } from "../instances/local/instance-paths.js";
-import { getInstanceInstaller } from "../instances/services.js";
+import { deprecatedInstalls, scanInstalledInstances } from "../instances/local/installed-scan.js";
+import { getInstanceInstaller, getInstanceRegistry } from "../instances/services.js";
 import { LocalizedError } from "../lib/errors/localized-error.js";
 import { isMovingGamesRoot } from "../lib/fs/games-root.js";
 import { isSyncRunning } from "./sync-registry.js";
@@ -48,3 +49,11 @@ export const assertIdle = (installDir: string): void => {
     throw new LocalizedError("install.alreadyRunning");
   }
 };
+
+/** Installations que le launcher ne propose plus (id retiré, instance désactivée, canal supprimé). */
+export const listDeprecated = async () =>
+  deprecatedInstalls(
+    scanInstalledInstances(DirsManager.gamesRoot()),
+    new Set(instancesConfig.map((item) => item.id)),
+    await getInstanceRegistry().list(),
+  );

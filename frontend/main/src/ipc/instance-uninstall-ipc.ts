@@ -9,22 +9,12 @@ import fs from "fs";
 import path from "path";
 import { ipcMain } from "electron";
 import type { Channel } from "@shared/types";
-import instancesConfig from "../instances/instances.config.js";
-import { getInstanceInfos, getInstanceRegistry } from "../instances/services.js";
+import { getInstanceInfos } from "../instances/services.js";
 import { instanceRootPath } from "../lib/fs/paths.js";
 import { removeTreeWithProgress } from "../lib/fs/remove-progress.js";
-import { deprecatedInstalls, scanInstalledInstances } from "../instances/local/installed-scan.js";
 import DirsManager from "../core/dirs.js";
 import { LocalizedError } from "../lib/errors/localized-error.js";
-import { assertIdle, assertNotMoving, isChannel, resolve } from "./instance-ipc-common.js";
-
-/** Installations que le launcher ne propose plus (id retiré, instance désactivée, canal supprimé). */
-const listDeprecated = async () =>
-  deprecatedInstalls(
-    scanInstalledInstances(DirsManager.gamesRoot()),
-    new Set(instancesConfig.map((item) => item.id)),
-    await getInstanceRegistry().list(),
-  );
+import { assertIdle, assertNotMoving, isChannel, listDeprecated, resolve } from "./instance-ipc-common.js";
 
 /** Supprime un dossier d'installation en prévenant le renderer (`instances:uninstall-progress`, ~10 fois / s). */
 const removeWithProgress = async (
