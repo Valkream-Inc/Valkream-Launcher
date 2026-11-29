@@ -54,6 +54,12 @@ describe("téléchargement", () => {
     tool: "tool", runner, appId: 7, depot: { id: 8, manifest: "9" }, installDir: dir, os: "linux" as const, ...extra,
   });
 
+  it("sans plateforme (outil admin) : pas de -os", () => {
+    const args = buildDepotArgs(7, { id: 8, manifest: "9" }, "/out");
+    assert.ok(!args.includes("-os"));
+    assert.ok(args.includes("-remember-password"));
+  });
+
   it("lance le runner, relaie les lignes et le pourcentage, retourne le dossier", async () => {
     const lines: string[] = [];
     const percents: number[] = [];
