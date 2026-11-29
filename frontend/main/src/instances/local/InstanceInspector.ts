@@ -36,6 +36,7 @@ import { loadEntryContent } from "../install/files/local-content.js";
 import { flattenRelease, RELEASE_TIERS } from "../remote/release-options.js";
 import { validateReleaseConfig } from "../remote/validate.js";
 import { LocalizedError } from "../../lib/errors/localized-error.js";
+import { errorMessage } from "../../lib/format/guards.js";
 
 export interface InspectorOptions {
   configs: readonly InstanceMainConfig[];
@@ -61,9 +62,6 @@ export interface LoadedInstance {
 }
 
 export const TIERS: readonly ReleaseTier[] = RELEASE_TIERS;
-
-const messageOf = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
 
 export class InstanceInspector {
   constructor(private readonly options: InspectorOptions) {}
@@ -122,7 +120,7 @@ export class InstanceInspector {
       ];
       loaded.release = flat.release;
     } catch (error) {
-      errors.push(`latest : ${messageOf(error)}`);
+      errors.push(`latest : ${errorMessage(error)}`);
     }
     return loaded;
   }
@@ -217,7 +215,7 @@ export class InstanceInspector {
           item !== null && typeof item === "object" && typeof (item as T).name === "string",
       );
     } catch (error) {
-      errors.push(`${label} : ${messageOf(error)}`);
+      errors.push(`${label} : ${errorMessage(error)}`);
       return [];
     }
   }
@@ -241,7 +239,7 @@ export class InstanceInspector {
       row.files = diff;
       if (diff.missing.length > 0 || diff.changed.length > 0) row.status = "modified";
     } catch (error) {
-      row.errors.push(`vérification : ${messageOf(error)}`);
+      row.errors.push(`vérification : ${errorMessage(error)}`);
     }
   }
 }
