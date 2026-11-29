@@ -20,13 +20,15 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { InstanceReport } from "@shared/types";
 
 import { useGames } from "@/src/windows/launcher/context/games.context";
 import { localized } from "../../../../../i18n";
+import { searchSorted, sortByName, type SearchField } from "@/src/utils/search";
+import { usePagedList } from "@/src/utils/use-paged-list";
 import SettingsBox from "../component/settings-box/settings-box";
 import SettingsTitle from "../component/settings-title/settings-title";
 
@@ -37,89 +39,11 @@ const PAGE_SIZE = 10;
 const open = (url: string) =>
   window.electron_API.openLink(url).catch(console.error);
 
-const foldText = (value: string) =>
-  value
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase()
-    .trim();
-
-/**
- * Calcule un score de pertinence (>= 0) pour une requête sur une cible donnée.
- * 0 signifie aucune correspondance.
- */
-function scoreField(query: string, target: string, weight = 1): number {
-  if (!query || !target) return 0;
-
-  if (target === query) return 1000 * weight;
-  if (target.startsWith(query)) return 700 * weight;
-
-  const subIndex = target.indexOf(query);
-  if (subIndex !== -1) {
-    const boundaryBonus =
-      subIndex === 0 || /[\s\-_:/]/.test(target[subIndex - 1]) ? 120 : 0;
-    return (500 - Math.min(subIndex, 200) + boundaryBonus) * weight;
-  }
-
-  let qIdx = 0;
-  let score = 0;
-  let streak = 0;
-  let lastMatchIdx = -2;
-
-  for (let i = 0; i < target.length && qIdx < query.length; i++) {
-    if (target[i] === query[qIdx]) {
-      streak = i === lastMatchIdx + 1 ? streak + 1 : 1;
-      score += 25 + streak * 15;
-      if (i === 0 || /[\s\-_:/]/.test(target[i - 1])) {
-        score += 20;
-      }
-      lastMatchIdx = i;
-      qIdx++;
-    }
-  }
-
-  if (qIdx < query.length) return 0;
-
-  const compactnessBonus = Math.max(
-    0,
-    60 - Math.max(0, target.length - query.length),
-  );
-  return (score + compactnessBonus) * weight;
-}
-
-function rankMod(mod: ModItem, rawQuery: string): number {
-  const query = foldText(rawQuery);
-  if (!query) return 1;
-
-  const name = foldText(mod.name ?? "");
-  const description = foldText(
-    (mod.description ? localized(mod.description) : "") ?? "",
-  );
-  const id = foldText(String(mod.id ?? ""));
-
-  const nameScore = scoreField(query, name, 2);
-  const idScore = scoreField(query, id, 1.2);
-  const descScore = scoreField(query, description, 0.75);
-
-  const tokens = query.split(/\s+/).filter(Boolean);
-  if (tokens.length > 1) {
-    let tokenTotal = 0;
-    for (const token of tokens) {
-      const bestToken = Math.max(
-        scoreField(token, name, 2),
-        scoreField(token, id, 1.2),
-        scoreField(token, description, 0.75),
-      );
-      if (bestToken === 0) {
-        return Math.max(nameScore, idScore, descScore);
-      }
-      tokenTotal += bestToken;
-    }
-    return Math.max(nameScore, idScore, descScore, tokenTotal * 1.1);
-  }
-
-  return Math.max(nameScore, idScore, descScore);
-}
+const modFields = (mod: ModItem): SearchField[] => [
+  { text: mod.name ?? "", weight: 2 },
+  { text: String(mod.id ?? ""), weight: 1.2 },
+  { text: mod.description ? localized(mod.description) : "", weight: 0.75 },
+];
 
 export default function InstanceModsTab({
   report,
@@ -130,49 +54,9 @@ export default function InstanceModsTab({
   const { actualChannel: channel } = useGames();
   const { mods } = report;
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
-  const listRef = useRef<HTMLDivElement | null>(null);
-  const prevPageRef = useRef<number | null>(null);
-
-  // Ordre alphabétique ; une recherche classe d'abord par pertinence, puis alphabétiquement
-  const sortedMods = useMemo(
-    () => [...mods].sort((a, b) => (a.name ?? "").localeCompare(b.name ?? "", undefined, { sensitivity: "base", numeric: true })),
-    [mods],
-  );
-
-  const filteredMods = useMemo(() => {
-    const trimmed = search.trim();
-    if (!trimmed) return sortedMods;
-
-    return sortedMods
-      .map((mod, index) => ({
-        mod,
-        index,
-        score: rankMod(mod, trimmed),
-      }))
-      .filter((entry) => entry.score > 0)
-      .sort((a, b) => b.score - a.score || a.index - b.index)
-      .map((entry) => entry.mod);
-  }, [sortedMods, search]);
-
-  useEffect(() => {
-    setPage(1);
-  }, [search, mods]);
-
-  const pageCount = Math.max(1, Math.ceil(filteredMods.length / PAGE_SIZE));
-  const safePage = Math.min(page, pageCount);
-
-  useEffect(() => {
-    if (prevPageRef.current !== null && prevPageRef.current !== safePage) {
-      listRef.current?.scrollTo({ top: 0, behavior: "smooth" });
-    }
-    prevPageRef.current = safePage;
-  }, [safePage]);
-
-  const visibleMods = useMemo(
-    () => filteredMods.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
-    [filteredMods, safePage],
-  );
+  const sortedMods = useMemo(() => sortByName(mods, (item) => item.name), [mods]);
+  const filteredMods = useMemo(() => searchSorted(sortedMods, search, modFields), [sortedMods, search]);
+  const { visible: visibleMods, page: safePage, pageCount, setPage, listRef } = usePagedList(filteredMods, PAGE_SIZE, [search, mods]);
 
   // Titre stable : évite de faire varier la largeur du titre quand on filtre
   const totalDigits = String(mods.length).length;

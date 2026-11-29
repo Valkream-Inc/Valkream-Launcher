@@ -13,6 +13,7 @@ import path from "path";
 
 import type { InstanceSettingValue } from "@shared/types";
 import { LocalizedError } from "../../../lib/errors/localized-error.js";
+import { isObject } from "../../../lib/format/guards.js";
 
 export interface InstalledEntry {
   version: string;
@@ -49,9 +50,6 @@ const writeJsonFile = (filePath: string, data: unknown): void => {
   fs.writeFileSync(temporary, JSON.stringify(data, null, 2));
   fs.renameSync(temporary, filePath);
 };
-
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  value !== null && typeof value === "object" && !Array.isArray(value);
 
 export const readInstallState = (installDir: string): InstallState => {
   const raw = readJsonFile(path.join(installDir, STATE_FILE));

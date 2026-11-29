@@ -44,7 +44,6 @@ export const mapLimited = async <T, R>(
   const results = new Array<R>(items.length);
   let next = 0;
   let nextStart = 0; // horodatage du prochain départ autorisé
-  console.log(concurrency, intervalMs, retries, backoffMs, maxWaitMs);
   const run = async (item: T, index: number): Promise<R> => {
     for (let attempt = 0; ; attempt++) {
       // Départs espacés (la file d'attente est partagée entre les travailleurs)
