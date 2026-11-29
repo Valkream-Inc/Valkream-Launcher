@@ -8,7 +8,7 @@
 import { isLocalContent, parseLocalContent } from "../install/files/local-content.js";
 import { isValidKey } from "../../lib/format/json-key.js";
 import { classifyLink, isFetchableLink, isPerPlatformContent } from "./link.js";
-import { isSafeRelativePath, isSafeSegment } from "../../lib/fs/paths.js";
+import { isSafeRelativePath } from "../../lib/fs/paths.js";
 import { isValidRange } from "../../lib/format/version.js";
 import { isNonEmptyString, isObject, isSha256 } from "../../lib/format/guards.js";
 

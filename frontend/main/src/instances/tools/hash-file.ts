@@ -18,7 +18,7 @@ import { isSha256 } from "../../lib/format/guards.js";
 /** Lit un manifeste (BOM toléré) ; `null` si le fichier n'en est pas un. */
 export const readManifest = (text: string): Manifest | null => {
   try {
-    const value: unknown = JSON.parse(text.replace(/^﻿/, ""));
+    const value: unknown = JSON.parse(text.replace(/^\uFEFF/, ""));
     if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
     const entries = Object.entries(value as Record<string, unknown>);
     if (entries.length === 0) return null;

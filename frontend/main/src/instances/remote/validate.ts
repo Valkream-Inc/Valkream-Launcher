@@ -17,13 +17,10 @@ import type {
   RemoteIndex,
 } from "@shared/types";
 
-import { isLocalContent, parseLocalContent } from "../install/files/local-content.js";
-import { isValidKey } from "../../lib/format/json-key.js";
 import { allVariantContexts, resolveVariants, type VariantContext } from "./variants.js";
-import { classifyLink, isFetchableLink, isPerPlatformContent } from "./link.js";
+import { isSafeSegment } from "../../lib/fs/paths.js";
+import { isFetchableLink } from "./link.js";
 import { RELEASE_TIERS } from "./release-options.js";
-import { isSafeRelativePath, isSafeSegment } from "../../lib/fs/paths.js";
-import { isValidRange } from "../../lib/format/version.js";
 import { isNonEmptyString, isObject } from "./validate-common.js";
 import { checkEntry } from "./validate-entry.js";
 

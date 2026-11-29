@@ -3,11 +3,10 @@
  * @license MIT-NC
  */
 
-import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Box,
   Button,
-  Card,
   CardActionArea,
   Chip,
   Grid,
@@ -15,8 +14,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { styled } from "@mui/material/styles";
-import type { DeprecatedInstall, LauncherTheme } from "@shared/types";
+import type { DeprecatedInstall } from "@shared/types";
 import { describeError, notify, shortNotice } from "@/src/utils/notify";
 import UninstallDialog from "../../component/uninstall-dialog/uninstall-dialog";
 import { enqueueSnackbar } from "notistack";
@@ -33,9 +31,7 @@ import { usePanels } from "../../context/panels.context";
 import { useTheme } from "../../context/theme.context";
 import type {
   FuzzyMatchResult,
-  GameCardProps,
   GameEntry,
-  SearchColors,
 } from "./choose-games.types";
 import { useTranslation } from "react-i18next";
 import iconWithName from "../../../../assets/icon/Valkream-icon-with-name.png";

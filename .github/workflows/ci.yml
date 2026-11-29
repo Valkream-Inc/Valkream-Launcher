@@ -33,6 +33,4 @@ jobs:
 
       - run: yarn typecheck
 
-      # Le lint ne bloque pas encore (dette existante)
       - run: yarn lint
-        continue-on-error: true

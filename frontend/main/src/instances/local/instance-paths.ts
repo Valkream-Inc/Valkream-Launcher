@@ -6,8 +6,6 @@
  * Module pur côté Electron (le chemin racine est injecté).
  */
 
-import path from "path";
-
 import type { Channel, GamePlatform } from "@shared/types";
 
 import type { InstanceMainConfig } from "../instances.types.js";

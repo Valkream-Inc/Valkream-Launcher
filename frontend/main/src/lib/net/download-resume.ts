@@ -52,7 +52,7 @@ export const rememberPartial = (destPath: string, url: string, validator?: strin
  * et validateur à envoyer dans `If-Range`.
  */
 export const resumePoint = (destPath: string, url: string): { offset: number; validator?: string } => {
-  let size = 0;
+  let size: number;
   try {
     const stat = fs.statSync(destPath);
     size = stat.isFile() ? stat.size : 0;

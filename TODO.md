@@ -7,7 +7,7 @@ Seules les tâches **ouvertes** sont listées. Légende : (+) petit · (++) moye
 - [ ] Lancer le **build à blanc** (Actions → *Launcher Build* → *Run workflow*), télécharger l'artefact `launcher-dry-run` et tester les installeurs sur Windows (la version est désormais `3.0.0-beta.1`, SemVer valide).
 - [ ] Vérifier le workflow *Launcher Build* sur `main` après correction (corepack) : première exécution complète jamais observée (NSIS, `check:build`, `check:runtime`, assets de release).
 - [ ] Faire un parcours complet sur une machine Windows propre : installation du launcher, mise à jour depuis la version précédente, installation d'un jeu, désinstallation.
-- [ ] Rendre le lint bloquant en CI (ou le traiter) et lancer `check:build` / `check:runtime` en CI sur les pull requests.
+- [ ] Lancer `check:build` / `check:runtime` en CI sur les pull requests (le lint est désormais bloquant).
 
 ## À faire avant la prochaine release
 
@@ -40,7 +40,7 @@ Seules les tâches **ouvertes** sont listées. Légende : (+) petit · (++) moye
 - [ ] (++) Tests de bout en bout (Playwright + Electron) sur le backend de dev : installation, mise à jour, réparation.
 - [ ] (+) Découper `launcher-ipc` / `instance-ipc` par domaine et typer les canaux IPC de bout en bout (`shared/types/ipc.d.ts`).
 - [ ] (+) Fenêtres Electron : activer `sandbox` et une CSP plus stricte.
-- [ ] (+) `yarn audit` / Dependabot.
+- [ ] (+) `yarn audit` en CI (Dependabot est configuré).
 - [ ] (+) Nombres et unités (« Mo ») de la progression : localiser le format.
 
 ## Propositions (à trier)
@@ -63,7 +63,6 @@ Seules les tâches **ouvertes** sont listées. Légende : (+) petit · (++) moye
 
 - [ ] (+) CI : lancer `yarn check:build` et `yarn check:runtime` sur chaque PR (aujourd'hui seulement dans le workflow de build).
 - [ ] (++) Signature de code Windows de l'installeur (SmartScreen) et publication automatique des notes de version.
-- [ ] (+) Dependabot / Renovate groupé (renderer, outils de build, main) pour garder un `yarn.lock` à jour.
 - [ ] (+) `yarn knip` (ou équivalent) en CI : détecte fichiers, exports et dépendances inutilisés avant qu'ils s'accumulent.
 
 ### Documentation
