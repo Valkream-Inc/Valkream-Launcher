@@ -134,7 +134,7 @@ describe("InstanceInstaller", () => {
     // Un téléchargement très bavard : 300 événements d'affilée
     world.io.download = async (url, destination, signal, onProgress) => {
       for (let i = 1; i <= 300; i++) {
-        onProgress?.({ processedBytes: `${i}`, totalBytes: "300", percent: Math.min(99, i % 100), speed: "1" });
+        onProgress?.({ processedBytes: i, totalBytes: 300, percent: Math.min(99, i % 100), speed: 1 });
       }
       return original(url, destination, signal, onProgress);
     };

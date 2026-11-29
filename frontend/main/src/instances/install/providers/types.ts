@@ -15,13 +15,8 @@ import type { ArchiveCache } from "./archive-cache.js";
 import type { HashCache } from "../files/hash-cache.js";
 import type { UpdatePlan } from "../files/preserve.js";
 
-/** Progression d'un téléchargement : valeurs déjà formatées pour l'affichage. */
-export type TransferProgress = Pick<ProgressData, "processedBytes" | "totalBytes" | "percent" | "speed"> & {
-  /** Octets traités (valeur brute) : sert à additionner plusieurs fichiers en une progression globale. */
-  processed?: number;
-  /** Taille totale (valeur brute) quand elle est connue : permet un vrai pourcentage et « x Go / y Go ». */
-  total?: number;
-};
+/** Progression d'un téléchargement : octets bruts (le renderer les formate dans la langue courante). */
+export type TransferProgress = Pick<ProgressData, "processedBytes" | "totalBytes" | "approximate" | "percent" | "speed">;
 
 export interface InstallIO {
   /** Télécharge `url` vers `destination` (crée les dossiers parents). */

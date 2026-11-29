@@ -10,7 +10,6 @@ import fs from "fs";
 import path from "path";
 
 import { assertArchiveWithinLimits } from "../../lib/archive/archive-limits.js";
-import { formatBytes } from "../../lib/format/format-bytes.js";
 import { normalizeRelative } from "../../lib/format/patterns.js";
 import { isPathInside } from "../../lib/fs/paths.js";
 import { downloadFile } from "../../lib/net/download-file.js";
@@ -27,12 +26,10 @@ export const realInstallIO: InstallIO = {
       destination,
       (processed, total, percent, speed) =>
         onProgress?.({
-          processedBytes: formatBytes(processed),
-          totalBytes: formatBytes(total),
+          processedBytes: processed,
+          totalBytes: total,
           percent,
-          speed: formatBytes(speed),
-          processed,
-          total,
+          speed,
         }),
       signal,
     );

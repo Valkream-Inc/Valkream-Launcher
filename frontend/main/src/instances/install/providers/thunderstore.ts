@@ -165,8 +165,8 @@ export const thunderstoreProvider: Provider = async (context) => {
     const url = resolver.urlOf(links.get(mod.folder) ?? (await describeMod(apiUrl, mod, context, false)).link);
     let bytes = 0;
     await io.download(url, zipPath, signal, (transfer) => {
-      bytes = transfer.processed ?? bytes;
-      if (transfer.total) progress.expect(mod.folder, transfer.total);
+      bytes = transfer.processedBytes;
+      if (transfer.totalBytes > 0) progress.expect(mod.folder, transfer.totalBytes);
       progress.update(mod.folder, (transfer.percent / 100) * 0.8, bytes);
     });
 

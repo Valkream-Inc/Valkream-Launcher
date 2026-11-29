@@ -386,8 +386,8 @@ export interface InstanceSyncProgress {
   messageVars?: Record<string, string | number>;
   /** Temps écoulé depuis le début de la synchronisation (ms). */
   elapsedMs: number;
-  /** Progression du fichier en cours de téléchargement (valeurs formatées, ex : "12.3 Mo"). */
-  transfer?: Pick<ProgressData, "processedBytes" | "totalBytes" | "percent" | "speed">;
+  /** Progression du téléchargement en cours (octets bruts, formatés par le renderer). */
+  transfer?: Pick<ProgressData, "processedBytes" | "totalBytes" | "approximate" | "percent" | "speed">;
 }
 
 /** Données brutes du mode d'emploi Steam (sans texte : les phrases viennent des clés `steam.guide.*`). */

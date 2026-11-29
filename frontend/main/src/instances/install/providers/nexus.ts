@@ -99,8 +99,8 @@ export const nexusProvider: Provider = async (context) => {
     const zipPath = path.join(tempDir, `${ref.folder}.zip`);
     let bytes = 0;
     await io.download(url, zipPath, signal, (transfer) => {
-      bytes = transfer.processed ?? bytes;
-      if (transfer.total) progress.expect(ref.folder, transfer.total);
+      bytes = transfer.processedBytes;
+      if (transfer.totalBytes > 0) progress.expect(ref.folder, transfer.totalBytes);
       progress.update(ref.folder, (transfer.percent / 100) * 0.8, bytes);
     });
     progress.update(ref.folder, 0.8, bytes);

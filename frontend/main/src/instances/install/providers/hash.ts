@@ -246,8 +246,8 @@ const createHashProvider = (source: "remote" | "steam" | "depot"): Provider => a
 
     let bytes = 0;
     await io.download(resolver.urlOf(baseUrl + encodePath(file)), partial, signal, (transfer) => {
-      bytes = transfer.processed ?? bytes;
-      if (transfer.total) progress.expect(file, transfer.total);
+      bytes = transfer.processedBytes;
+      if (transfer.totalBytes > 0) progress.expect(file, transfer.totalBytes);
       progress.update(file, (transfer.percent / 100) * 0.9, bytes);
     });
 

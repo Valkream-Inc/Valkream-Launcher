@@ -41,7 +41,6 @@ Seules les tâches **ouvertes** sont listées. Légende : (+) petit · (++) moye
 - [ ] (+) Découper `launcher-ipc` / `instance-ipc` par domaine (`admin-tools-ipc` est déjà séparé de l'outil Versions Steam) et typer les canaux IPC de bout en bout (`shared/types/ipc.d.ts`).
 - [ ] (+) Fenêtres Electron : activer `sandbox` et une CSP plus stricte.
 - [ ] (+) `yarn audit` en CI (Dependabot est configuré).
-- [ ] (+) Nombres et unités (« Mo ») de la progression : localiser le format.
 
 ## Propositions (à trier)
 

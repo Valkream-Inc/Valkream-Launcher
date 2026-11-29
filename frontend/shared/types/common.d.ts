@@ -15,11 +15,15 @@ export type PerPlatform<T> = Record<GamePlatform, T>;
 /** Progression envoyée par le main au renderer pendant une action longue. */
 export interface ProgressData {
   text: string;
-  /** Valeurs déjà formatées par `formatBytes` (ex : "12.3 Mo"). */
-  processedBytes: string;
-  totalBytes: string;
+  /** Octets bruts : le renderer les formate dans la langue courante (« Mo » / « MB »). */
+  processedBytes: number;
+  /** 0 = taille inconnue. */
+  totalBytes: number;
+  /** Total estimé (pas encore tous les fichiers mesurés) : affiché avec « ~ ». */
+  approximate?: boolean;
   percent: number;
-  speed: string;
+  /** Octets par seconde. */
+  speed: number;
 }
 
 /** Erreur envoyée par le main au renderer. */

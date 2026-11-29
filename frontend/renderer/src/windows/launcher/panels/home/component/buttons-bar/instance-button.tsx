@@ -16,6 +16,7 @@ import type { InstanceSyncProgress, SteamSourceIssue } from "@shared/types";
 import Popup from "../../../../component/popup/popup";
 
 import { instanceText } from "@/src/i18n";
+import { formatBytes } from "@/src/i18n/format-bytes";
 import { describeError, notify, shortNotice } from "@/src/utils/notify";
 import { useTranslation } from "react-i18next";
 import { useAction } from "../../../../context/action.context";
@@ -134,9 +135,9 @@ export default function InstanceButton() {
     const transfer = progress?.transfer;
     const elapsed = `⏱ ${formatElapsed(Date.now() - syncStartedAt.current)}`;
     // Progression globale : pourcentage, cumul d'octets (total connu seulement pour un fichier unique)
-    const hasTransfer = transfer && (transfer.percent > 0 || transfer.processedBytes);
+    const hasTransfer = transfer && (transfer.percent > 0 || transfer.processedBytes > 0);
     const details = hasTransfer
-      ? `\n ${t("button.speed", { percent: transfer.percent, done: transfer.processedBytes, total: transfer.totalBytes ? `/${transfer.totalBytes}` : "", speed: transfer.speed })} · ${elapsed}`
+      ? `\n ${t("button.speed", { percent: transfer.percent, done: formatBytes(transfer.processedBytes), total: transfer.totalBytes > 0 ? `/${transfer.approximate ? "~" : ""}${formatBytes(transfer.totalBytes)}` : "", speed: formatBytes(transfer.speed) })} · ${elapsed}`
       : `\n ${elapsed}`;
     setAction({
       text: `${text}${details}`,
