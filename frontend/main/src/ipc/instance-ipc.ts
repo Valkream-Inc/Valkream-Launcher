@@ -7,7 +7,6 @@
 
 import { spawn } from "child_process";
 import fs from "fs";
-import path from "path";
 import { BrowserWindow, dialog, ipcMain, shell } from "electron";
 import type { Channel, InstanceSettingValue } from "@shared/types";
 import { readInstallLog } from "../instances/install/state/install-log.js";
