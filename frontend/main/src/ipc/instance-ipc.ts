@@ -32,7 +32,7 @@ import { deprecatedInstalls, scanInstalledInstances } from "../instances/local/i
 import DirsManager from "../core/dirs.js";
 import LauncherManager from "../core/launcher.js";
 import { ensureSteamRunning, isSteamRunning } from "../instances/local/steam/steam.js";
-import { cancelSync, runSync } from "./sync-registry.js";
+import { cancelSync, isSyncRunning, runSync } from "./sync-registry.js";
 import { clearGameSourceDir, writeGameSourceDir } from "../instances/install/game-source.js";
 import { DEPOT_DOWNLOADER_ASSETS, DEPOT_DOWNLOADER_VERSION } from "../instances/install/depot/depot-config.js";
 import { depotAssetFor, ensureDepotDownloader } from "../instances/install/depot/depot-tool.js";
@@ -75,6 +75,13 @@ const listDeprecated = async () =>
     new Set(instancesConfig.map((item) => item.id)),
     await getInstanceRegistry().list(),
   );
+
+/** Refuse de toucher à un dossier pendant une installation, une vérification ou un téléchargement Steam. */
+const assertIdle = (installDir: string): void => {
+  if (getInstanceInstaller().isBusy(installDir) || isSyncRunning(`${installDir}#depot`)) {
+    throw new LocalizedError("install.alreadyRunning");
+  }
+};
 
 /** Supprime un dossier d'installation en prévenant le renderer (`instances:uninstall-progress`, ~10 fois / s). */
 const removeWithProgress = async (
@@ -294,7 +301,7 @@ const InstanceIpcHandlers = (): void => {
     assertNotMoving();
     if (typeof id !== "string" || !isChannel(channel)) throw new LocalizedError("err.invalidInstanceId", { id: String(id) });
     const installDir = instanceRootPath(DirsManager.gamesRoot(), id, channel);
-    if (getInstanceInstaller().isBusy(installDir)) throw new LocalizedError("install.alreadyRunning");
+    assertIdle(installDir);
     // Le renderer reconnaît ce message (texte traduit côté interface) : rien n'est installé là
     if (!fs.existsSync(installDir)) throw new Error("err.notInstalled");
     await removeWithProgress(event.sender, id, channel, installDir);
@@ -311,9 +318,7 @@ const InstanceIpcHandlers = (): void => {
   ipcMain.handle("instances:uninstall", async (event, id: string, channel: Channel) => {
     assertNotMoving();
     const { locations } = resolve(id, channel);
-    if (getInstanceInstaller().isBusy(locations.installDir)) {
-      throw new LocalizedError("install.alreadyRunning");
-    }
+    assertIdle(locations.installDir);
     if (!fs.existsSync(locations.installDir)) throw new Error("err.notInstalled");
     // Un seul canal est supprimé : l'autre (stable/beta) n'est jamais touché.
     await removeWithProgress(event.sender, id, channel, locations.installDir);

@@ -26,7 +26,7 @@ export interface DepotDownloadInput {
   depot: DepotOptions;
   installDir: string;
   /** `windows` | `linux` | `macos` */
-  os: "windows" | "linux" | "macos";
+  os?: "windows" | "linux" | "macos";
   signal?: AbortSignal;
   onLine?: (line: string) => void;
   onPercent?: (percent: number) => void;
@@ -40,7 +40,7 @@ export const depotOsOf = (platform: string): "windows" | "linux" | "macos" =>
   platform === "win32" ? "windows" : platform === "darwin" ? "macos" : "linux";
 
 /** Arguments validés ; lève si une valeur n'est pas numérique. */
-export const buildDepotArgs = (appId: number, depot: DepotOptions, outDir: string, os: string): string[] => {
+export const buildDepotArgs = (appId: number, depot: DepotOptions, outDir: string, os?: string): string[] => {
   if (!Number.isInteger(appId) || appId <= 0) throw new LocalizedError("err.depotAppId");
   if (!DIGITS.test(String(depot.id))) throw new LocalizedError("err.depotId");
   if (!DIGITS.test(String(depot.manifest))) throw new LocalizedError("err.depotManifest");
@@ -48,7 +48,7 @@ export const buildDepotArgs = (appId: number, depot: DepotOptions, outDir: strin
     "-app", String(appId),
     "-depot", String(depot.id),
     "-manifest", String(depot.manifest),
-    "-os", os,
+    ...(os ? ["-os", os] : []), // inutile quand le depot est précisé (outil admin)
     "-dir", outDir,
     "-qr", // connexion par QR code (application mobile Steam) : aucun mot de passe saisi ici
     "-remember-password", // mémorise la session : évite de rescanner le QR aux téléchargements suivants

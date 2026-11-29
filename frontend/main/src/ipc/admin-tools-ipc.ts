@@ -26,7 +26,6 @@ import type {
 import { baseUrl } from "../core/constants.js";
 import DirsManager from "../core/dirs.js";
 import { DEPOT_DOWNLOADER_ASSETS } from "../instances/install/depot/depot-config.js";
-import { depotOsOf } from "../instances/install/depot/depot-download.js";
 import { realDepotRunner } from "../instances/install/depot/depot-runner.js";
 import { depotAssetFor, ensureDepotDownloader } from "../instances/install/depot/depot-tool.js";
 import { realInstallIO } from "../instances/install/real-io.js";
@@ -109,7 +108,7 @@ export default function registerAdminToolsIpc(): void {
     },
   );
 
-  // Versions Steam : télécharge chaque manifeste d'un depot (DepotDownloader, QR code), le hashe et prépare le latest.yml
+  // Versions Steam : télécharge un manifeste d'un depot (DepotDownloader, QR code), le hashe et prépare le latest.yml
   const DEPOT_TASK = "tools#depot-versions";
   ipcMain.handle(
     "tools:depot-versions",
@@ -119,11 +118,13 @@ export default function registerAdminToolsIpc(): void {
       const depotId = String(req.depotId ?? "").trim();
       const platformKey = `${process.platform}-${os.arch()}`;
       if (!depotAssetFor(DEPOT_DOWNLOADER_ASSETS, platformKey)) throw new LocalizedError("err.depotUnavailable");
-      const versions = parseVersionList(String(req.versions ?? ""));
+      const [version] = parseVersionList(String(req.manifest ?? ""));
+      const buildid = String(req.buildid ?? "").trim();
+      const label = String(req.label ?? "").trim();
+      const versions = version
+        ? [{ manifest: version.manifest, ...(/^\d{1,20}$/.test(buildid) ? { buildid } : {}), ...(label ? { label } : {}) }]
+        : [];
       const ignore = patterns(req.ignore);
-      const hostOs = ["windows", "linux", "macos"].includes(String(req.os))
-        ? (req.os as DepotVersionsRequest["os"])
-        : depotOsOf(process.platform);
       const send = (payload: Partial<DepotVersionsProgress>) => {
         if (!event.sender.isDestroyed()) event.sender.send("tools:depot-progress", payload);
       };
@@ -142,7 +143,6 @@ export default function registerAdminToolsIpc(): void {
           runner: realDepotRunner,
           appId,
           depotId,
-          os: hostOs,
           versions,
           ignore,
           workDir: path.join(DirsManager.rootPath(), "tools", "depot-work"),

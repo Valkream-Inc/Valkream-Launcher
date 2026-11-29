@@ -70,7 +70,7 @@ export default function InstanceSettings({
 }: Props) {
   const { t } = useTranslation();
   const { actualChannel: channel } = useGames();
-  const { actionLoading } = useAction();
+  const { busy } = useAction();
   const renderConfig = instancesRenderConfig.find(
     (item) => item.id === instanceId,
   );
@@ -141,9 +141,9 @@ export default function InstanceSettings({
 
   // Pendant une action (installation…), on ne reste pas sur les onglets qui modifient le jeu
   useEffect(() => {
-    if (actionLoading && ["tools", "debug"].includes(activeTab))
+    if (busy && ["tools", "debug"].includes(activeTab))
       changeTab("general");
-  }, [actionLoading]);
+  }, [busy]);
 
   if (!renderConfig) {
     return (
@@ -192,10 +192,10 @@ export default function InstanceSettings({
           active={false}
         />
         {isDevActive && <NavButton id="dev" label="Dev" active={false} />}
-        {!actionLoading && isAdminActive && (
+        {!busy && isAdminActive && (
           <NavButton id="tools" label="Tools" active={false} />
         )}
-        {!actionLoading && isDevActive && (
+        {!busy && isDevActive && (
           <NavButton id="debug" label="Debug" active={false} />
         )}
       </NavSettings>
@@ -229,8 +229,8 @@ export default function InstanceSettings({
           setDevActive={setIsDevActive}
           setTab={changeTab}
         />
-        {!actionLoading && <ToggleBeta />}
-        {!actionLoading && (
+        {!busy && <ToggleBeta />}
+        {!busy && (
           <>
             <SettingsTitle warn={true} scope="global">
               {t("instance.dangerZone")}
@@ -274,7 +274,7 @@ export default function InstanceSettings({
           steamAppId={report?.steamAppId}
         />
         <Instance_SelectLauncherBehavior {...settingProps} />
-        {!actionLoading && (
+        {!busy && (
           <Instance_CustomSettings
             {...settingProps}
             settings={customSettings}
@@ -286,7 +286,7 @@ export default function InstanceSettings({
         <SettingsTitle warn={true} scope="game">
           {t("instance.dangerZone")}
         </SettingsTitle>
-        {!actionLoading && (
+        {!busy && (
           <>
             <Instance_ButtonUninstallGame
               id={instanceId}
@@ -303,7 +303,7 @@ export default function InstanceSettings({
         )}
 
         {/* Options du jeu réservées au dev / admin */}
-        {!actionLoading && hasAdvancedOptions && (
+        {!busy && hasAdvancedOptions && (
           <>
             <SettingsTitle warn={false} scope="advanced">
               {t("instance.advancedGameOptions")}
@@ -348,7 +348,7 @@ export default function InstanceSettings({
         <SettingsTitle warn={true} scope="advanced">
           Dev
         </SettingsTitle>
-        {!actionLoading && (
+        {!busy && (
           <Instance_ButtonOpenGame id={instanceId} channel={channel} />
         )}
         <ButtonOpenAppData />

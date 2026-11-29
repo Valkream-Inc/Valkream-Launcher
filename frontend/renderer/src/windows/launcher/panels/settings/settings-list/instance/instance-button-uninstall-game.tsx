@@ -22,7 +22,7 @@ const Instance_ButtonUninstallGame = ({
   onDone = () => {},
 }: InstanceButtonProps) => {
   const { t } = useTranslation();
-  const { actionLoading } = useAction();
+  const { busy } = useAction();
   const { refreshChannel } = useGames();
   const [target, setTarget] = useState<UninstallTarget | null>(null);
   const name = instancesRenderConfig.find((item) => item.id === id)?.name ?? id;
@@ -59,7 +59,7 @@ const Instance_ButtonUninstallGame = ({
           size="large"
           sx={{ fontSize: "1.2rem" }}
           color="error"
-          disabled={actionLoading}
+          disabled={busy}
           onClick={() => void handleClick()}
         >
           {t("instance.uninstall.button")}
