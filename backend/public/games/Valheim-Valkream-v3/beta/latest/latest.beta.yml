@@ -5,8 +5,8 @@
 # (zip_url, hash_url, thunderstore_modpack_url…) dès que son contenu est publié.
 # Une entrée sans type ou sans contenu est ignorée.
 
-version: 3.0.0
-buildDate: 2026-11-26T00:00:00.000Z
+version: 3.0.12
+buildDate: 2026-11-28T00:00:00.000Z
 
 game-base:
   valheim:
@@ -17,10 +17,10 @@ game-base:
       win32: /games/Valheim-Valkream-v3/beta/latest/hash/valheim-1.0.30-win32.hash.json
       linux: /games/Valheim-Valkream-v3/beta/latest/hash/valheim-1.0.30-linux.hash.json
       darwin: /games/Valheim-Valkream-v3/beta/latest/hash/valheim-1.0.30-darwin.hash.json
-    # hash:
-    #   win32: 51bfdd79365a8bdb7a9df97b0aa8a90cbe0e236c3833d6744bee97d2f2423573
-    #   linux: ca9e8cde440c219440d224c02e14c5cae9f3f8850caaa5266e1c60c033a31081
-    #   darwin: 75811034c9c6589807992de061fff067fa189753fb0e1c960510bb7777f97a76
+    hash:
+      win32: 7565f584b4d39768531f93c77890fd7cfb6eda4e22bf0f6176ae62b80d1b498d
+      linux: 41ba6e940a4ede032d9fb0e3eda79441c6fec96888b2cd4035141ad9bf16754e
+      darwin: c5791c7ae46229d155804f9b9fa3ce28dad6bf6ef271695f0775e95c83da9290
     depot:
       win32: { id: 892972, manifest: "3007837673982863752" } # 892972 = Valheim Windows
       linux: { id: 892971, manifest: "853228340114251592" } # 892971 = Valheim Linux
@@ -34,21 +34,47 @@ game-base:
     type: zip_url
     folder_in_zip: BepInExPack_Valheim
     content: https://thunderstore.io/package/download/denikson/BepInExPack_Valheim/5.4.2360/
+    hash: 6bca77b1016acfe0ffaebb6534c84b12ae8d12e5a96abbf59ec6e4526204fc6f
     gameFolderToRemove:
       - BepInEx/cache
 
 game-details: # mods et configuration
-  configs: # configuration BepInEx de Valkream v3 (à renseigner)
-    version: 3.0.0
-    type: empty
-  mods-thunderstore: # modpack Thunderstore de Valkream v3 (à renseigner)
-    version: 3.0.0
-    type: empty
-  mods-hexium: # mods Hexium (à renseigner)
-    version: 3.0.0
-    type: empty
+  configs: # configuration BepInEx de Valkream v3
+    version: 3.0.12
+    type: zip_url
+    folder_in_zip: config
+    content: /games/Valheim-Valkream-v3/beta/latest/3.0.12-config.tar.gz
+    hash: 6b729ce3beb7d3d44db4b60653cd74899b90316bb172627aa6fa63f33f412e4a
+    gameFolderToRemove:
+      - wackysDatabase/Cache
+      - Marketplace/SavedData
+      - PortalRules
+      - STUWard
+      - ValheimMoments
+    gameFolderToPreserve:
+      - Azumatt.MinimalUI.cfg
+      - WackyMole.EpicMMOSystemUI.cfg
+      - shudnal.ExtraSlots.cfg
+      - org.bepinex.plugins.groups.cfg
+      - randyknapp.mods.minimalstatuseffects.cfg
+  mods-thunderstore: # modpack Thunderstore de Valkream v3
+    version: 3.0.12
+    type: thunderstore_modpack_url
+    key: dependencies
+    content: /games/Valheim-Valkream-v3/beta/latest/3.0.12-thunderstore.mods.json
+  mods-hexium: # mods Hexium
+    version: 3.0.12
+    type: thunderstore_modpack_url
+    api-url: https://hexium.gg
+    key: dependencies
+    content: /games/Valheim-Valkream-v3/beta/latest/3.0.12-hexium.mods.json
   mods-admin:
-    version: 3.0.0
-    type: empty
+    version: 3.0.12
+    type: thunderstore_modpack_url
     optional:
       setting: modsAdmin
+    content:
+      - JereKuusela-Infinity_Hammer-1.95.0
+      - JereKuusela-Server_devcommands-1.117.0
+      - JereKuusela-Upgrade_World-1.88.0
+      - JereKuusela-World_Edit_Commands-1.85.0

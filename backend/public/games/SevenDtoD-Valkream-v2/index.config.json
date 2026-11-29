@@ -4,14 +4,14 @@
   "requiredSpaceMb": 25000,
   "enabled": {
     "win32": true,
-    "linux": true,
-    "darwin": true
+    "linux": false,
+    "darwin": false
   },
   "channels": {
-    "stable": "/games/SevenDtoD-Valkream-v2/latest.yml"
+    "stable": "/games/SevenDtoD-Valkream-v2/latest/latest.yml"
   },
-  "event": "/games/SevenDtoD-Valkream-v2/config/event.json",
-  "maintenance": "/games/SevenDtoD-Valkream-v2/config/maintenance.json",
-  "contributors": "/games/SevenDtoD-Valkream-v2/config/contributors.json",
-  "mods": "/games/SevenDtoD-Valkream-v2/config/mods.json"
+  "event": "/games/SevenDtoD-Valkream-v2/latest/config/event.json",
+  "maintenance": "/games/SevenDtoD-Valkream-v2/latest/config/maintenance.json",
+  "contributors": "/games/SevenDtoD-Valkream-v2/latest/config/contributors.json",
+  "mods": "/games/SevenDtoD-Valkream-v2/latest/config/mods.json"
 }

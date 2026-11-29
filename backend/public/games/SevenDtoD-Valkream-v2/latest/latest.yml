@@ -36,21 +36,25 @@
 #   to_ignore              motifs relatifs au dossier de l'entrée (*, **, ?) exclus du hash, de la vérification et du
 #                          nettoyage : fichiers locaux que l'entrée ne possède pas (logs, caches…)
 
-version: 1.0.0
-buildDate: 2025-07-03T19:20:08.929Z
+version: 2.65.0
+buildDate: 2026-11-28T00:00:00.000Z
 
 game-base:
-  sevendtod:
-    version: 0.220.5
-    type: zip_url
-    content:
-      win32: https://play.valkream.com/games/SevenDtoD/latest/build-game-win32.zip
-      linux: https://play.valkream.com/games/SevenDtoD/latest/build-game-linux.zip
-      darwin: https://play.valkream.com/games/SevenDtoD/latest/build-game-darwin.zip
+  sevendtod: # win32 only
+    version: 3.1.0
+    type: steam_library
+    buildid: 26309840
+    content: /games/SevenDtoD-Valkream-v2/latest/hash/sevendays-3.1.0-win32.hash.json # win32 only
+    hash: 8775700c53e329f9fae1589fc2b048259c93102b4184d42d60601d8e7b308be5 # win32 only
+    depot: { id: 251576, manifest: "490184857220507985" } # win32 only
+    to_ignore:
+      - .DepotDownloader/**
 
 game-details:
   modpack:
-    version: 1.0.0
+    version: 2.65.0
     type: hash_url
-    content: https://play.valkream.com/games/SevenDtoD/latest/mods.json
-    hash-folder: https://play.valkream.com/games/SevenDtoD/latest/files/Mods/
+    content: https://play.valkream.com/games/SevenDtoD-Valkream-v2/latest/hash/mods-2.65.0.hash.json # version en ligne pour economiser de la place
+    zip: https://play.valkream.com/games/SevenDtoD-Valkream-v2/latest/files/Mods.tar.gz # version en ligne pour economiser de la place
+    # hash: cb9fb2d239517f4bdebd043ed061221b7dcafc4162ea17fbaedf8ba7358f97c9 # version en ligne donc pas de hatch qui pourrai changer
+    hash-folder: https://play.valkream.com/games/SevenDtoD-Valkream-v2/latest/files/Mods/ # version en ligne pour economiser de la place

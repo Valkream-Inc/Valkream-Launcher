@@ -43,16 +43,30 @@ buildDate: 2025-09-18T19:00:00.929Z
 game-base: # X1 : réinstallation complète si en retard
   valheim:
     version: 0.221.12
-    type: zip_url
+    type: steam_library
+    buildid: 21981559
     content:
-      win32: https://play.valkream.com/games/Valheim/latest/build-game-win32.zip
-      linux: https://play.valkream.com/games/Valheim/latest/build-game-linux.zip
-      darwin: https://play.valkream.com/games/Valheim/latest/build-game-darwin.zip
+      win32: /games/Valheim-Valkream-v2/latest/hash/valheim-0.221.12-win32.hash.json
+      linux: /games/Valheim-Valkream-v2/latest/hash/valheim-0.221.12-linux.hash.json
+      darwin: /games/Valheim-Valkream-v2/latest/hash/valheim-0.221.12-darwin.hash.json
+    hash:
+      win32: 79595f0541ba73d88469fc38eb0027accd4b930d8aebba605464646dfaaaee98
+      linux: 1d629c57dda986067127ea1c39c399bc7e95226f2a9aff3d66b87efb21235264
+      darwin: 8e1c859d9b8945007f7687df7fc77d400285819d2f5002ee5dd69fcd7a068b82
+    depot:
+      win32: { id: 892972, manifest: "9199215307368122290" }
+      linux: { id: 892971, manifest: "1919178194085367726" }
+      darwin: { id: 892973, manifest: "137919284507908655" }
+    to_ignore:
+      - "*.log"
+      - BepInEx/**
+      - .DepotDownloader/**
   bepinex:
     version: 5.4.2333
     type: zip_url
     folder_in_zip: BepInExPack_Valheim
     content: https://thunderstore.io/package/download/denikson/BepInExPack_Valheim/5.4.2333/
+    hash: 5dd24ccbcaa9260f714b200f23c4c15547e2aa5f06906cafcc0dee56db1bf716
     gameFolderToRemove:
       - BepInEx/cache
 

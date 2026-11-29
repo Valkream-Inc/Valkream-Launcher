@@ -1,1 +1,379 @@
-[]
+[
+  {
+    "id": "Vapok-AdventureBackpacks",
+    "name": "AdventureBackpacks",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/Vapok-AdventureBackpacks-2.4.8.png",
+    "description": "A Valheim Mod to add a catalogue of Adventuring Backpacks to the Game. These packs will grow and become more useful as the game progresses."
+  },
+  {
+    "id": "Therzie-Armory",
+    "name": "Armory",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/Therzie-Armory-1.4.3.png",
+    "description": "Adds the Armory forge that offers new variants of original armors that upgrade to the next biome."
+  },
+  {
+    "id": "MidnightMods-AsyncSave",
+    "name": "AsyncSave",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/MidnightMods-AsyncSave-0.8.0.png",
+    "description": "Moves Valheim's world and character saves off the main thread, so saving no longer freezes the game."
+  },
+  {
+    "id": "MidnightMods-CommunityPatchExtras",
+    "name": "CommunityPatchExtras",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/MidnightMods-CommunityPatchExtras-0.6.2.png",
+    "description": "Opt-in world and performance tunables built on top of the Valheim Community Patch."
+  },
+  {
+    "id": "TheConcernedCat-ConcernedLadders",
+    "name": "ConcernedLadders",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/TheConcernedCat-ConcernedLadders-1.0.0.png",
+    "description": "Vertical wood, copper and iron ladders with an animated climb, top exits, water and midair grabs, jump-off, slide and a Climbing skill."
+  },
+  {
+    "id": "Andoryn-DeepNorthUtilityItems",
+    "name": "DeepNorthUtilityItems",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/Andoryn-DeepNorthUtilityItems-1.0.0.png",
+    "description": "Adds vanilla Ice Shoes (displayed as Ice Spikes) and Ice Skates as configurable utility items."
+  },
+  {
+    "id": "JereKuusela-Expand_World_Data",
+    "name": "Expand World Data",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/JereKuusela-Expand_World_Data-1.83.0.png",
+    "description": "Allows adding new biomes, changing world generation, and configuring spawns, events, and drops."
+  },
+  {
+    "id": "JereKuusela-Expand_World_Size",
+    "name": "Expand World Size",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/JereKuusela-Expand_World_Size-1.46.0.png",
+    "description": "Allows configuring the world size and altitude settings."
+  },
+  {
+    "id": "igentuman-Instruments",
+    "name": "Instruments",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/igentuman-Instruments-0.2.0.png",
+    "description": "Play drum, gusli, horn and bowed instruments with friends. Craftable instruments, playing animations, multiplayer music and custom sounds."
+  },
+  {
+    "id": "ValheimModding-Jotunn",
+    "name": "Jotunn",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/ValheimModding-Jotunn-2.30.2.png",
+    "description": "Jötunn (/ˈjɔːtʊn/, 'giant'), the Valheim Library was created with the goal of making the lives of mod developers easier. It enables you to create mods for Valheim using an abstracted API so you can focus on the actual content creation."
+  },
+  {
+    "id": "ValheimModding-JsonDotNET",
+    "name": "JsonDotNET",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/ValheimModding-JsonDotNET-13.0.4.png",
+    "description": "Shared version 13.0.3 of Json.NET from Newtonsoft, net45 package for use in Valheim mods. Maintained by the ValheimModding team."
+  },
+  {
+    "id": "Marlthon-MkPovCompatibility",
+    "name": "MkPovCompatibility",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/Marlthon-MkPovCompatibility-0.0.1.png",
+    "description": "MkPoV Compatibility makes KG's Marketplace display the special attributes added by Path of Valheiman. (Custom-made mod)"
+  },
+  {
+    "id": "Therzie-Monstrum",
+    "name": "Monstrum",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/Therzie-Monstrum-1.6.1.png",
+    "description": "Adds new monsters and mini-bosses to fight and tame for original Valheim up till Mistlands."
+  },
+  {
+    "id": "Caenos-MoonforgedBuildPieces",
+    "name": "MoonforgedBuildPieces",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/Caenos-MoonforgedBuildPieces-2.0.5.png",
+    "description": "A Moonforged building set featuring carved and runed timber pieces, arches, doors, railings, floors, walls, trellises and stained-glass windows. Includes Valheim 1.0 build-menu sorting and a configurable Hammer category."
+  },
+  {
+    "id": "Caenos-MoonforgedGatesAndFences",
+    "name": "MoonforgedGatesAndFences",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/Caenos-MoonforgedGatesAndFences-1.1.2.png",
+    "description": "Adds handcrafted gates, fences, and walls to Valheim, including three dragon gates and doors, plus two twig fences."
+  },
+  {
+    "id": "Caenos-MoonforgedLightsAndDecor",
+    "name": "MoonforgedLightsAndDecor",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/Caenos-MoonforgedLightsAndDecor-1.0.5.png",
+    "description": "A standalone Moonforged collection of rugs, furniture, lamps, porcelain sets, benches, cannons and decorative build pieces. Includes Valheim 1.0 build-menu sorting, configurable Moonforged categories and multiplayer-synced persistent lamp colors."
+  },
+  {
+    "id": "MidnightMods-NetworkPerformanceSystem",
+    "name": "NetworkPerformanceSystem",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/MidnightMods-NetworkPerformanceSystem-1.19.0.png",
+    "description": "General Network Performance overhaul. What if it felt like singleplayer for everyone?"
+  },
+  {
+    "id": "OdinPlus-OdinBanners",
+    "name": "OdinBanners",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/OdinPlus-OdinBanners-1.1.15.png",
+    "description": "Custom Banners is just simple mod for additional banners which You can use as decoration of your village or castle. If you're building lover this is definitely another mod for you."
+  },
+  {
+    "id": "OdinPlus-OdinCampsite",
+    "name": "OdinCampsite",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/OdinPlus-OdinCampsite-1.6.7.png",
+    "description": "Campsite is just simple mod for additional camping style peices!"
+  },
+  {
+    "id": "OdinPlus-OdinHorse",
+    "name": "OdinHorse",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/OdinPlus-OdinHorse-1.9.5.png",
+    "description": "Horse mount and new items! You can tame it, You can ride it, You can attach the Horse Cart, You can breed it, Add armor to your horse!"
+  },
+  {
+    "id": "treextr-PathOfValheiman",
+    "name": "PathOfValheiman",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/treextr-PathOfValheiman-6.0.16.png",
+    "description": "Reforge Valheim: two passive trees for combat and crafting with 6,000+ nodes. Discover deep loot and crafting systems, world events, new bosses and quality-of-life upgrades."
+  },
+  {
+    "id": "Mohamed-PoV_Marketplace_Link",
+    "name": "PoV Marketplace Link",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/Mohamed-PoV_Marketplace_Link-1.1.0.png",
+    "description": "Links Marketplace (KG, 10.0.9+) to Path of Valheiman: PoV level/path/ascendancy/node conditions and exact PoV XP rewards for quests."
+  },
+  {
+    "id": "Akuichi-ReforgedPotential",
+    "name": "ReforgedPotential",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/Akuichi-ReforgedPotential-2.0.11.png",
+    "description": "Forge of Potential is now configurable, featuring many options like adjustable upgrade and break chances, craftable idols, boss progression, idol progression, and more."
+  },
+  {
+    "id": "Soloredis-RtDOcean",
+    "name": "RtDOcean",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/Soloredis-RtDOcean-2.3.2.png",
+    "description": "This expansion adds new crops, sea life, sushi, stews, wraps, friendly ocean creatures, aggressive predators, underwater exploration content, relic crafting, and a full ocean boss encounter."
+  },
+  {
+    "id": "Cjayride-SenealCapeOnLogin",
+    "name": "SenealCapeOnLogin",
+    "icon": "https://gcdn.thunderstore.io/live/repository/icons/Cjayride-SenealCapeOnLogin-1.0.6.png"
+  },
+  {
+    "id": "Zenox-ServerConnect",
+    "name": "ServerConnect",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/Zenox-ServerConnect-1.0.14.png",
+    "description": "Adds a one-click main menu button that connects straight to a configured server address and password, skipping the server browser."
+  },
+  {
+    "id": "southsil-SouthsilArmor",
+    "name": "SouthsilArmor",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/southsil-SouthsilArmor-3.2.3.png",
+    "description": "Adds over 30 entirely new armor sets, spread across all biomes!"
+  },
+  {
+    "id": "Marlthon-TheFisher",
+    "name": "TheFisher",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/Marlthon-TheFisher-0.3.9.png",
+    "description": "Transforms Valheim’s seas and rivers into a vibrant ecosystem filled with new species of fish, aquatic creatures, and fully functional aquariums!"
+  },
+  {
+    "id": "2Gits1CPU-ValhallaMenuCompanion",
+    "name": "ValhallaMenuCompanion",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/2Gits1CPU-ValhallaMenuCompanion-2.0.1.png",
+    "description": "SeneaL UI Custom Menu: loading screens with captions and slideshow, item tooltips, title logo, main-menu music and volumes, optional server join, rules, Discord/support rows, Deathlink window."
+  },
+  {
+    "id": "Pendulum-Valheim_Moments",
+    "name": "Valheim Moments",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/Pendulum-Valheim_Moments-0.23.2.png",
+    "description": "Capture deaths, boss kills and great loot as animated WebP clips. Discord delivery controlled by the host, with optional Epic Loot details. Windows x64 beta."
+  },
+  {
+    "id": "MidnightMods-ValheimCommunityPatch",
+    "name": "ValheimCommunityPatch",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/MidnightMods-ValheimCommunityPatch-0.48.0.png",
+    "description": "Vanilla bug fixes and performance fixes for Valheim. No gameplay changes."
+  },
+  {
+    "id": "blacks7ar-VikingsDoSwim",
+    "name": "VikingsDoSwim",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/blacks7ar-VikingsDoSwim-1.4.2.png",
+    "description": "A simple mod that lets you configure Max Swim Speed at max swim skill level. Scales your swim speed, stamina regen and stamina consumption to your swim skill level. Adds a new diving mechanic that lets you swim underwater."
+  },
+  {
+    "id": "Therzie-Warfare",
+    "name": "Warfare",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/Therzie-Warfare-1.9.6.png",
+    "description": "Fills the weapon and shields gap in vanilla Valheim and with MANY new weapons and unique extras!"
+  },
+  {
+    "id": "blacks7ar-WieldEquipmentWhileSwimming",
+    "name": "WieldEquipmentWhileSwimming",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/blacks7ar-WieldEquipmentWhileSwimming-1.1.4.png",
+    "description": "A simple mod that lets you wield your equipments while swimming/diving or in water (Configurable)."
+  },
+  {
+    "id": "ValheimModding-YamlDotNet",
+    "name": "YamlDotNet",
+    "icon": "https://ccdn.thunderstore.io/live/repository/icons/ValheimModding-YamlDotNet-16.3.1.png",
+    "description": "Shared version 16.3.0 of YamlDotNet from Antoine Aubry and contributors, net47 package for use in Valheim mods. Maintained by the ValheimModding team."
+  },
+  {
+    "id": "Azumatt-AzuAntiCheat",
+    "name": "AzuAntiCheat",
+    "icon": "https://cdn.hexium.gg/upload/534/icon.png?14181",
+    "description": "A minor anti-dickhead mod. Server files & folders dictate what mods are allowed. Admins/Moderators bypass the check for plugins."
+  },
+  {
+    "id": "Azumatt-Azus_UnOfficial_ConfigManager",
+    "name": "Azus UnOfficial ConfigManager",
+    "icon": "https://cdn.hexium.gg/upload/251/icon.png?6309",
+    "description": "Mod to assist with configuration of BepInEx mods"
+  },
+  {
+    "id": "OdinPlus-BeeQueen",
+    "name": "BeeQueen",
+    "icon": "https://cdn.hexium.gg/upload/419/icon.png?2632",
+    "description": "A Bee Queen that will spawn around meadows on Clear Sky days!"
+  },
+  {
+    "id": "sighsorry-Clan",
+    "name": "Clan",
+    "icon": "https://cdn.hexium.gg/upload/760/icon.png?11686",
+    "description": "Build your Valheim clan with Leader, Officer, Member, and Guest roles, clan chat, a movable health HUD, private map pings, shared positions, custom emblems, and animated GIF emoji. Apply, invite, manage members, and stay connected across Valheim."
+  },
+  {
+    "id": "Smoothbrain-ComfortTweaks",
+    "name": "ComfortTweaks",
+    "icon": "https://cdn.hexium.gg/upload/420/icon.png?3345",
+    "description": "Everything your comfortable heart requires"
+  },
+  {
+    "id": "shudnal-ConditionalConfigSync",
+    "name": "ConditionalConfigSync",
+    "icon": "https://cdn.hexium.gg/upload/311/icon.png?11077",
+    "description": "Shared config synchronization and server policy library for Valheim mods. Installed as a dependency and compatible with Jotunn and ServerSync."
+  },
+  {
+    "id": "Azumatt-FirstPersonMode",
+    "name": "FirstPersonMode",
+    "icon": "https://cdn.hexium.gg/upload/225/icon.png?10946",
+    "description": "Simple mod that allows First Person. It moves the camera into the player's head. It hides what is needed either through culling the character model or hiding the head by shrinking it (configuration value)"
+  },
+  {
+    "id": "Azumatt-Hooked",
+    "name": "Hooked",
+    "icon": "https://cdn.hexium.gg/upload/696/icon.png?10336",
+    "description": "A Stardew-style fishing minigame with treasure, lunkers and better Fishing skill rewards. Client-side with optional server config sync."
+  },
+  {
+    "id": "shudnal-LongshipUpgrades",
+    "name": "LongshipUpgrades",
+    "icon": "https://cdn.hexium.gg/upload/300/icon.png?12488",
+    "description": "Upgrade your vanilla Longship piece by piece with lantern, changeable sails, tent, shields, extended storage and more."
+  },
+  {
+    "id": "Radamanto-LootBox",
+    "name": "LootBox",
+    "icon": "https://cdn.hexium.gg/upload/472/icon.png?7198",
+    "description": "Configurable reward boxes."
+  },
+  {
+    "id": "KG-Marketplace_And_Server_NPCs_Revamped",
+    "name": "Marketplace And Server NPCs Revamped",
+    "icon": "https://cdn.hexium.gg/upload/502/icon.png?17962",
+    "description": "Turn your server into fully functional MMORPG with NPCs, Quests, Traders, Teleporters, Interactive Dialogues, Gamblers, Leaderaboard, Territories and Transmog"
+  },
+  {
+    "id": "RustyMods-MarketStall",
+    "name": "MarketStall",
+    "icon": "https://cdn.hexium.gg/upload/633/icon.png?2571",
+    "description": "Buildable local market stall npc"
+  },
+  {
+    "id": "shudnal-MoreGatesExtended",
+    "name": "MoreGatesExtended",
+    "icon": "https://cdn.hexium.gg/upload/312/icon.png?4097",
+    "description": "MoreGates mod originally created by LordHayze. Localization support, configurable recipes, disableable pieces."
+  },
+  {
+    "id": "MonkeyMagicMan-MorePortals",
+    "name": "MorePortals",
+    "icon": "https://cdn.hexium.gg/upload/2049/icon.png?10879",
+    "description": "18 new buildable portals: stone gateways, a black marble frame, wall portals you jump into (a swappable-picture painting, a green swirl) and a see-through blue/orange pair for local travel."
+  },
+  {
+    "id": "sighsorry-PortalRules",
+    "name": "PortalRules",
+    "icon": "https://cdn.hexium.gg/upload/759/icon.png?15377",
+    "description": "Adds secure portal travel with a map for choosing destinations, Personal, Public, Invite, Clan and Tagged access modes, portal limits, Admin portals, GlobalKey gates, favorites, cooldowns, and optional cargo-weight Coin fares."
+  },
+  {
+    "id": "treextr-PoV_Link",
+    "name": "PoV Link",
+    "icon": "https://cdn.hexium.gg/upload/2046/icon.png?15852",
+    "description": "Optional companion for Path of Valheiman: Discord sign-in, a builds manager with build code import and export, and early access by Discord roles."
+  },
+  {
+    "id": "Dorn-PoVLevelbound",
+    "name": "PoVLevelbound",
+    "icon": "https://cdn.hexium.gg/upload/3085/icon.png?16701",
+    "description": "Links items, equipment, building pieces, world resources, and boss altars to the player's Path of Valheiman level."
+  },
+  {
+    "id": "Azumatt-ProximityVoiceChat",
+    "name": "ProximityVoiceChat",
+    "icon": "https://cdn.hexium.gg/upload/834/icon.png?14173",
+    "description": "Proximity voice chat. Hear people near you, quieter as they walk away. Client side, no external program."
+  },
+  {
+    "id": "Smoothbrain-Resurrection",
+    "name": "Resurrection",
+    "icon": "https://cdn.hexium.gg/upload/356/icon.png?5195",
+    "description": "Lets you open a portal to hell, to drag your friends back into the world of the living."
+  },
+  {
+    "id": "Marlthon-SeaAnimals",
+    "name": "SeaAnimals",
+    "icon": "https://cdn.hexium.gg/upload/38/icon.png?6697",
+    "description": "Give life to Valheim’s oceans with dangerous creatures, rideable marine beasts, and true ocean exploration. The sea is no longer empty."
+  },
+  {
+    "id": "seneaL-SeneaL_API",
+    "name": "SeneaL API",
+    "icon": "https://cdn.hexium.gg/upload/2417/icon.png?12392",
+    "description": "Public API for Valheim UI mods: notices, dialogs and HUD elements, with a bridge that routes the game's own windows to any UI that registers as a provider."
+  },
+  {
+    "id": "SatanicPanic-SeneaL_PoV_Bridge",
+    "name": "SeneaL PoV Bridge",
+    "icon": "https://cdn.hexium.gg/upload/3148/icon.png?18624",
+    "description": "SeneaL PoV Bridge: Path of Valheiman's UI inside SeneaL UI. Gem board, stats, loot filter, merchants, Book of the Halls, Runic Anvil, Enchant, Salvage, item tooltips, minion panels and boss modifiers."
+  },
+  {
+    "id": "seneaL-SeneaL_UI",
+    "name": "SeneaL UI",
+    "icon": "https://cdn.hexium.gg/upload/1835/icon.png?18653",
+    "description": "Complete Valheim UI redesign: HUD, inventory with equipment and quick slots, chests, crafting, build menu, world map, character windows, in-game settings. The server sets the gameplay rules."
+  },
+  {
+    "id": "Smoothbrain-ServerCharacters",
+    "name": "ServerCharacters",
+    "icon": "https://cdn.hexium.gg/upload/359/icon.png?1899",
+    "description": "Saves your character on the server, instead of your computer, to prevent you from messing with it."
+  },
+  {
+    "id": "sighsorry-STU_Ward",
+    "name": "STU Ward",
+    "icon": "https://cdn.hexium.gg/upload/199/icon.png?12305",
+    "description": "Anti-grief wards block theft, player damage to buildings and unwanted terrain edits. Allow monster damage while trusted players are nearby, protect unattended bases, share Guild or Clan access, auto-close doors, and show ward map pins and ranges."
+  },
+  {
+    "id": "sighsorry-UsefulTankards",
+    "name": "UsefulTankards",
+    "icon": "https://cdn.hexium.gg/upload/217/icon.png?15229",
+    "description": "Turn tankards into useful gear: store meads inside them, drink stored meads on use, move while drinking, tune animation speed, cooldown reduction, buff duration, durability, recipes, and ValheimCuisine Goblet of Kings support with ServerSync."
+  },
+  {
+    "id": "Morgnar-ValheimMenu",
+    "name": "ValheimMenu",
+    "icon": "https://cdn.hexium.gg/upload/2056/icon.png?13520",
+    "description": "Main menu overhaul: seasons, campfire character select, dark rounded style on every menu screen, custom logo, Discord and welcome panel. | Menu renovado: estações, fogueira e visual novo em tudo."
+  },
+  {
+    "id": "WackyMole-WackysDatabase",
+    "name": "WackysDatabase",
+    "icon": "https://cdn.hexium.gg/upload/388/icon.png?17351",
+    "description": "WackysDatabase allows you to control all items/recipes/pieces/creatures/materials/textures via YML files with ServerSync and so much more."
+  }
+]
