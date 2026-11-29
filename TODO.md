@@ -38,7 +38,7 @@ Seules les tâches **ouvertes** sont listées. Légende : (+) petit · (++) moye
 
 - [ ] (++) Tests du renderer (contexts, `InstanceSettings`, `InstanceButton`) avec Testing Library.
 - [ ] (++) Tests de bout en bout (Playwright + Electron) sur le backend de dev : installation, mise à jour, réparation.
-- [ ] (+) Découper `launcher-ipc` / `instance-ipc` par domaine (`admin-tools-ipc` est déjà séparé de l'outil Versions Steam) et typer les canaux IPC de bout en bout (`shared/types/ipc.d.ts`).
+- [ ] (+) Typer les canaux IPC de bout en bout (`shared/types/ipc.d.ts`).
 - [ ] (+) Fenêtres Electron : activer `sandbox` et une CSP plus stricte.
 - [ ] (+) `yarn audit` en CI (Dependabot est configuré).
 
