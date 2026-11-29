@@ -28,7 +28,7 @@ describe("arguments DepotDownloader", () => {
     const args = buildDepotArgs(892970, { id: 892971, manifest: "1234567890123456789" }, "/out", "windows");
     assert.deepEqual(args, [
       "-app", "892970", "-depot", "892971", "-manifest", "1234567890123456789",
-      "-os", "windows", "-dir", "/out", "-qr", "-max-downloads", "8",
+      "-os", "windows", "-dir", "/out", "-qr", "-remember-password", "-max-downloads", "8",
     ]);
     assert.ok(!args.includes("-password"));
     assert.ok(!args.includes("-username"));
@@ -52,6 +52,12 @@ describe("progression", () => {
 describe("téléchargement", () => {
   const input = (runner: DepotRunner, extra = {}) => ({
     tool: "tool", runner, appId: 7, depot: { id: 8, manifest: "9" }, installDir: dir, os: "linux" as const, ...extra,
+  });
+
+  it("sans plateforme (outil admin) : pas de -os", () => {
+    const args = buildDepotArgs(7, { id: 8, manifest: "9" }, "/out");
+    assert.ok(!args.includes("-os"));
+    assert.ok(args.includes("-remember-password"));
   });
 
   it("lance le runner, relaie les lignes et le pourcentage, retourne le dossier", async () => {

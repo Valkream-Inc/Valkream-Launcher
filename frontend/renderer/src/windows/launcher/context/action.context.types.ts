@@ -26,6 +26,8 @@ export interface ActionContextValue {
   /** Changement de jeu interdit (ex : téléchargement Steam en cours) : au moins un demandeur actif. */
   switchLocked: boolean;
   setSwitchLock: (owner: string, active: boolean) => void;
+  /** Une action ou un téléchargement est en cours : désinstaller, vérifier, réparer… est interdit. */
+  busy: boolean;
   startAction: (id?: string) => string | null;
   finishAction: () => void;
   /** Exécute `fn` en marquant l'action comme en cours (lève si une action est déjà active). */

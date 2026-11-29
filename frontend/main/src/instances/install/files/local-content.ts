@@ -61,7 +61,7 @@ export const loadEntryContent = async <T>(
 ): Promise<T> => {
   const content = entry.content;
   if (isLocalContent(content)) {
-    const raw = fs.readFileSync(localContentPath(content, installDir, release), "utf8").replace(/^﻿/, "");
+    const raw = fs.readFileSync(localContentPath(content, installDir, release), "utf8").replace(/^\uFEFF/, "");
     return pickKey<T>(JSON.parse(raw), entry.key);
   }
   const { value } = await resolver.getJson<unknown>(content as string | Record<string, string> | string[]);

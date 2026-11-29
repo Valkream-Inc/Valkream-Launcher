@@ -484,7 +484,7 @@ export interface InstanceStatus {
 }
 
 /** Infos serveur / événement / maintenance d'une instance (`instances:infos`). */
-export interface InstanceInfos extends CheckInfosResult {}
+export type InstanceInfos = CheckInfosResult;
 
 /* ------------------------------------------------------------------ */
 /* Outils admin                                                       */
@@ -508,9 +508,11 @@ export interface DepotVersionResult {
 export interface DepotVersionsRequest {
   appId: number;
   depotId: string;
-  os: "windows" | "linux" | "macos";
-  /** Une version par ligne : `manifeste [buildid] [libellé]`. */
-  versions: string;
+  /** Identifiant du manifeste (SteamDB) : une version à la fois. */
+  manifest: string;
+  /** Build Steam et libellé (facultatifs) : repris dans le latest.yml. */
+  buildid?: string;
+  label?: string;
   ignore: string[];
   entryName: string;
   contentBase: string;

@@ -7,9 +7,11 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import type { Points } from "three";
 
+import { particleCount } from "@/src/utils/performance";
+
 import type { SnowProps } from "./snow.types";
 
-function Snow({ count = 15000, area = 50 }: SnowProps) {
+function Snow({ count = particleCount(15000), area = 50 }: SnowProps) {
   // positions et vitesses
   const { positions, velocities } = useMemo(() => {
     const pos = new Float32Array(count * 3);

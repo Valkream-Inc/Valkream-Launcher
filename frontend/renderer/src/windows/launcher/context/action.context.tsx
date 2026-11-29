@@ -86,6 +86,7 @@ export const ActionProvider = ({ children }: ActionProviderProps) => {
     setKeepAlive,
     switchLocked,
     setSwitchLock,
+    busy: actionLoading || switchLocked,
     devActive,
     setDevActive,
     startAction,

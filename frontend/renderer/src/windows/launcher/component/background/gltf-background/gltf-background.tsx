@@ -15,6 +15,8 @@ import LoaderFallback from "./component/loader-fallback";
 import Model from "./component/model";
 import PlayerControls from "./component/players-controls";
 
+import { usePageVisible } from "@/src/utils/use-page-visible";
+
 import { useGames } from "../../../context/games.context";
 
 /** Vitesses du joueur (marche / escalade). */
@@ -25,6 +27,8 @@ function GltfBackground() {
   const { actualInstance } = useGames();
   const { model, scene } = actualInstance.background;
   const [showStats, setShowStats] = useState(false);
+  // Fenêtre masquée ou réduite : plus aucune image calculée (GPU et batterie au repos)
+  const visible = usePageVisible();
 
   // ✅ Toggle avec Ctrl + Maj + clic (listener React sur le wrapper :
   // plus besoin de document.querySelector("canvas"), qui pouvait être
@@ -42,7 +46,7 @@ function GltfBackground() {
   return (
     <div className="background" onClick={handleClick}>
       {/* "percentage" = PCFShadowMap : évite le warning PCFSoftShadowMap */}
-      <Canvas shadows="percentage" camera={camera}>
+      <Canvas shadows="percentage" camera={camera} dpr={[1, 1.5]} frameloop={visible ? "always" : "never"}>
         <ambientLight
           intensity={lights.ambientIntensity}
           color={lights.color}

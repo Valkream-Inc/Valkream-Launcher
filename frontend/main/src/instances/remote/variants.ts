@@ -19,6 +19,7 @@
  */
 
 import type { Channel, GamePlatform } from "@shared/types";
+import { isObject } from "../../lib/format/guards.js";
 
 export type VariantKind = "channel" | "platform" | "language";
 export type Language = "fr" | "en";
@@ -43,12 +44,9 @@ export const STRUCTURAL_KEYS: ReadonlySet<string> = new Set(["channels", "enable
 
 type RawRecord = Record<string, unknown>;
 
-const isRecord = (value: unknown): value is RawRecord =>
-  value !== null && typeof value === "object" && !Array.isArray(value);
-
 /** Type de la table (`any` : seulement `default`), `null` si l'objet est une donnée. */
 export const variantKind = (value: unknown): VariantKind | "any" | null => {
-  if (!isRecord(value)) return null;
+  if (!isObject(value)) return null;
   const keys = Object.keys(value);
   if (keys.length === 0) return null;
   if (keys.length === 1 && keys[0] === "default") return "any";
@@ -85,7 +83,7 @@ export const resolveVariants = (
   if (Array.isArray(value)) {
     return value.map((item) => resolveVariants(item, context, keep)).filter((item) => item !== undefined);
   }
-  if (!isRecord(value)) return value;
+  if (!isObject(value)) return value;
 
   const kind = variantKind(value);
   if (kind !== null && (kind === "any" || context[kind] !== undefined)) {

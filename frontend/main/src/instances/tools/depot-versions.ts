@@ -52,7 +52,7 @@ export interface DepotVersionsInput {
   runner: DepotRunner;
   appId: number;
   depotId: string;
-  os: "windows" | "linux" | "macos";
+  os?: "windows" | "linux" | "macos";
   versions: readonly DepotVersionSpec[];
   ignore: readonly string[];
   /** Dossier de travail (un sous-dossier par version, supprimé après le hash). */

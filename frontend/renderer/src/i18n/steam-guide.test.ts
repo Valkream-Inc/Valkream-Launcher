@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 
 import fr from "./fr";
 import en from "./en";
-import { buildSteamGuideText } from "./steam-guide";
+import { buildSteamGuide } from "./steam-guide";
 
 const translator = (dict: unknown) => (key: string, vars: Record<string, unknown> = {}): string => {
   let node: unknown = dict;
@@ -22,11 +22,20 @@ describe("mode d'emploi Steam (clés de traduction)", () => {
     it(`${name} : toutes les clés existent et les variables sont remplies`, () => {
       const t = translator(dict);
       for (const issue of ["missing", "version"] as const) {
-        const text = buildSteamGuideText(t, { issue, depotAvailable: true, depotOnly: false, guideData: data });
-        assert.match(text, /Valheim/);
-        assert.doesNotMatch(text, /\{\{/);
+        const { main, others } = buildSteamGuide(t, { issue, depotAvailable: true, depotOnly: false, guideData: data });
+        assert.match(main, /Valheim/);
+        assert.match(main, /Steam Guard/); // la recommandation annonce d'emblée le prérequis
+        assert.doesNotMatch(main + others, /\{\{/);
+        assert.doesNotMatch(main, /Solution 2|Solution 2/); // les autres solutions sont repliées
+        assert.ok(others.length > 0);
       }
-      assert.match(buildSteamGuideText(t, { issue: "missing", depotAvailable: true, depotOnly: true, guideData: data }), /123/);
+      const only = buildSteamGuide(t, { issue: "missing", depotAvailable: true, depotOnly: true, guideData: data });
+      assert.match(only.main, /123/);
+      assert.equal(only.others, "");
+      // Sans DepotDownloader, il n'y a que les solutions classiques : affichées directement
+      const plain = buildSteamGuide(t, { issue: "missing", depotAvailable: false, depotOnly: false, guideData: data });
+      assert.match(plain.main, /Solution 2|Solution 2/);
+      assert.equal(plain.others, "");
     });
   }
 });

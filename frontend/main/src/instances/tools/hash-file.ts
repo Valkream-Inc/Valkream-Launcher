@@ -12,17 +12,17 @@ import fs from "fs";
 
 import type { ToolsHashFileSummary } from "@shared/types";
 import { hashFile, manifestHash, type Manifest } from "../install/state/manifest.js";
+import { isSha256 } from "../../lib/format/guards.js";
 
-const SHA256 = /^[a-f0-9]{64}$/i;
 
 /** Lit un manifeste (BOM toléré) ; `null` si le fichier n'en est pas un. */
 export const readManifest = (text: string): Manifest | null => {
   try {
-    const value: unknown = JSON.parse(text.replace(/^﻿/, ""));
+    const value: unknown = JSON.parse(text.replace(/^\uFEFF/, ""));
     if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
     const entries = Object.entries(value as Record<string, unknown>);
     if (entries.length === 0) return null;
-    return entries.every(([, hash]) => typeof hash === "string" && SHA256.test(hash)) ? (value as Manifest) : null;
+    return entries.every(([, hash]) => isSha256(hash)) ? (value as Manifest) : null;
   } catch {
     return null;
   }

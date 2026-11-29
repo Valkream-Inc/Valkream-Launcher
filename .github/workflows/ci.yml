@@ -16,9 +16,9 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           package-manager-cache: false  # v5 : cache auto désactivé (yarn 4 vient de corepack, activé après)
@@ -33,6 +33,7 @@ jobs:
 
       - run: yarn typecheck
 
-      # Le lint ne bloque pas encore (dette existante)
+      # Le build de production (Vite + compilation du main) doit passer à chaque PR, pas seulement à la release
+      - run: yarn build:compile
+
       - run: yarn lint
-        continue-on-error: true

@@ -141,7 +141,7 @@ export default function InstanceDebugTab({
 
   const overlaps = overlappingPaths(report.entries);
   const { summary } = report;
-  const { actionLoading, runAction } = useAction();
+  const { actionLoading, busy, runAction } = useAction();
 
   // Réparer = synchroniser en retéléchargeant aussi les fichiers modifiés ou manquants
   const repair = () =>
@@ -216,14 +216,14 @@ export default function InstanceDebugTab({
       <SettingsTitle warn={false}>{t("debug.toolbar")}</SettingsTitle>
       <SettingsBox warn={false}>
         <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap" }} useFlexGap>
-          <Button variant="outlined" onClick={verify} disabled={actionLoading}>
+          <Button variant="outlined" onClick={verify} disabled={busy}>
             {t("debug.verify")}
           </Button>
           <Button
             variant="contained"
             color="warning"
             onClick={repair}
-            disabled={actionLoading}
+            disabled={busy}
           >
             {t("debug.repair")}
           </Button>
