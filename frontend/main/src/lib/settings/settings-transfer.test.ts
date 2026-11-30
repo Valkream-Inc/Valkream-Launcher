@@ -8,7 +8,7 @@ import { describe, it } from "node:test";
 
 import type { SettingKey, Settings } from "@shared/types";
 
-import { buildSettingsExport, parseSettingsImport } from "./settings-transfer";
+import { buildSettingsExport, parseSettingsImport } from "./settings-transfer.js";
 
 const settings: Settings = {
   musicEnabled: false, betaEnabled: true, oldEnabled: true, launcherTheme: "old",

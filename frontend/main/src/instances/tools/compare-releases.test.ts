@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { compareReleases } from "./compare-releases";
+import { compareReleases } from "./compare-releases.js";
 
 const alpha = {
   version: "1.0.0-alpha",
