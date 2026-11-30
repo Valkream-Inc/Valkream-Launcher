@@ -55,7 +55,7 @@ Seules les tâches **ouvertes** sont listées. Légende : (+) petit · (++) moye
 
 - [x] Vidéos des jeux réencodées en 720p30 H.264 (CRF 26, fenêtre 1280×720) : 91+95+8 Mo → 17+28+2 Mo (`ffmpeg -i in.mp4 -vf scale=-2:720,fps=30 -c:v libx264 -preset veryfast -crf 26 -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 96k out.mp4`).
 - [x] Modèles 3D recompressés (gltf-transform : meshopt + textures WebP 1024) : `SevenDtoD-3d.glb` 95 → 1,5 Mo, `Valheim-3d.glb` 3,8 → 0,6 Mo.
-- [ ] (+) Poster et chargement différé des vidéos.
+- [x] Fond vidéo : image du jeu en poster, métadonnées seules préchargées, vidéo en pause quand la fenêtre est masquée ou réduite ; compteur FPS léger (Ctrl + Maj + clic) à la place du graphique.
 - [ ] (+) Mesurer le temps de démarrage (fenêtre visible, premier panneau) et le garder sous un budget vérifié dans la CI.
 - [ ] (+) Analyseur de bundle Vite (`rollup-plugin-visualizer`) pour repérer les modules lourds du renderer (MUI icons importés un par un).
 
