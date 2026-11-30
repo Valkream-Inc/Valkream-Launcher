@@ -31,8 +31,12 @@ export type ValidationResult<T> =
 const PLATFORMS = ["win32", "linux", "darwin"];
 const CHANNELS = ["stable", "beta", "alpha", "old"];
 const TIERS = RELEASE_TIERS;
-const RELEASE_ROOT_KEYS = ["version", "buildDate", ...TIERS];
+const RELEASE_ROOT_KEYS = ["version", "buildDate", "changelog", ...TIERS];
 
+
+const isChangelogValue = (value: unknown): boolean =>
+  isNonEmptyString(value) ||
+  (isObject(value) && Object.values(value).length > 0 && Object.entries(value).every(([lang, text]) => (lang === "fr" || lang === "en") && isNonEmptyString(text)));
 
 const finish = <T>(value: unknown, errors: string[]): ValidationResult<T> =>
   errors.length === 0
@@ -210,6 +214,11 @@ export const validateReleaseConfig = (raw: unknown): ValidationResult<ReleaseCon
 
   if (typeof raw.version !== "string" || !/^\d+\.\d+\.\d+$/.test(raw.version)) {
     errors.push("latest.version : format X0.X1.X2 attendu (ex : 0.2.34)");
+  }
+
+  // Notes de version (facultatives) : markdown, lien vers un .md, ou { fr, en }
+  if (raw.changelog !== undefined && !isChangelogValue(raw.changelog)) {
+    errors.push("latest.changelog : texte markdown, lien ou { fr, en } non vide attendu");
   }
 
   for (const key of Object.keys(raw)) {

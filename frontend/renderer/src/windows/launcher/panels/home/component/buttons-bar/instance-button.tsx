@@ -24,6 +24,9 @@ import { useBackground } from "../../../../context/background.context";
 import { useGames } from "../../../../context/games.context";
 import { useInfos } from "../../../../context/infos.context";
 import type { InstanceButtonAction } from "./instance-button.types";
+import ChangelogDialog from "../../../../component/changelog/changelog-dialog";
+import { useChangelog } from "../../../../component/changelog/use-changelog";
+import { seenKey } from "../../../../../../instances/changelog";
 import SteamSourceDialog, { type DepotRunState } from "./steam-source-dialog";
 
 /** 75 s → "1:15", 3725 s → "1:02:05". */
@@ -158,6 +161,24 @@ export default function InstanceButton() {
     });
   };
 
+  // Notes de version (latest.yml) : affichées une seule fois par version, après une installation ou une mise à jour réussie
+  const loadChangelog = useChangelog();
+  const [changelog, setChangelog] = useState<{ markdown: string; version: string } | null>(null);
+  const showChangelog = async () => {
+    try {
+      const report = await window.electron_API.getInstanceReport(actualInstanceId, actualChannel);
+      const version = report.releaseVersion ?? "";
+      const key = seenKey(actualInstanceId, actualChannel);
+      if (localStorage.getItem(key) === version) return;
+      const markdown = await loadChangelog(report);
+      if (!markdown) return;
+      localStorage.setItem(key, version);
+      setChangelog({ markdown, version });
+    } catch {
+      // Notes illisibles ou stockage indisponible : sans conséquence, on n'affiche rien
+    }
+  };
+
   // Installation, réinstallation et mise à jour : une même synchronisation
   const sync = async (actionKey: string, doneKey: string) => {
     const translate = t as unknown as (k: string) => string;
@@ -207,6 +228,7 @@ export default function InstanceButton() {
       } else {
         enqueueSnackbar(doneText, { variant: "success" });
         notify(t("notify.doneTitle"), doneText);
+        void showChangelog();
       }
     } catch (err) {
       error(actionName, err);
@@ -497,6 +519,7 @@ export default function InstanceButton() {
           </Box>
         }
       />
+      <ChangelogDialog markdown={changelog?.markdown ?? null} version={changelog?.version} onClose={() => setChangelog(null)} />
       <SteamSourceDialog
         issue={steamIssue}
         open={steamOpen}

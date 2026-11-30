@@ -19,6 +19,9 @@ import {
   getInstanceRegistry,
   getInstanceStatus,
 } from "../instances/services.js";
+import { baseUrl } from "../core/constants.js";
+import { isFetchableLink, resolveLinkUrl } from "../instances/remote/link.js";
+import { httpGetText } from "../lib/net/http.js";
 import LauncherManager from "../core/launcher.js";
 import { ensureSteamRunning, isSteamRunning } from "../instances/local/steam/steam.js";
 import { cancelSync, runSync } from "./sync-registry.js";
@@ -83,6 +86,12 @@ const InstanceIpcHandlers = (): void => {
   ipcMain.handle("instances:cancel", (_event, id: string, channel: Channel) => {
     const { locations } = resolve(id, channel);
     cancelSync(locations.installDir);
+  });
+
+  // Notes de version publiées par lien (.md) : lues ici (le renderer n'accède pas au réseau), taille bornée
+  ipcMain.handle("instances:fetch-changelog", async (_event, link: unknown): Promise<string> => {
+    if (!isFetchableLink(link)) throw new LocalizedError("err.invalidUrl");
+    return (await httpGetText(resolveLinkUrl(link, baseUrl))).slice(0, 200_000);
   });
 
   // Aperçu de la commande effective (onglet Debug) : même plan que le lancement, sans rien exécuter

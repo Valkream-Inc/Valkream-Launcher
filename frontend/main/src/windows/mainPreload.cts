@@ -77,6 +77,7 @@ const electronAPI: ElectronAPI = {
     ipcRenderer.invoke("instances:log", id, channel),
   cancelInstanceSync: (id, channel) =>
     ipcRenderer.invoke("instances:cancel", id, channel),
+  fetchChangelog: (link) => ipcRenderer.invoke("instances:fetch-changelog", link),
   launchPreview: (id, channel) => ipcRenderer.invoke("instances:launch-preview", id, channel),
   launchInstance: (id, channel) =>
     ipcRenderer.invoke("instances:launch", id, channel),

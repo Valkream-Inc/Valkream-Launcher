@@ -73,6 +73,11 @@ const en: Messages = {
     change: "Choose another folder",
     keep: "Continue with this folder",
   },
+  changelog: {
+    title: "Release notes",
+    titleVersion: "Release notes {{version}}",
+    button: "Release notes",
+  },
   oldVersions: {
     title: "Old versions",
     label: "Show old versions",

@@ -76,6 +76,11 @@ const fr: Messages = {
     change: "Choisir un autre dossier",
     keep: "Continuer avec ce dossier",
   },
+  changelog: {
+    title: "Notes de version",
+    titleVersion: "Notes de version {{version}}",
+    button: "Notes de version",
+  },
   oldVersions: {
     title: "Anciennes versions",
     label: "Afficher les anciennes versions",

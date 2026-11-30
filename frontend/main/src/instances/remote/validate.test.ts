@@ -128,6 +128,15 @@ describe("validateReleaseConfig", () => {
     assert.match(errorsOf(validateReleaseConfig({ ...validRelease(), version: "1.2.3.4" })), /X0\.X1\.X2 attendu/);
   });
 
+  it("changelog facultatif : texte, lien ou { fr, en } ; le reste est refusé", () => {
+    for (const changelog of ["## 1.0\n- Correctifs", "/games/x/CHANGELOG.md", { fr: "Nouveautés", en: "News" }, { en: "News" }]) {
+      assert.equal(validateReleaseConfig({ ...validRelease(), changelog }).ok, true, JSON.stringify(changelog));
+    }
+    for (const changelog of ["", "  ", 12, {}, { de: "Neuigkeiten" }, { fr: "" }, ["a"]]) {
+      assert.match(errorsOf(validateReleaseConfig({ ...validRelease(), changelog })), /latest\.changelog/, JSON.stringify(changelog));
+    }
+  });
+
   it("attrape la faute « game-notbreacking »", () => {
     const release = { ...validRelease(), "game-notbreacking": { configs: validEntry() } };
     assert.match(errorsOf(validateReleaseConfig(release)), /game-notbreacking : clé inconnue/);

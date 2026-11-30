@@ -113,6 +113,8 @@ export interface ElectronAPI {
   getInstanceLog(id: InstanceId, channel: Channel): Promise<string>;
   /** Annule la synchronisation en cours de ce canal (sans effet s'il n'y en a pas). */
   cancelInstanceSync(id: InstanceId, channel: Channel): Promise<void>;
+  /** Lit les notes de version publiées par lien (`https://…` ou `/…` du serveur de fichiers). */
+  fetchChangelog(link: string): Promise<string>;
   /** Aperçu de la commande exécutée au lancement (commande, arguments, dossier de travail). Debug / admin. */
   launchPreview(id: InstanceId, channel: Channel): Promise<string>;
   launchInstance(id: InstanceId, channel: Channel): Promise<void>;

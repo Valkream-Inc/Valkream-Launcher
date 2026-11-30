@@ -84,7 +84,7 @@ Seules les tâches **ouvertes** sont listées. Légende : (+) petit · (++) moye
 - [ ] (++) Profils de mods : activer / désactiver des groupes (ex : « boost FPS », « graphismes ») avec aperçu de l'espace et du gain, sans réinstaller (base : entrées `optional`).
 - [ ] (++) Sauvegarde et restauration des mondes / configs avant chaque mise à jour du jeu (zip daté, 3 dernières conservées).
 - [ ] (+) Restauration de la version précédente d'une entrée après une mise à jour qui pose problème (rollback local).
-- [ ] (++) Journal des changements (changelog) affiché avant la mise à jour : généré depuis le `latest.yml` ou un `changelog.json` du remote.
+- [x] Journal des changements : `changelog` en haut du `latest.yml` (markdown, lien .md ou `{ fr, en }`), popup une fois par version après installation / mise à jour, bouton « Notes de version » dans l'onglet Jeu (doc : configs.md).
 - [ ] (+) Statut du serveur enrichi : liste des joueurs en ligne dans un popup, historique de disponibilité, bouton « Rejoindre » (`steam://connect/ip:port`) --> que si pas de commande launch.
 - [ ] (+) Prévenir quand le serveur redevient disponible ou quand une maintenance se termine. system de notifications
 - [ ] (++) Limite de bande passante et pause / reprise manuelle des téléchargements.

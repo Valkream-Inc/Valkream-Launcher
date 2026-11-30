@@ -238,6 +238,8 @@ export interface ReleaseConfig {
   /** `X0.X1.X2` : affichage seulement. */
   version: string;
   buildDate?: string;
+  /** Notes de version : markdown, lien (`https://…` / `/…`) vers un .md, ou `{ fr, en }`. Rien si absent. */
+  changelog?: LocalizedText;
   "game-base"?: ReleaseEntries;
   "game-details"?: ReleaseEntries;
 }
@@ -246,6 +248,7 @@ export interface ReleaseConfig {
 export interface RawReleaseConfig {
   version: string;
   buildDate?: string;
+  changelog?: LocalizedText;
   "game-base"?: Record<string, RawReleaseEntry>;
   "game-details"?: Record<string, RawReleaseEntry>;
 }
@@ -342,6 +345,8 @@ export interface InstanceReport {
   installDir: string;
   releaseSource: "online" | "cache" | "none";
   releaseVersion?: string;
+  /** Notes de version du `latest.yml` (texte, lien ou `{ fr, en }`), absentes si non publiées. */
+  changelog?: LocalizedText;
   entries: EntryReport[];
   summary: InstanceReportSummary;
   /** Mods et contributeurs affichés dans l'onglet Mods (config remote de l'instance). */

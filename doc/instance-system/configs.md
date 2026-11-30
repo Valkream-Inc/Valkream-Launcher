@@ -108,6 +108,23 @@ valheim:
     linux: { id: 896661, manifest: "1122334455667788990" }
 ```
 
+### Notes de version (`changelog`, facultatif)
+
+Juste sous `version`, tout en haut du `latest.yml`. Sans `changelog`, le launcher n'affiche rien. Trois écritures :
+
+```yaml
+version: 1.2.0
+changelog: |                       # 1. markdown directement
+  ## Nouveautés
+  - Nouveau pack de mods
+  - Correction du **crash** au démarrage
+
+# changelog: /games/Valheim-Valkream-v2/CHANGELOG.md   # 2. lien vers un .md (https://… ou /chemin du serveur)
+# changelog: { fr: "- Nouveau pack", en: "- New pack" }  # 3. une version par langue (texte ou lien)
+```
+
+Un popup « Notes de version » s'ouvre **une fois par version**, après une installation ou une mise à jour réussie ; le joueur peut le rouvrir depuis les réglages du jeu (onglet Jeu). Markdown géré : titres `#`, listes `-` / `1.`, **gras**, _italique_, `code` (pas de HTML ni d'images).
+
 **Une chaîne qui commence par `/` est un lien** vers un fichier du serveur (`/games/<id>/modpack.json`), pas un chemin disque :
 `folder_in_zip` et `path` s'écrivent donc sans `/` au début.
 

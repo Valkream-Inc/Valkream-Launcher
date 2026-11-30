@@ -37,6 +37,8 @@ import SelectLanguage from "../settings-list/global/select-language";
 import SelectLauncherBackgroundType from "../settings-list/global/select-launcher-background-type";
 import SelectLauncherTheme from "../settings-list/global/select-launcher-theme";
 import ToggleBeta from "../settings-list/global/toggle-beta";
+import ChangelogDialog from "../../../component/changelog/changelog-dialog";
+import { useChangelog } from "../../../component/changelog/use-changelog";
 import { useRepair } from "./use-repair";
 import ToggleOld from "../settings-list/global/toggle-old";
 import ToggleDev from "../settings-list/global/toggle-dev";
@@ -81,6 +83,9 @@ export default function InstanceSettings({
     instanceId,
     channel,
   );
+  const loadChangelog = useChangelog();
+  const [changelog, setChangelog] = useState<string | null>(null);
+  const openChangelog = async () => report && setChangelog(await loadChangelog(report));
   const repair = useRepair({ id: instanceId, channel, onReload: reload });
   const isSpecialActive = isDevActive || isAdminActive;
 
@@ -285,6 +290,14 @@ export default function InstanceSettings({
           steamAppId={report?.steamAppId}
         />
         <Instance_SelectLauncherBehavior {...settingProps} />
+        {report?.changelog !== undefined && (
+          <SettingsBox warn={false} text={t("changelog.title")}>
+            <Button variant="outlined" onClick={() => void openChangelog()}>
+              {t("changelog.button")}
+            </Button>
+          </SettingsBox>
+        )}
+        <ChangelogDialog markdown={changelog} version={report?.releaseVersion} onClose={() => setChangelog(null)} />
         {!busy && (
           <Instance_CustomSettings
             {...settingProps}

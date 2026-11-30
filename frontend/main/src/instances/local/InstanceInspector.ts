@@ -168,6 +168,7 @@ export class InstanceInspector {
     report.installedCount = Object.keys(state.entries).length;
     if (!release || typeof release !== "object") return finalize(report);
     report.releaseVersion = String(release.version ?? "");
+    if (release.changelog !== undefined) report.changelog = release.changelog;
 
     // 3. Une ligne par entrée.
     for (const tier of TIERS) {
