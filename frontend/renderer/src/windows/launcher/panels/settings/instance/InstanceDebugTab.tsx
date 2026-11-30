@@ -40,6 +40,7 @@ import {
 import type { DebugContent } from "../../../../../instances/instances.types";
 import Wait from "../../../component/wait/wait";
 import { useAction } from "../../../context/action.context";
+import { useRepair } from "./use-repair";
 import SettingsBox from "../component/settings-box/settings-box";
 import SettingsTitle from "../component/settings-title/settings-title";
 
@@ -144,34 +145,7 @@ export default function InstanceDebugTab({
   const { actionLoading, busy, runAction } = useAction();
 
   // Réparer = synchroniser en retéléchargeant aussi les fichiers modifiés ou manquants
-  const repair = () =>
-    runAction(async () => {
-      try {
-        const result = await window.electron_API.syncInstance(
-          report.id,
-          report.channel,
-          { repair: true },
-        );
-        if (result.failed.length > 0) {
-          enqueueSnackbar(
-            t("debug.repairIncomplete", {
-              failed: result.failed
-                .map((item) => `${item.name} (${item.error})`)
-                .join(", "),
-            }),
-            { variant: "error" },
-          );
-        } else {
-          enqueueSnackbar(t("debug.repaired"), { variant: "success" });
-        }
-      } catch (error) {
-        console.error(error);
-        enqueueSnackbar(t("debug.repairFailed"), { variant: "error" });
-      } finally {
-        await onReload({ verify: true });
-        changeTab("debug");
-      }
-    }, "repair-instance");
+  const repair = useRepair({ id: report.id, channel: report.channel, onReload, onDone: () => changeTab("debug") });
 
   const verify = () =>
     runAction(async () => {

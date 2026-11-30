@@ -83,6 +83,9 @@ const fr: Messages = {
     off: "Anciennes versions masquées !",
     text: "Ajoute, à part dans le choix du jeu, les versions archivées (antérieures) pour jouer sur un ancien serveur ou une ancienne sauvegarde. Votre jeu stable reste intact.",
   },
+  game: {
+    repairText: "Des fichiers du jeu sont modifiés ou manquants. Réparer les retélécharge.",
+  },
   beta: {
     panel: "Vous avez les tests betas activés ...",
     disable: "Les désactiver",

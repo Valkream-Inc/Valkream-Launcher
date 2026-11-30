@@ -80,6 +80,9 @@ const en: Messages = {
     off: "Old versions hidden!",
     text: "Adds the archived (earlier) versions in a separate section of the game list, to play on an old server or an old save. Your stable game stays untouched.",
   },
+  game: {
+    repairText: "Some game files are modified or missing. Repair downloads them again.",
+  },
   beta: {
     panel: "You have beta testing enabled ...",
     disable: "Disable it",

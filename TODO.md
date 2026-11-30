@@ -46,7 +46,7 @@ Seules les tâches **ouvertes** sont listées. Légende : (+) petit · (++) moye
 
 ### Fiabilité des installations
 
-- [ ] (++) Bouton « Réparer » proposé automatiquement dans l'onglet game quand le rapport détecte un fichier modifié ou manquant (aujourd'hui : onglet Debug seulement).
+- [x] Bouton « Réparer » proposé automatiquement dans l'onglet Jeu quand le rapport détecte un fichier modifié ou manquant (hook `use-repair`, partagé avec l'onglet Debug).
 - [ ] (+) Vérification d'intégrité en arrière-plan après une mise à jour du jeu (hash des fichiers critiques) avec notification discrète.
 - [ ] (+) Reprise après coupure de la bascule atomique : écrire un petit journal « bascule en cours » pour que « Vérifier » sache quoi terminer.
 - [ ] (++) Test d'installation complète sur un faux serveur local (backend de dev + faux zips) dans la CI : installation, mise à jour, annulation, reprise.
@@ -54,7 +54,8 @@ Seules les tâches **ouvertes** sont listées. Légende : (+) petit · (++) moye
 ### Performance
 
 - [x] Vidéos des jeux réencodées en 720p30 H.264 (CRF 26, fenêtre 1280×720) : 91+95+8 Mo → 17+28+2 Mo (`ffmpeg -i in.mp4 -vf scale=-2:720,fps=30 -c:v libx264 -preset veryfast -crf 26 -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 96k out.mp4`).
-- [ ] (+) Modèles 3D : `SevenDtoD-3d.glb` pèse 95 Mo (compression Draco/Meshopt + textures WebP avec gltf-transform) ; poster et chargement différé des vidéos.
+- [x] Modèles 3D recompressés (gltf-transform : meshopt + textures WebP 1024) : `SevenDtoD-3d.glb` 95 → 1,5 Mo, `Valheim-3d.glb` 3,8 → 0,6 Mo.
+- [ ] (+) Poster et chargement différé des vidéos.
 - [ ] (+) Mesurer le temps de démarrage (fenêtre visible, premier panneau) et le garder sous un budget vérifié dans la CI.
 - [ ] (+) Analyseur de bundle Vite (`rollup-plugin-visualizer`) pour repérer les modules lourds du renderer (MUI icons importés un par un).
 

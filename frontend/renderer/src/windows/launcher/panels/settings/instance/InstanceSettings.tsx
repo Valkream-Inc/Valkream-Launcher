@@ -7,7 +7,7 @@
  * joueur), Dev (outils du jeu), Tools (préparation du remote) et Debug (diagnostic admin : un tableau par sous-chemin).
  */
 
-import { Typography } from "@mui/material";
+import { Button, Typography } from "@mui/material";
 import { Fragment, useEffect, useState } from "react";
 
 import type { InstanceId } from "@shared/types";
@@ -37,6 +37,7 @@ import SelectLanguage from "../settings-list/global/select-language";
 import SelectLauncherBackgroundType from "../settings-list/global/select-launcher-background-type";
 import SelectLauncherTheme from "../settings-list/global/select-launcher-theme";
 import ToggleBeta from "../settings-list/global/toggle-beta";
+import { useRepair } from "./use-repair";
 import ToggleOld from "../settings-list/global/toggle-old";
 import ToggleDev from "../settings-list/global/toggle-dev";
 import ToggleMusic from "../settings-list/global/toggle-music";
@@ -80,6 +81,7 @@ export default function InstanceSettings({
     instanceId,
     channel,
   );
+  const repair = useRepair({ id: instanceId, channel, onReload: reload });
   const isSpecialActive = isDevActive || isAdminActive;
 
   // Zoom des réglages : variable CSS sur le document, enregistré dans les réglages ; Ctrl + molette
@@ -271,6 +273,13 @@ export default function InstanceSettings({
           Game
         </SettingsTitle>
         {error && <Typography color="error">{error}</Typography>}
+        {!busy && report && report.summary.modified > 0 && (
+          <SettingsBox warn={true} text={t("game.repairText")}>
+            <Button variant="contained" color="warning" onClick={() => void repair()}>
+              {t("debug.repair")}
+            </Button>
+          </SettingsBox>
+        )}
         <Instance_ToggleLaunchSteam
           {...settingProps}
           steamAppId={report?.steamAppId}
