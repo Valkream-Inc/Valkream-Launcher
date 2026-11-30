@@ -34,10 +34,6 @@ const TIERS = RELEASE_TIERS;
 const RELEASE_ROOT_KEYS = ["version", "buildDate", ...TIERS];
 
 
-const isChangelogValue = (value: unknown): boolean =>
-  isNonEmptyString(value) ||
-  (isObject(value) && Object.values(value).length > 0 && Object.entries(value).every(([lang, text]) => (lang === "fr" || lang === "en") && isNonEmptyString(text)));
-
 const finish = <T>(value: unknown, errors: string[]): ValidationResult<T> =>
   errors.length === 0
     ? { ok: true, value: value as T, errors: [] }
