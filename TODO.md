@@ -25,7 +25,7 @@ Seules les tâches **ouvertes** sont listées. Légende : (+) petit · (++) moye
 
 ## Launcher / interface
 
-- [ ] (+) Réglages : aperçu de la ligne de commande effective (admin / Debug).
+- [x] Aperçu de la commande effective (onglet Debug : commande, arguments, dossier de travail ; même plan que « Jouer »).
 - [ ] (+) Onglet Tools : champ « source Thunderstore » (`Auteur/Nom/Version` → dépendances) et écriture du hash dans le `latest.yml`.
 - [ ] (++) Page Mods : recherche, filtres par catégorie, version installée vs disponible --> admin only.
 - [ ] (+) Plusieurs instances du même jeu : choix, duplication, suppression avec taille occupée.
@@ -75,7 +75,7 @@ Seules les tâches **ouvertes** sont listées. Légende : (+) petit · (++) moye
 
 - [x] Export / import des réglages du launcher (onglet Tools, dev ; sans la clé API Nexus ; clés inconnues ou invalides ignorées).
 - [x] Raccourcis clavier : Échap = retour (réglages → accueil → choix du jeu), Entrée = Jouer (quand le bouton propose de jouer), focus clavier visible.
-- [ ] (++) Notifications de fin d'installation quand le launcher est en arrière-plan.
+- [x] Notifications de fin d'installation / d'action requise / d'erreur quand le launcher est en arrière-plan (déjà en place : `notify.*`).
 
 ## Idées de fonctionnalités
 

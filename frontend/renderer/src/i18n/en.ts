@@ -114,6 +114,7 @@ const en: Messages = {
         "If you have any problem, do not hesitate to reach us on our Discord server.",
     },
     debug: {
+    launchCommand: "Command run by “Play”",
       text: "You can open the launcher console (the browser web tools). ⚠️ Only use it with qualified people. An installation's diagnostics are in the game's Debug tab.",
       button: "Open console",
       opened: "Console opened!",

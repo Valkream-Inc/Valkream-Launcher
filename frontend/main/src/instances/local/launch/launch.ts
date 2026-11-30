@@ -96,3 +96,13 @@ export const planLaunch = (
     ensureSteam,
   };
 };
+
+/** Quote un argument de ligne de commande s'il contient un espace ou un guillemet (aperçu lisible, pas pour exécuter). */
+const quoteArg = (value: string): string => (/[\s"]/.test(value) ? `"${value.replace(/"/g, '\\"')}"` : value);
+
+/** Aperçu lisible de ce que le launcher exécutera (onglet Debug) : commande, arguments et dossier de travail. */
+export const describeLaunchPlan = (plan: LaunchPlan): string => {
+  if (plan.kind === "steam") return plan.url;
+  const command = [plan.path, ...plan.args].map(quoteArg).join(" ");
+  return `${command}\n(cwd : ${plan.cwd}${plan.ensureSteam ? " — Steam démarré avant" : ""})`;
+};

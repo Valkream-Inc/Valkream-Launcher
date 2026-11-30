@@ -11,7 +11,7 @@ import { BrowserWindow, dialog, ipcMain, shell } from "electron";
 import type { Channel, InstanceSettingValue } from "@shared/types";
 import { readInstallLog } from "../instances/install/state/install-log.js";
 import { readInstanceSettings, writeInstanceSetting } from "../instances/install/state/install-store.js";
-import { planLaunch } from "../instances/local/launch/launch.js";
+import { describeLaunchPlan, planLaunch } from "../instances/local/launch/launch.js";
 import {
   getInstanceInfos,
   getInstanceInspector,
@@ -83,6 +83,17 @@ const InstanceIpcHandlers = (): void => {
   ipcMain.handle("instances:cancel", (_event, id: string, channel: Channel) => {
     const { locations } = resolve(id, channel);
     cancelSync(locations.installDir);
+  });
+
+  // Aperçu de la commande effective (onglet Debug) : même plan que le lancement, sans rien exécuter
+  ipcMain.handle("instances:launch-preview", async (_event, id: string, channel: Channel): Promise<string> => {
+    const { config, locations } = resolve(id, channel);
+    const settings = { ...config.defaultSettings, ...readInstanceSettings(locations.installDir) };
+    try {
+      return describeLaunchPlan(planLaunch(config, locations, settings));
+    } catch (error) {
+      return error instanceof Error ? error.message : String(error);
+    }
   });
 
   ipcMain.handle("instances:launch", async (_event, id: string, channel: Channel) => {

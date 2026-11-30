@@ -117,6 +117,7 @@ const fr: Messages = {
         "Si vous avez des problèmes, n'hésitez pas à nous joindre sur notre serveur Discord.",
     },
     debug: {
+    launchCommand: "Commande exécutée par « Jouer »",
       text: "Vous pouvez ouvrir la console du launcher (outils web du navigateur). ⚠️ À utiliser uniquement avec des personnes qualifiées. Le diagnostic d'une installation est dans l'onglet Debug du jeu.",
       button: "Ouvrir la console",
       opened: "Console ouverte !",

@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, it } from "node:test";
 
 import { buildLaunchArgs } from "./launch-args.js";
-import { planLaunch } from "./launch.js";
+import { describeLaunchPlan, planLaunch } from "./launch.js";
 import { ensureSteamRunning } from "../steam/steam.js";
 
 const locations = { installDir: "/d", executable: "/d/game/run.exe" };
@@ -130,5 +130,13 @@ describe("ensureSteamRunning", () => {
   it("ne bloque jamais : délai dépassé → timeout", async () => {
     const world = make(-1);
     assert.equal(await ensureSteamRunning(world.deps, { timeoutMs: 100, pollMs: 50 }), "timeout");
+  });
+});
+
+describe("describeLaunchPlan", () => {
+  it("commande, arguments (quotés si besoin) et dossier de travail ; URL pour un lancement Steam", () => {
+    const text = describeLaunchPlan({ kind: "executable", path: "C:/Mes jeux/run.exe", cwd: "C:/Mes jeux", args: ["-name", "Jean Luc"], ensureSteam: true });
+    assert.equal(text, '"C:/Mes jeux/run.exe" -name "Jean Luc"\n(cwd : C:/Mes jeux — Steam démarré avant)');
+    assert.equal(describeLaunchPlan({ kind: "steam", url: "steam://rungameid/1" }), "steam://rungameid/1");
   });
 });

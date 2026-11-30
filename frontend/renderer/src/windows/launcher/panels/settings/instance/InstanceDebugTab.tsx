@@ -100,6 +100,18 @@ export default function InstanceDebugTab({
   const [problemsOnly, setProblemsOnly] = useState(false);
   const [query, setQuery] = useState("");
   const [log, setLog] = useState<string | null>(null);
+  // Commande exécutée au lancement (même plan que « Jouer », sans rien lancer)
+  const [launchCommand, setLaunchCommand] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    window.electron_API
+      .launchPreview(report.id, report.channel)
+      .then((text) => alive && setLaunchCommand(text))
+      .catch(() => alive && setLaunchCommand(null));
+    return () => {
+      alive = false;
+    };
+  }, [report.id, report.channel, report.settings]);
 
   const isProblem = (entry: EntryReport) =>
     !["up-to-date", "skipped"].includes(entry.status);
@@ -209,6 +221,14 @@ export default function InstanceDebugTab({
           </Button>
         </Stack>
       </SettingsBox>
+
+      {launchCommand && (
+        <SettingsBox warn={false} text={t("debug.launchCommand")}>
+          <Typography variant="body2" sx={{ whiteSpace: "pre-wrap", wordBreak: "break-all", userSelect: "text", fontFamily: "monospace" }}>
+            {launchCommand}
+          </Typography>
+        </SettingsBox>
+      )}
 
       <SettingsBox warn={false}>
         <Typography>
