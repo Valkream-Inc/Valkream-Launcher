@@ -241,16 +241,12 @@ export default function InstanceButton() {
     );
 
   const start = async () => {
-    let hidden = false;
+    let paused = false;
     try {
-      // Le comportement du launcher est un réglage de l'installation
-      const report = await window.electron_API.getInstanceReport(
-        actualInstanceId,
-        actualChannel,
-      );
-      hidden = report.settings.launcherBehavior === "hide";
-
-      if (hidden) pause();
+      // Musique et vidéo du fond coupées pendant que le jeu tourne, quel que soit le comportement du launcher
+      // (masqué, ouvert ou fermé) ; reprises à la fin du jeu.
+      paused = true;
+      pause();
       await window.electron_API.launchInstance(actualInstanceId, actualChannel);
     } catch (err) {
       console.error("Erreur lors du démarrage du jeu :", err);
@@ -260,7 +256,7 @@ export default function InstanceButton() {
       });
       notify(t("notify.launchTitle"), shortNotice(detail || t("button.launchError")));
     } finally {
-      if (hidden) play();
+      if (paused) play();
     }
   };
   const handleStart = () => runAction(start, `${actualInstanceId}-start`);

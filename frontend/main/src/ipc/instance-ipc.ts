@@ -123,14 +123,15 @@ const InstanceIpcHandlers = (): void => {
     }
 
     const child = spawn(plan.path, plan.args, { cwd: plan.cwd, stdio: "ignore", detached: behavior !== "hide" });
-    if (behavior === "hide") {
-      // Le launcher revient quand le jeu se ferme.
-      LauncherManager.hide();
+    // « hide » et « nothing » : on attend la fin du jeu (le renderer coupe la musique du fond pendant ce temps).
+    // « hide » masque en plus le launcher et le réaffiche ensuite.
+    if (behavior !== "close") {
+      if (behavior === "hide") LauncherManager.hide();
       await new Promise<void>((done) => {
         child.once("error", () => done());
         child.once("exit", () => done());
       });
-      LauncherManager.show();
+      if (behavior === "hide") LauncherManager.show();
       return;
     }
     child.unref();
