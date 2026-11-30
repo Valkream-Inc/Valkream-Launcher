@@ -74,7 +74,7 @@ Seules les tâches **ouvertes** sont listées. Légende : (+) petit · (++) moye
 ### Interface et accessibilité
 
 - [ ] (+) Export / import des réglages du launcher (support et changement de PC). --> dans dev
-- [ ] (+) Raccourcis clavier : Échap = retour fait (réglages → accueil → choix du jeu) ; reste Entrée = Jouer et focus visible sur tous les boutons.
+- [x] Raccourcis clavier : Échap = retour (réglages → accueil → choix du jeu), Entrée = Jouer (quand le bouton propose de jouer), focus clavier visible.
 - [ ] (++) Notifications de fin d'installation quand le launcher est en arrière-plan.
 
 ## Idées de fonctionnalités

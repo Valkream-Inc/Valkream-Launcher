@@ -261,6 +261,24 @@ export default function InstanceButton() {
   };
   const handleStart = () => runAction(start, `${actualInstanceId}-start`);
 
+  // Entrée = Jouer, seulement quand le bouton propose de jouer, sans popup ouvert ni champ / bouton ciblé
+  // (Entrée sur un bouton le clique déjà). `action` est relu à chaque rendu via la référence.
+  const actionRef = useRef(action);
+  actionRef.current = action;
+  const loadingRef = useRef(actionLoading);
+  loadingRef.current = actionLoading;
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Enter" || event.defaultPrevented || event.repeat) return;
+      if ((event.target as HTMLElement | null)?.closest("input, textarea, select, button, a, [contenteditable='true']")) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      if (!actionRef.current.playIcon || loadingRef.current) return;
+      actionRef.current.onClick();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   // Réglages « danger » activés (ex : mods admin) : rappelés sur le bouton Jouer
   const dangerWarnings = (activeSettings: string[]) =>
     (actualInstance.customGamesSettings ?? [])
