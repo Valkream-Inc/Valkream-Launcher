@@ -51,3 +51,26 @@ button {
 *::-webkit-scrollbar-corner {
   background: var(--background);
 }
+
+/* Accessibilité : focus clavier visible sur tout ce qui est cliquable (sans gêner la souris) */
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #4da3ff;
+  outline-offset: 2px;
+}
+
+/* Accessibilité : mouvement réduit demandé par le système (animations et transitions quasi supprimées) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

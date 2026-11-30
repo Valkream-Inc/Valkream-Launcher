@@ -218,6 +218,7 @@ const en: Messages = {
     offline: "🔴 Offline",
   },
   games: {
+    offline: "Server unreachable: showing the last known information. Updates will resume when the connection is back.",
     deprecated: {
       title: "Installations no longer offered",
       label: "DEPRECATED",

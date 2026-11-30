@@ -221,6 +221,7 @@ const fr: Messages = {
     offline: "🔴 Hors ligne",
   },
   games: {
+    offline: "Serveur injoignable : dernières informations connues affichées. Les mises à jour reprendront au retour de la connexion.",
     deprecated: {
       title: "Installations qui ne sont plus proposées",
       label: "OBSOLÈTE",

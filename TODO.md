@@ -29,8 +29,8 @@ Seules les tâches **ouvertes** sont listées. Légende : (+) petit · (++) moye
 - [ ] (+) Onglet Tools : champ « source Thunderstore » (`Auteur/Nom/Version` → dépendances) et écriture du hash dans le `latest.yml`.
 - [ ] (++) Page Mods : recherche, filtres par catégorie, version installée vs disponible --> admin only.
 - [ ] (+) Plusieurs instances du même jeu : choix, duplication, suppression avec taille occupée.
-- [ ] (++) Accessibilité : clavier, contraste des thèmes, `prefers-reduced-motion`.
-- [ ] (++) Mode hors ligne explicite : bandeau « dernière version connue » quand seul le cache répond.
+- [ ] (++) Accessibilité : `prefers-reduced-motion` et focus clavier visible faits (CSS global) ; reste le contraste des thèmes et l'audit clavier complet.
+- [x] Mode hors ligne explicite : bandeau « dernières informations connues » dans le choix du jeu quand seul le cache répond.
 - [ ] (++) Migrer les CSS des thèmes vers MUI (modern → old → futuristic), avec contrôle visuel (base : `windows/launcher/theme/mui-themes.ts`).
 - [x] Chemin d'installation demandé au premier démarrage : à valider dans Electron (panneau, choix d'un autre disque, rechargement).
 

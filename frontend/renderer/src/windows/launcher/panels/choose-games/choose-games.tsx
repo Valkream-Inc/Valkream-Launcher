@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  Alert,
   Box,
   Button,
   Chip,
@@ -44,6 +45,8 @@ export default function ChooseGames() {
   const { t } = useTranslation();
   const { changeActualInstance, refreshChannel } = useGames();
   const [games, setGames] = useState<GameEntry[]>([]);
+  // Au moins un jeu n'est décrit que par le cache : le serveur ne répond pas, ce sont les dernières infos connues
+  const [offline, setOffline] = useState(false);
 
   // Instances activées par le remote ET décrites côté render : une entrée par canal proposé
   // (stable, puis beta / alpha si le joueur les a activés), pour ne jamais recharger le jeu stable.
@@ -58,6 +61,7 @@ export default function ChooseGames() {
       .then(([summaries, testChannelsEnabled, oldEnabled]) => {
         const renderIds = instancesRenderConfig.map((item) => item.id);
         const selectable = summaries.filter((summary) => isSelectable(summary, renderIds));
+        setOffline(summaries.some((summary) => summary.indexSource === "cache"));
         // Aucun jeu en stable : on propose les beta d'office (sinon page vide)
         const tests = effectiveTestChannels(
           selectable.map((summary) => summary.channels),
@@ -263,6 +267,12 @@ export default function ChooseGames() {
             pb: 9,
           }}
         >
+          {offline && (
+            <Alert severity="warning" variant="outlined" sx={{ maxWidth: 520, mx: "auto", mb: 3, color: colors.text }}>
+              {t("games.offline")}
+            </Alert>
+          )}
+
           <GameGrid games={currentGames} onSelect={handleClick} />
 
           {archivedGames.length > 0 && (
