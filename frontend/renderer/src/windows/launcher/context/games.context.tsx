@@ -71,15 +71,16 @@ export const GamesProvider = ({ children }: GamesProviderProps) => {
   const refreshChannel = useCallback(async () => {
     setRefreshTick((tick) => tick + 1);
     try {
-      const [betaEnabled, instances] = await Promise.all([
+      const [betaEnabled, oldEnabled, instances] = await Promise.all([
         window.electron_API.getSettings("betaEnabled"),
+        window.electron_API.getSettings("oldEnabled"),
         window.electron_API.getInstances(),
       ]);
       const summary = instances.find((item) => item.id === actualInstanceId);
       // Le canal choisi dans la liste est conservé tant qu'il est proposé (le jeu stable n'est jamais rechargé à tort)
       // Sans information du remote (hors ligne, pas de cache) : on ne touche à rien
       if (!summary || summary.channels.length === 0) return;
-      const resolved = resolveChannel(actualChannelRef.current, summary.channels, betaEnabled);
+      const resolved = resolveChannel(actualChannelRef.current, summary.channels, betaEnabled, oldEnabled);
       if (resolved === null) setChannelLost(true);
     } catch (error) {
       console.error("Erreur lors de la récupération du canal :", error);

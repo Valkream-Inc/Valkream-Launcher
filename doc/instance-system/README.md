@@ -313,10 +313,11 @@ Restent en français (volontairement) : erreurs de configuration destinées aux 
 Exemple : `"name": { "fr": "Semaine Céleste", "en": "Celestial Week" }`. Les anciens fichiers (chaînes) restent valides.
 La date de l'évènement suit la langue du launcher.
 
-## Canaux (stable / beta / alpha)
+## Canaux (stable / beta / alpha / old)
 
 - Chaque canal d'une instance a sa propre installation. Le choix du jeu affiche **une carte par canal proposé** : le jeu stable, puis (réglage « Afficher les canaux de test ») une carte beta ou alpha au contour pointillé coloré avec une pastille. Le jeu stable n'est jamais rechargé en changeant de canal.
-- Le remote déclare les canaux dans `index.config.json` (`channels.stable`, `channels.beta`, `channels.alpha`).
+- Le remote déclare les canaux dans `index.config.json` (`channels.stable`, `channels.beta`, `channels.alpha`, `channels.old`).
+- **`old`** : anciennes versions archivées / antérieures. Elles sont présentées **à part** (section « Anciennes versions » sous les jeux actuels) mais **affichées par défaut** ; le réglage `oldEnabled` (défaut `true`, interrupteur « Afficher les anciennes versions » dans l'onglet General) permet de les masquer. Indépendant des canaux de test (beta / alpha).
 - L'accueil et l'onglet General indiquent `(beta)` / `(alpha)` quand l'installation active n'est pas la stable.
 
 ## Arborescence des réglages

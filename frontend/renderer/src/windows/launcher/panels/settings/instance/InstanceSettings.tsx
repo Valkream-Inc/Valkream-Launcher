@@ -37,6 +37,7 @@ import SelectLanguage from "../settings-list/global/select-language";
 import SelectLauncherBackgroundType from "../settings-list/global/select-launcher-background-type";
 import SelectLauncherTheme from "../settings-list/global/select-launcher-theme";
 import ToggleBeta from "../settings-list/global/toggle-beta";
+import ToggleOld from "../settings-list/global/toggle-old";
 import ToggleDev from "../settings-list/global/toggle-dev";
 import ToggleMusic from "../settings-list/global/toggle-music";
 import Instance_ButtonOpenGame from "../settings-list/instance/instance-button-open-game";
@@ -230,6 +231,7 @@ export default function InstanceSettings({
           setTab={changeTab}
         />
         {!busy && <ToggleBeta />}
+        {!busy && <ToggleOld />}
         {!busy && (
           <>
             <SettingsTitle warn={true} scope="global">
@@ -283,11 +285,12 @@ export default function InstanceSettings({
           />
         )}
 
-        <SettingsTitle warn={true} scope="game">
-          {t("instance.dangerZone")}
-        </SettingsTitle>
+        {/* Titre uniquement avec son contenu : rien à afficher pendant une opération en cours */}
         {!busy && (
           <>
+            <SettingsTitle warn={true} scope="game">
+              {t("instance.dangerZone")}
+            </SettingsTitle>
             <Instance_ButtonUninstallGame
               id={instanceId}
               channel={channel}

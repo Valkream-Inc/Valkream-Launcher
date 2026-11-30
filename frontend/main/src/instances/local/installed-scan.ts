@@ -15,7 +15,7 @@ import type { Channel, DeprecatedInstall, InstanceSummary } from "@shared/types"
 import { INSTANCES_DIR } from "../../lib/fs/games-root.js";
 import { isSafeSegment } from "../../lib/fs/paths.js";
 
-const CHANNELS: readonly Channel[] = ["stable", "beta", "alpha"];
+const CHANNELS: readonly Channel[] = ["stable", "beta", "alpha", "old"];
 
 export interface InstalledInstance {
   id: string;

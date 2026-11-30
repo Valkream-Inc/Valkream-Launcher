@@ -68,12 +68,20 @@ const fr: Messages = {
   channel: {
     beta: "BETA",
     alpha: "ALPHA",
+    old: "OLD",
   },
   gamesRootChoice: {
     text: "Où installer vos jeux ? Dossier proposé : {{path}} (espace libre : {{free}}). Choisissez un autre dossier (un autre disque, par exemple) ou gardez celui-ci. Vous pourrez le changer plus tard dans les réglages du launcher.",
     unknownFree: "inconnu",
     change: "Choisir un autre dossier",
     keep: "Continuer avec ce dossier",
+  },
+  oldVersions: {
+    title: "Anciennes versions",
+    label: "Afficher les anciennes versions",
+    on: "Anciennes versions affichées !",
+    off: "Anciennes versions masquées !",
+    text: "Ajoute, à part dans le choix du jeu, les versions archivées (antérieures) pour jouer sur un ancien serveur ou une ancienne sauvegarde. Votre jeu stable reste intact.",
   },
   beta: {
     panel: "Vous avez les tests betas activés ...",

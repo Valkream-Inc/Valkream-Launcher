@@ -65,12 +65,20 @@ const en: Messages = {
   channel: {
     beta: "BETA",
     alpha: "ALPHA",
+    old: "OLD",
   },
   gamesRootChoice: {
     text: "Where should your games be installed? Suggested folder: {{path}} (free space: {{free}}). Pick another folder (another drive, for example) or keep this one. You can change it later in the launcher settings.",
     unknownFree: "unknown",
     change: "Choose another folder",
     keep: "Continue with this folder",
+  },
+  oldVersions: {
+    title: "Old versions",
+    label: "Show old versions",
+    on: "Old versions shown!",
+    off: "Old versions hidden!",
+    text: "Adds the archived (earlier) versions in a separate section of the game list, to play on an old server or an old save. Your stable game stays untouched.",
   },
   beta: {
     panel: "You have beta testing enabled ...",

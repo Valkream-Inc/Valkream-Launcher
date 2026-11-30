@@ -30,6 +30,7 @@ export const isValidSetting = (key: SettingKey, value: unknown): boolean => {
       return typeof value === "number" && Number.isFinite(value) && value >= 0.5 && value <= 3;
     case "musicEnabled":
     case "betaEnabled":
+    case "oldEnabled":
       return typeof value === "boolean";
     default:
       return false;
@@ -43,6 +44,7 @@ class SettingsManager {
     // general
     musicEnabled: true,
     betaEnabled: false,
+    oldEnabled: true,
     launcherTheme: "modern",
     backgroundType: "video",
     nexusApiKey: "",

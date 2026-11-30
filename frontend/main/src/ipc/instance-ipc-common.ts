@@ -17,7 +17,7 @@ import { isMovingGamesRoot } from "../lib/fs/games-root.js";
 import { isSyncRunning } from "./sync-registry.js";
 
 export const isChannel = (value: unknown): value is Channel =>
-  value === "stable" || value === "beta" || value === "alpha";
+  value === "stable" || value === "beta" || value === "alpha" || value === "old";
 
 /** Pendant le déplacement du dossier des jeux, rien ne doit lancer, installer ni modifier un jeu. */
 export const assertNotMoving = (): void => {

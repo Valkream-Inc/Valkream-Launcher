@@ -16,7 +16,7 @@ import type { CheckInfosResult } from "./infos.js";
 export type InstanceId = string;
 
 /** Canaux : `stable` + canaux de test (`beta`, `alpha`), chacun avec sa propre installation. */
-export type Channel = "stable" | "beta" | "alpha";
+export type Channel = "stable" | "beta" | "alpha" | "old";
 
 /** Identité d'une installation locale : une instance dans un canal. */
 export type InstanceKey = `${InstanceId}@${Channel}`;

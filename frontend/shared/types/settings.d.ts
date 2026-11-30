@@ -12,6 +12,8 @@ export interface Settings {
   // general
   musicEnabled: boolean;
   betaEnabled: boolean;
+  /** Afficher les anciennes versions archivées (canal `old`, présentées à part). Activé par défaut. */
+  oldEnabled: boolean;
   launcherTheme: LauncherTheme;
   backgroundType: BackgroundType;
   /** Langue de l'interface. */

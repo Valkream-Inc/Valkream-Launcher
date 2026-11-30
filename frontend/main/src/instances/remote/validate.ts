@@ -29,7 +29,7 @@ export type ValidationResult<T> =
   | { ok: false; errors: string[] };
 
 const PLATFORMS = ["win32", "linux", "darwin"];
-const CHANNELS = ["stable", "beta", "alpha"];
+const CHANNELS = ["stable", "beta", "alpha", "old"];
 const TIERS = RELEASE_TIERS;
 const RELEASE_ROOT_KEYS = ["version", "buildDate", ...TIERS];
 
@@ -170,7 +170,7 @@ const validateResolvedIndex = (
     } else {
       for (const [channel, link] of Object.entries(raw.channels)) {
         if (!CHANNELS.includes(channel)) {
-          errors.push(`${where}.channels.${channel} : canal inconnu (stable, beta, alpha)`);
+          errors.push(`${where}.channels.${channel} : canal inconnu (stable, beta, alpha, old)`);
         } else if (!isFetchableLink(link)) {
           errors.push(`${where}.channels.${channel} : lien invalide`);
         }

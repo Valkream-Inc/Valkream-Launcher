@@ -14,18 +14,22 @@ export const TEST_CHANNELS = ["beta", "alpha"] as const satisfies readonly Chann
 export const CHANNEL_COLOR: Record<Exclude<Channel, "stable">, string> = {
   beta: "#ffb300",
   alpha: "#ff5252",
+  old: "#8d6e63",
 };
 
 /**
  * Canaux proposés dans le choix du jeu : `stable` toujours (s'il existe), les canaux de test
- * seulement si le joueur les a activés ET que le remote les propose.
+ * seulement si le joueur les a activés ET que le remote les propose, puis `old` (anciennes versions archivées,
+ * affichées à part) tant que `oldEnabled` est actif (par défaut).
  */
 export const selectableChannels = (
   channels: readonly Channel[],
   testChannelsEnabled: boolean,
+  oldEnabled = true,
 ): Channel[] => [
   ...(channels.includes("stable") ? (["stable"] as const) : []),
   ...(testChannelsEnabled ? TEST_CHANNELS.filter((channel) => channels.includes(channel)) : []),
+  ...(oldEnabled && channels.includes("old") ? (["old"] as const) : []),
 ];
 
 /**
@@ -45,15 +49,16 @@ export const resolveChannel = (
   wanted: Channel,
   channels: readonly Channel[],
   testChannelsEnabled: boolean,
-): Channel | null => (selectableChannels(channels, testChannelsEnabled).includes(wanted) ? wanted : null);
+  oldEnabled = true,
+): Channel | null => (selectableChannels(channels, testChannelsEnabled, oldEnabled).includes(wanted) ? wanted : null);
 
 /**
  * Entrées du choix du jeu pour une instance : un canal par entrée. Un jeu dont aucun canal n'est proposé
  * (ex : seulement alpha, canaux de test désactivés, ou aucun canal déclaré) n'est pas affiché ; ses installations
  * apparaissent alors comme obsolètes. (Sans information du remote, l'instance n'est pas « enabled » : déjà masquée.)
  */
-export const pickerChannels = (channels: readonly Channel[], testChannelsEnabled: boolean): Channel[] =>
-  selectableChannels(channels, testChannelsEnabled);
+export const pickerChannels = (channels: readonly Channel[], testChannelsEnabled: boolean, oldEnabled = true): Channel[] =>
+  selectableChannels(channels, testChannelsEnabled, oldEnabled);
 
 /** Une instance est affichable si le remote l'active et que le renderer sait la décrire. */
 export const isSelectable = (
