@@ -1,0 +1,34 @@
+/**
+ * @author Valkream Team
+ * @license MIT-NC
+ *
+ * Le schéma JSON de `index.config.json` (doc/schemas) reste aligné sur le validateur et sur les fichiers réels :
+ * mêmes plateformes et canaux, clés racine connues.
+ */
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { describe, it } from "node:test";
+
+import { VARIANT_KEYS } from "./variants.js";
+
+const root = path.resolve(import.meta.dirname, "../../../../..");
+const schema = JSON.parse(fs.readFileSync(path.join(root, "doc/schemas/index.config.schema.json"), "utf8"));
+
+describe("schéma de index.config.json", () => {
+  it("canaux et plateformes identiques à ceux du validateur", () => {
+    assert.deepEqual(schema.properties.channels.propertyNames.enum, VARIANT_KEYS.channel);
+    assert.deepEqual(schema.properties.enabled.propertyNames.enum, VARIANT_KEYS.platform);
+  });
+
+  it("les index du backend n'utilisent que des clés décrites par le schéma", () => {
+    const games = path.join(root, "backend/public/games");
+    for (const id of fs.readdirSync(games)) {
+      const file = path.join(games, id, "index.config.json");
+      if (!fs.existsSync(file)) continue;
+      const index = JSON.parse(fs.readFileSync(file, "utf8")) as Record<string, unknown>;
+      for (const required of schema.required) assert.ok(required in index, `${id} : « ${required} » requis`);
+      for (const key of Object.keys(index)) assert.ok(key in schema.properties, `${id} : clé « ${key} » absente du schéma`);
+    }
+  });
+});

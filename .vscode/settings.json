@@ -31,6 +31,10 @@
 
   // json for package
   "json.schemaDownload.enable": true,
+  // Autocomplétion et validation des index de jeux (doc/schemas)
+  "json.schemas": [
+    { "fileMatch": ["**/games/*/index.config.json"], "url": "./doc/schemas/index.config.schema.json" }
+  ],
 
   // Aucun artefact Yarn / build dans la recherche ni dans le watcher.
   "search.exclude": {

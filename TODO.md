@@ -67,7 +67,7 @@ Seules les tâches **ouvertes** sont listées. Légende : (+) petit · (++) moye
 
 ### Documentation
 
-- [ ] (+) Schéma JSON de `index.config.json` et du `latest.yml` (`$schema`) : autocomplétion et validation dans VS Code pour les admins.
+- [x] Schéma JSON de `index.config.json` (`doc/schemas`, branché dans VS Code, test d'alignement) ; reste celui du `latest.yml`.
 - [ ] (+) Commande `yarn new:game <id>` qui génère les trois fichiers de config d'un jeu à partir des exemples.
 - [ ] (+) Page « Dépannage joueur » (jeu qui ne se lance pas, Steam introuvable, dossier non vide, pare-feu) liée depuis le launcher.
 
