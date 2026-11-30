@@ -3,14 +3,17 @@
  * @license MIT-NC
  */
 
-/* Style du panneau FPS (Stats de Drei/Three.js) */
+/* Compteur FPS (Ctrl + Maj + clic) */
 .stats {
   position: absolute !important;
   top: 45px !important;
   right: 15px !important;
   left: auto !important;
   z-index: 9999 !important;
-  transform: scale(1.5);
-  transform-origin: top right;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #0f0;
+  font: 600 14px monospace;
   pointer-events: none;
 }
