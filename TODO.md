@@ -40,7 +40,7 @@ Seules les tâches **ouvertes** sont listées. Légende : (+) petit · (++) moye
 - [ ] (++) Tests de bout en bout (Playwright + Electron) sur le backend de dev : installation, mise à jour, réparation.
 - [ ] (+) Typer les canaux IPC de bout en bout (`shared/types/ipc.d.ts`).
 - [ ] (+) Fenêtres Electron : activer `sandbox` et une CSP plus stricte.
-- [ ] (+) `yarn audit` en CI (Dependabot est configuré).
+- [x] (+) `yarn npm audit` (dépendances de production, sévérité haute) en CI, non bloquant : à rendre bloquant si le bruit reste faible.
 
 ## Propositions (à trier)
 

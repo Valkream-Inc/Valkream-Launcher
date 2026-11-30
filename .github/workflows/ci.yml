@@ -37,3 +37,7 @@ jobs:
       - run: yarn build:compile
 
       - run: yarn lint
+
+      # Failles connues des dépendances de production (informatif : n'échoue pas la CI, Dependabot propose les correctifs)
+      - run: yarn npm audit --all --environment production --severity high
+        continue-on-error: true
