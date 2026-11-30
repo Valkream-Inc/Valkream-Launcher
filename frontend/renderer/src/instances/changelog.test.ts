@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { changelogSource, isChangelogLink } from "./changelog.js";
+import { changelogSource, isChangelogLink, versionsNewestFirst } from "./changelog.js";
 
 describe("changelog", () => {
   it("distingue lien et markdown", () => {
@@ -23,5 +23,9 @@ describe("changelog", () => {
     assert.deepEqual(changelogSource("/a/b.md", "fr"), { kind: "link", link: "/a/b.md" });
     assert.equal(changelogSource(undefined, "fr"), null);
     assert.equal(changelogSource("  ", "fr"), null);
+  });
+
+  it("trie les versions numériquement, la plus récente d'abord", () => {
+    assert.deepEqual(versionsNewestFirst({ "1.2.0": 1, "1.10.0": 1, "0.9.9": 1, "2.0.0": 1 }), ["2.0.0", "1.10.0", "1.2.0", "0.9.9"]);
   });
 });

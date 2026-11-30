@@ -2,8 +2,8 @@
  * @author Valkream Team
  * @license MIT-NC
  *
- * Notes de version d'un `latest.yml` : le champ `changelog` est du markdown, un lien vers un .md
- * (`https://…` ou `/chemin` du serveur de fichiers), ou `{ fr, en }`. Module pur.
+ * Notes de version : l'index du jeu pointe vers un `changelog.json` { "X.Y.Z": notes } ; les notes d'une version sont
+ * du markdown, un lien vers un .md (`https://…` ou `/chemin` du serveur de fichiers), ou `{ fr, en }`. Module pur.
  */
 
 import type { LocalizedText } from "@shared/types";
@@ -21,5 +21,12 @@ export const changelogSource = (value: LocalizedText | undefined, lang: "fr" | "
   return isChangelogLink(text) ? { kind: "link", link: text } : { kind: "markdown", markdown: text };
 };
 
-/** Notes déjà montrées pour cette version ? (le popup d'après mise à jour ne s'affiche qu'une fois par version). */
+/** Clé de mémorisation : le popup d'après mise à jour ne s'affiche qu'une fois par version. */
 export const seenKey = (id: string, channel: string): string => `valkream.changelog.${id}.${channel}`;
+
+/** Versions `X.Y.Z` de la plus récente à la plus ancienne (comparaison numérique, pas alphabétique). */
+export const versionsNewestFirst = (index: Record<string, unknown>): string[] =>
+  Object.keys(index).sort((a, b) => {
+    const [x, y] = [a, b].map((version) => version.split(".").map(Number));
+    return (y[0] - x[0]) || (y[1] - x[1]) || (y[2] - x[2]);
+  });

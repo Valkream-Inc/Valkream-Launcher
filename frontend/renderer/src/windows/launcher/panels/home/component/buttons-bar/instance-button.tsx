@@ -161,16 +161,18 @@ export default function InstanceButton() {
     });
   };
 
-  // Notes de version (latest.yml) : affichées une seule fois par version, après une installation ou une mise à jour réussie
+  // Notes de version (index du jeu) : affichées une seule fois par version, après une installation ou une mise à jour réussie
   const loadChangelog = useChangelog();
   const [changelog, setChangelog] = useState<{ markdown: string; version: string } | null>(null);
   const showChangelog = async () => {
     try {
       const report = await window.electron_API.getInstanceReport(actualInstanceId, actualChannel);
       const version = report.releaseVersion ?? "";
+      if (!report.changelog[version]) return;
       const key = seenKey(actualInstanceId, actualChannel);
       if (localStorage.getItem(key) === version) return;
-      const markdown = await loadChangelog(report);
+      // Pas de notes pour cette version : rien à montrer
+      const markdown = await loadChangelog(report.changelog[version]);
       if (!markdown) return;
       localStorage.setItem(key, version);
       setChangelog({ markdown, version });

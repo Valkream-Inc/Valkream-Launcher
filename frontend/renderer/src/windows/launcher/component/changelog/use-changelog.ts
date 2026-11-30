@@ -2,12 +2,12 @@
  * @author Valkream Team
  * @license MIT-NC
  *
- * Notes de version d'une installation : texte du `latest.yml` ou fichier .md lu via le main.
+ * Notes d'une version : markdown de l'index, ou fichier .md lu via le main.
  */
 
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import type { InstanceReport } from "@shared/types";
+import type { LocalizedText } from "@shared/types";
 
 import { changelogSource } from "../../../../instances/changelog";
 
@@ -15,8 +15,8 @@ import { changelogSource } from "../../../../instances/changelog";
 export function useChangelog() {
   const { i18n } = useTranslation();
   return useCallback(
-    async (report: Pick<InstanceReport, "changelog">): Promise<string | null> => {
-      const source = changelogSource(report.changelog, i18n.language.startsWith("en") ? "en" : "fr");
+    async (notes: LocalizedText | undefined): Promise<string | null> => {
+      const source = changelogSource(notes, i18n.language.startsWith("en") ? "en" : "fr");
       if (!source) return null;
       if (source.kind === "markdown") return source.markdown;
       try {

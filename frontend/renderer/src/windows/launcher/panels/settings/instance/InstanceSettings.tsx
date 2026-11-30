@@ -37,8 +37,7 @@ import SelectLanguage from "../settings-list/global/select-language";
 import SelectLauncherBackgroundType from "../settings-list/global/select-launcher-background-type";
 import SelectLauncherTheme from "../settings-list/global/select-launcher-theme";
 import ToggleBeta from "../settings-list/global/toggle-beta";
-import ChangelogDialog from "../../../component/changelog/changelog-dialog";
-import { useChangelog } from "../../../component/changelog/use-changelog";
+import InstanceChangelogTab from "./InstanceChangelogTab";
 import { useRepair } from "./use-repair";
 import ToggleOld from "../settings-list/global/toggle-old";
 import ToggleDev from "../settings-list/global/toggle-dev";
@@ -83,9 +82,6 @@ export default function InstanceSettings({
     instanceId,
     channel,
   );
-  const loadChangelog = useChangelog();
-  const [changelog, setChangelog] = useState<string | null>(null);
-  const openChangelog = async () => report && setChangelog(await loadChangelog(report));
   const repair = useRepair({ id: instanceId, channel, onReload: reload });
   const isSpecialActive = isDevActive || isAdminActive;
 
@@ -147,6 +143,16 @@ export default function InstanceSettings({
     }
   }, [report, settingsKey, loadedFor]);
 
+  // Onglets d'information : seulement quand le remote publie quelque chose (rien d'affiché pendant le chargement)
+  const hasMods = (report?.mods.length ?? 0) > 0;
+  const hasContributors = (report?.contributors.length ?? 0) > 0;
+  const hasChangelog = Object.keys(report?.changelog ?? {}).length > 0;
+  useEffect(() => {
+    if (!report) return;
+    const empty: Record<string, boolean> = { mods: !hasMods, contributors: !hasContributors, changelog: !hasChangelog };
+    if (empty[activeTab]) changeTab("general");
+  }, [report, hasMods, hasContributors, hasChangelog, activeTab]);
+
   // Pendant une action (installation…), on ne reste pas sur les onglets qui modifient le jeu
   useEffect(() => {
     if (busy && ["tools", "debug"].includes(activeTab))
@@ -193,12 +199,15 @@ export default function InstanceSettings({
         <NavButton id="general" label="General" active={false} />
         <NavButton id="launcher" label="Launcher" active={false} />
         <NavButton id="game" label="Game" active={false} />
-        <NavButton id="mods" label="Mods" active={false} />
-        <NavButton
-          id="contributors"
-          label={t("instance.contributorsTab")}
-          active={false}
-        />
+        {hasChangelog && <NavButton id="changelog" label={t("changelog.tab")} active={false} />}
+        {hasMods && <NavButton id="mods" label="Mods" active={false} />}
+        {hasContributors && (
+          <NavButton
+            id="contributors"
+            label={t("instance.contributorsTab")}
+            active={false}
+          />
+        )}
         {isDevActive && <NavButton id="dev" label="Dev" active={false} />}
         {!busy && isAdminActive && (
           <NavButton id="tools" label="Tools" active={false} />
@@ -290,14 +299,6 @@ export default function InstanceSettings({
           steamAppId={report?.steamAppId}
         />
         <Instance_SelectLauncherBehavior {...settingProps} />
-        {report?.changelog !== undefined && (
-          <SettingsBox warn={false} text={t("changelog.title")}>
-            <Button variant="outlined" onClick={() => void openChangelog()}>
-              {t("changelog.button")}
-            </Button>
-          </SettingsBox>
-        )}
-        <ChangelogDialog markdown={changelog} version={report?.releaseVersion} onClose={() => setChangelog(null)} />
         {!busy && (
           <Instance_CustomSettings
             {...settingProps}
@@ -356,6 +357,10 @@ export default function InstanceSettings({
             )}
           </>
         )}
+      </SettingsTab>
+
+      <SettingsTab id="changelog" activeTab={activeTab}>
+        {report && <InstanceChangelogTab report={report} />}
       </SettingsTab>
 
       <SettingsTab id="mods" activeTab={activeTab} isScrollable={false}>

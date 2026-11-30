@@ -76,6 +76,21 @@ describe("validateRemoteIndex", () => {
   });
 });
 
+describe("changelog de l'index", () => {
+  const index = (changelog: unknown) => ({ schemaVersion: 1, id: "g", enabled: { win32: true }, changelog });
+  it("accepte un lien, ou un objet version → texte, lien ou { fr, en }", () => {
+    assert.equal(validateRemoteIndex(index("/games/g/changelog.json"), "g").ok, true);
+    assert.equal(validateRemoteIndex(index({ "1.2.0": "## Nouveautés", "1.1.0": "/games/g/1.1.0.md", "1.0.0": { fr: "Début", en: "Start" } }), "g").ok, true);
+    assert.equal(validateRemoteIndex(index({ stable: "/games/g/changelog.json", beta: "/games/g/changelog.beta.json" }), "g").ok, true);
+  });
+  it("refuse version mal formée, notes vides ou langue inconnue", () => {
+    assert.match(validateRemoteIndex(index({ "v1": "x" }), "g").errors.join(), /version X0\.X1\.X2 attendue/);
+    assert.match(validateRemoteIndex(index({ "1.0.0": "  " }), "g").errors.join(), /non vide attendu/);
+    assert.match(validateRemoteIndex(index({ "1.0.0": { de: "x" } }), "g").errors.join(), /non vide attendu/);
+    assert.match(validateRemoteIndex(index(["a"]), "g").errors.join(), /changelog/);
+  });
+});
+
 describe("paramètres par canal", () => {
   it("accepte une valeur par canal (lien ou données) pour les quatre champs", () => {
     const index = {
@@ -126,15 +141,6 @@ describe("validateReleaseConfig", () => {
 
   it("refuse une version globale mal formée", () => {
     assert.match(errorsOf(validateReleaseConfig({ ...validRelease(), version: "1.2.3.4" })), /X0\.X1\.X2 attendu/);
-  });
-
-  it("changelog facultatif : texte, lien ou { fr, en } ; le reste est refusé", () => {
-    for (const changelog of ["## 1.0\n- Correctifs", "/games/x/CHANGELOG.md", { fr: "Nouveautés", en: "News" }, { en: "News" }]) {
-      assert.equal(validateReleaseConfig({ ...validRelease(), changelog }).ok, true, JSON.stringify(changelog));
-    }
-    for (const changelog of ["", "  ", 12, {}, { de: "Neuigkeiten" }, { fr: "" }, ["a"]]) {
-      assert.match(errorsOf(validateReleaseConfig({ ...validRelease(), changelog })), /latest\.changelog/, JSON.stringify(changelog));
-    }
   });
 
   it("attrape la faute « game-notbreacking »", () => {

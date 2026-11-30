@@ -79,7 +79,9 @@ const fr: Messages = {
   changelog: {
     title: "Notes de version",
     titleVersion: "Notes de version {{version}}",
-    button: "Notes de version",
+    tab: "Changelog",
+    current: "version installée",
+    unreadable: "Notes indisponibles pour le moment.",
   },
   oldVersions: {
     title: "Anciennes versions",

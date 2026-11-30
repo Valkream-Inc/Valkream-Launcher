@@ -591,6 +591,93 @@
           }
         }
       ]
+    },
+    "changelog": {
+      "description": "Index des notes de version : lien vers changelog.json, données en ligne, ou une valeur par canal.",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "properties": {
+                  "fr": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "en": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          },
+          "description": "Notes par version X.Y.Z : markdown, lien vers un .md, ou { fr, en }."
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "stable",
+              "beta",
+              "alpha",
+              "old",
+              "default"
+            ]
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "pattern": "^\\d+\\.\\d+\\.\\d+$"
+                },
+                "additionalProperties": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "object",
+                      "minProperties": 1,
+                      "properties": {
+                        "fr": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "en": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "description": "Notes par version X.Y.Z : markdown, lien vers un .md, ou { fr, en }."
+              }
+            ]
+          }
+        }
+      ]
     }
   },
   "additionalProperties": true

@@ -110,20 +110,21 @@ valheim:
 
 ### Notes de version (`changelog`, facultatif)
 
-Juste sous `version`, tout en haut du `latest.yml`. Sans `changelog`, le launcher n'affiche rien. Trois écritures :
+Rien dans le `latest.yml`. L'`index.config.json` déclare `changelog` comme `mods` ou `contributors` : un lien vers un fichier, ou les données en ligne, unique ou **par canal** (`{ "stable": "/games/x/changelog.json", "beta": "…" }`). Sans `changelog`, aucun onglet ni popup.
 
-```yaml
-version: 1.2.0
-changelog: |                       # 1. markdown directement
-  ## Nouveautés
-  - Nouveau pack de mods
-  - Correction du **crash** au démarrage
+Le fichier `changelog.json` est un **index des versions** : pour chaque version `X.Y.Z`, soit le markdown directement, soit un lien vers un `.md`, soit `{ fr, en }` :
 
-# changelog: /games/Valheim-Valkream-v2/CHANGELOG.md   # 2. lien vers un .md (https://… ou /chemin du serveur)
-# changelog: { fr: "- Nouveau pack", en: "- New pack" }  # 3. une version par langue (texte ou lien)
+```json
+{
+  "1.2.0": "## Nouveautés\n- Nouveau pack de mods\n- Correction du **crash** au démarrage",
+  "1.1.0": "/games/Valheim-Valkream-v2/changelog/1.1.0.md",
+  "1.0.0": { "fr": "Première version", "en": "First release" }
+}
 ```
 
-Un popup « Notes de version » s'ouvre **une fois par version**, après une installation ou une mise à jour réussie ; le joueur peut le rouvrir depuis les réglages du jeu (onglet Jeu). Markdown géré : titres `#`, listes `-` / `1.`, **gras**, _italique_, `code` (pas de HTML ni d'images).
+- **Après une installation ou une mise à jour réussie** : si la version installée a des notes, un popup « Notes de version » s'ouvre (une fois par version) ; sinon rien.
+- **Onglet Changelog** des réglages du jeu : toutes les versions (la plus récente ouverte), seulement si l'index n'est pas vide. Les onglets **Mods** et **Contributeurs** suivent la même règle : absents tant que le remote n'en publie pas.
+- Markdown géré : titres `#`, listes `-` / `1.`, **gras**, _italique_, `code` (pas de HTML ni d'images).
 
 **Une chaîne qui commence par `/` est un lien** vers un fichier du serveur (`/games/<id>/modpack.json`), pas un chemin disque :
 `folder_in_zip` et `path` s'écrivent donc sans `/` au début.

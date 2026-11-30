@@ -31,7 +31,7 @@ export type ValidationResult<T> =
 const PLATFORMS = ["win32", "linux", "darwin"];
 const CHANNELS = ["stable", "beta", "alpha", "old"];
 const TIERS = RELEASE_TIERS;
-const RELEASE_ROOT_KEYS = ["version", "buildDate", "changelog", ...TIERS];
+const RELEASE_ROOT_KEYS = ["version", "buildDate", ...TIERS];
 
 
 const isChangelogValue = (value: unknown): boolean =>
@@ -76,6 +76,18 @@ const checkMods = (data: unknown, where: string): string[] => {
       ? []
       : [`${where}[${index}] : « name » requis`],
   );
+};
+
+/** `changelog` : { "X.Y.Z": markdown | lien .md | { fr, en } }, une note non vide par version. */
+const checkChangelog = (data: unknown, where: string): string[] => {
+  if (!isObject(data)) return [`${where} : objet { "X.Y.Z": notes } attendu`];
+  return Object.entries(data).flatMap(([version, notes]) => {
+    if (!/^\d+\.\d+\.\d+$/.test(version)) return [`${where}.${version} : version X0.X1.X2 attendue`];
+    const ok =
+      isNonEmptyString(notes) ||
+      (isObject(notes) && Object.keys(notes).length > 0 && Object.entries(notes).every(([lang, text]) => (lang === "fr" || lang === "en") && isNonEmptyString(text)));
+    return ok ? [] : [`${where}.${version} : texte markdown, lien ou { fr, en } non vide attendu`];
+  });
 };
 
 const checkObject = (data: unknown, where: string): string[] =>
@@ -188,6 +200,7 @@ const validateResolvedIndex = (
     ["server", checkServer],
     ["contributors", checkContributors],
     ["mods", checkMods],
+    ["changelog", checkChangelog],
   ];
   for (const [key, checkData] of optionalParams) {
     const value = raw[key];
@@ -214,11 +227,6 @@ export const validateReleaseConfig = (raw: unknown): ValidationResult<ReleaseCon
 
   if (typeof raw.version !== "string" || !/^\d+\.\d+\.\d+$/.test(raw.version)) {
     errors.push("latest.version : format X0.X1.X2 attendu (ex : 0.2.34)");
-  }
-
-  // Notes de version (facultatives) : markdown, lien vers un .md, ou { fr, en }
-  if (raw.changelog !== undefined && !isChangelogValue(raw.changelog)) {
-    errors.push("latest.changelog : texte markdown, lien ou { fr, en } non vide attendu");
   }
 
   for (const key of Object.keys(raw)) {

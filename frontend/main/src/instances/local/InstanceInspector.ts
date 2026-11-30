@@ -10,6 +10,7 @@
 import fs from "fs";
 
 import type {
+  ChangelogIndex,
   Channel,
   Contributor,
   EntryReport,
@@ -58,6 +59,8 @@ export interface LoadedInstance {
   requiredSpaceMb?: number;
   mods: ModDisplay[];
   contributors: Contributor[];
+  /** Notes de version par version (vide si l'index n'en publie pas). */
+  changelog: ChangelogIndex;
   errors: string[];
 }
 
@@ -82,6 +85,7 @@ export class InstanceInspector {
       releaseSource: "none",
       mods: [],
       contributors: [],
+      changelog: {},
       errors,
     };
 
@@ -101,6 +105,7 @@ export class InstanceInspector {
       loaded.requiredSpaceMb = index.requiredSpaceMb;
       loaded.mods = await this.loadList<ModDisplay>(index.mods, "mods", context, errors);
       loaded.contributors = await this.loadList<Contributor>(index.contributors, "contributeurs", context, errors);
+      loaded.changelog = await this.loadChangelog(index.changelog, context, errors);
     }
 
     // 2. latest.yml du canal.
@@ -155,6 +160,7 @@ export class InstanceInspector {
       installedCount: 0,
       mods: loaded.mods,
       contributors: loaded.contributors,
+      changelog: loaded.changelog,
       settings,
       executable: locations.executable
         ? { path: locations.executable, exists: fs.existsSync(locations.executable) }
@@ -168,7 +174,6 @@ export class InstanceInspector {
     report.installedCount = Object.keys(state.entries).length;
     if (!release || typeof release !== "object") return finalize(report);
     report.releaseVersion = String(release.version ?? "");
-    if (release.changelog !== undefined) report.changelog = release.changelog;
 
     // 3. Une ligne par entrée.
     for (const tier of TIERS) {
@@ -199,6 +204,19 @@ export class InstanceInspector {
 
     hashes?.save();
     return finalize(report);
+  }
+
+  /** Index des notes de version : un objet `{ "X.Y.Z": notes }` ; une version aux notes vides est ignorée. */
+  private async loadChangelog(param: unknown, context: VariantContext, errors: string[]): Promise<ChangelogIndex> {
+    if (param === undefined) return {};
+    try {
+      const { value } = await this.options.resolver.getJson<unknown>(param as string | object, context);
+      if (value === null || typeof value !== "object" || Array.isArray(value)) throw new Error("objet attendu");
+      return Object.fromEntries(Object.entries(value).filter(([version, notes]) => /^\d+\.\d+\.\d+$/.test(version) && notes !== null && notes !== ""));
+    } catch (error) {
+      errors.push(`changelog : ${errorMessage(error)}`);
+      return {};
+    }
   }
 
   private async loadList<T extends { name: string }>(

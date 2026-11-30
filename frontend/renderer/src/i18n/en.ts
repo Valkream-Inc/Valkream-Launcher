@@ -76,7 +76,9 @@ const en: Messages = {
   changelog: {
     title: "Release notes",
     titleVersion: "Release notes {{version}}",
-    button: "Release notes",
+    tab: "Changelog",
+    current: "installed version",
+    unreadable: "Notes unavailable right now.",
   },
   oldVersions: {
     title: "Old versions",

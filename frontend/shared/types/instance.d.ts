@@ -88,6 +88,8 @@ export interface RemoteIndex {
   server?: PerChannel<LinkOrData<RemoteServer>>;
   contributors?: PerChannel<LinkOrData<Contributor[]>>;
   mods?: PerChannel<LinkOrData<ModDisplay[]>>;
+  /** Index des notes de version (aucune note si absent) : `changelog.json` ou données en ligne. */
+  changelog?: PerChannel<LinkOrData<ChangelogIndex>>;
 }
 
 /* ------------------------------------------------------------------ */
@@ -238,8 +240,6 @@ export interface ReleaseConfig {
   /** `X0.X1.X2` : affichage seulement. */
   version: string;
   buildDate?: string;
-  /** Notes de version : markdown, lien (`https://…` / `/…`) vers un .md, ou `{ fr, en }`. Rien si absent. */
-  changelog?: LocalizedText;
   "game-base"?: ReleaseEntries;
   "game-details"?: ReleaseEntries;
 }
@@ -248,7 +248,6 @@ export interface ReleaseConfig {
 export interface RawReleaseConfig {
   version: string;
   buildDate?: string;
-  changelog?: LocalizedText;
   "game-base"?: Record<string, RawReleaseEntry>;
   "game-details"?: Record<string, RawReleaseEntry>;
 }
@@ -324,6 +323,9 @@ export interface EntryReport {
   errors: string[];
 }
 
+/** Notes de version par version (`X.Y.Z`) : markdown, lien (`https://…` / `/…`) vers un .md, ou `{ fr, en }`. */
+export type ChangelogIndex = Record<string, LocalizedText>;
+
 export interface InstanceReportSummary {
   total: number;
   upToDate: number;
@@ -345,8 +347,8 @@ export interface InstanceReport {
   installDir: string;
   releaseSource: "online" | "cache" | "none";
   releaseVersion?: string;
-  /** Notes de version du `latest.yml` (texte, lien ou `{ fr, en }`), absentes si non publiées. */
-  changelog?: LocalizedText;
+  /** Index des notes de version (`changelog.json` de l'index) : version `X.Y.Z` → markdown, lien vers un .md ou `{ fr, en }`. Vide si non publié. */
+  changelog: ChangelogIndex;
   entries: EntryReport[];
   summary: InstanceReportSummary;
   /** Mods et contributeurs affichés dans l'onglet Mods (config remote de l'instance). */
