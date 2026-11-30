@@ -73,7 +73,7 @@ Seules les tâches **ouvertes** sont listées. Légende : (+) petit · (++) moye
 
 ### Interface et accessibilité
 
-- [ ] (+) Export / import des réglages du launcher (support et changement de PC). --> dans dev
+- [x] Export / import des réglages du launcher (onglet Tools, dev ; sans la clé API Nexus ; clés inconnues ou invalides ignorées).
 - [x] Raccourcis clavier : Échap = retour (réglages → accueil → choix du jeu), Entrée = Jouer (quand le bouton propose de jouer), focus clavier visible.
 - [ ] (++) Notifications de fin d'installation quand le launcher est en arrière-plan.
 
@@ -108,3 +108,5 @@ Seules les tâches **ouvertes** sont listées. Légende : (+) petit · (++) moye
 - [ ] (++) Modèle 3D `SevenDtoD-3d.glb` : **97 Mo** (Valheim : 4 Mo). Compresser avec `gltf-transform` (meshopt + textures WebP/KTX2) ; objectif < 10 Mo.
 - [ ] (++) Bandes-annonces `*-trailer.mp4` : **~92 Mo chacune** (1080p, 7,5 Mb/s). Ré-encoder en 720p, CRF 28 (~10-15 Mo) ou héberger sur le serveur et les charger à la demande ; `pre-loading.mp4` (8 Mo) aussi.
 - [ ] (+) Audios `*-song.mp3` (2 Mo et 1,4 Mo) : passer en 96 kbit/s ou hors installeur.
+
+- [x] Outil dev « Comparer deux latest.yml » (onglet Tools) : entrées ajoutées, retirées, champs modifiés.

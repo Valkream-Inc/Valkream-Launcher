@@ -13,6 +13,8 @@
 import DepotVersionsTool from "./tools/DepotVersionsTool";
 import HashFileTool from "./tools/HashFileTool";
 import HashFolderTool from "./tools/HashFolderTool";
+import CompareReleasesTool from "./tools/CompareReleasesTool";
+import SettingsTransferTool from "./tools/SettingsTransferTool";
 import ModsListTool from "./tools/ModsListTool";
 
 export default function InstanceToolsTab() {
@@ -21,7 +23,9 @@ export default function InstanceToolsTab() {
       <HashFolderTool />
       <HashFileTool />
       <DepotVersionsTool />
+      <CompareReleasesTool />
       <ModsListTool />
+      <SettingsTransferTool />
     </>
   );
 }

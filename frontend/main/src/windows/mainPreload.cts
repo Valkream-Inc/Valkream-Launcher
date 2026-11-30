@@ -64,6 +64,9 @@ const electronAPI: ElectronAPI = {
       community,
     ),
   toolsOpenTextFile: () => ipcRenderer.invoke("tools:open-text-file"),
+  toolsSettingsExport: () => ipcRenderer.invoke("tools:settings-export"),
+  toolsSettingsImport: () => ipcRenderer.invoke("tools:settings-import"),
+  toolsCompareReleases: (a: unknown, b: unknown) => ipcRenderer.invoke("tools:compare-releases", a, b),
   onToolsProgress: (callback) =>
     ipcRenderer.on("tools:progress", (_event, data) => callback(data)),
   removeToolsProgressListeners: () =>

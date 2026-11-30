@@ -23,6 +23,7 @@ import type {
   DepotInfo,
   ModsApi,
   ModsListResult,
+  ReleaseComparison,
   DepotVersionResult,
   DepotVersionsOutput,
   DepotVersionsProgress,
@@ -97,6 +98,12 @@ export interface ElectronAPI {
   toolsModsList(source: string, api?: ModsApi, key?: string, withDependencies?: boolean, community?: string): Promise<ModsListResult>;
   /** Choisit un fichier de liste (txt / json / md, 1 Mo max) et renvoie son texte. `null` si annulé. */
   toolsOpenTextFile(): Promise<{ name: string; text: string } | null>;
+  /** Exporte les réglages du launcher (sans la clé API) dans un fichier choisi. Chemin écrit, `null` si annulé. */
+  toolsSettingsExport(): Promise<string | null>;
+  /** Importe des réglages depuis un export (clés connues et valides seulement). `null` si annulé. */
+  toolsSettingsImport(): Promise<{ applied: number; ignored: string[] } | null>;
+  /** Compare deux `latest.yml` (texte + nom de fichier) : entrées ajoutées, retirées et champs modifiés. */
+  toolsCompareReleases(a: { name: string; text: string }, b: { name: string; text: string }): Promise<ReleaseComparison>;
   /** Progression de l'outil en cours (hash d'un dossier, liste de mods). */
   onToolsProgress(callback: (data: ToolsProgress) => void): void;
   removeToolsProgressListeners(): void;

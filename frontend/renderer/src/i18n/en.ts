@@ -353,6 +353,17 @@ const en: Messages = {
     refresh: "Refresh",
   },
   tools: {
+    settingsTransferTitle: "Launcher settings: export / import",
+    settingsTransferHelp: "For support or a new PC. The Nexus API key is never exported.",
+    settingsExport: "Export",
+    settingsImport: "Import",
+    settingsExported: "Settings exported: {{file}}",
+    settingsImported: "{{count}} setting(s) applied, {{ignored}} ignored. Reloading…",
+    compareTitle: "Compare two latest.yml",
+    compareHelp: "Pick two files (alpha / beta / stable, or before / after publishing): added and removed entries, changed fields.",
+    compareFileA: "File A (old)",
+    compareFileB: "File B (new)",
+    compareIdentical: "No difference between the entries.",
     withDependencies: "Include its dependencies (modpack)",
     communityLabel: "Game (community)",
     communityHelp:

@@ -583,3 +583,19 @@ export interface ToolsProgress {
   done: number;
   total: number;
 }
+
+export interface ReleaseChange {
+  /** `palier.entrée.champ`, ex : `game-base.game.version`. */
+  field: string;
+  from: string;
+  to: string;
+}
+
+export interface ReleaseComparison {
+  versionA: string;
+  versionB: string;
+  /** Entrées présentes seulement dans B / seulement dans A (`palier.entrée`). */
+  added: string[];
+  removed: string[];
+  changed: ReleaseChange[];
+}

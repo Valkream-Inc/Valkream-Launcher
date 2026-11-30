@@ -14,12 +14,16 @@ import path from "path";
 import type {
   ModsApi,
   ModsListResult,
+  ReleaseComparison,
+  SettingKey,
+  Settings,
   ToolsHashFileSummary,
   ToolsHashSummary,
 } from "@shared/types";
 
 import { baseUrl } from "../core/constants.js";
-import SettingsManager from "../core/settings.js";
+import SettingsManager, { isValidSetting } from "../core/settings.js";
+import { buildSettingsExport, parseSettingsImport } from "../lib/settings/settings-transfer.js";
 import { classifyLink, resolveLinkUrl } from "../instances/remote/link.js";
 import { nexusGetJson } from "../instances/install/providers/nexus.js";
 import { hashAnyFile } from "../instances/tools/hash-file.js";
@@ -37,6 +41,8 @@ import {
   parsePackagePage,
   refsFromPackagePage,
 } from "../instances/tools/mods-list.js";
+import { compareReleases } from "../instances/tools/compare-releases.js";
+import { parseData } from "../lib/format/parse-data.js";
 import { httpGetText } from "../lib/net/http.js";
 import { patterns, window } from "./tools-common.js";
 import { LocalizedError } from "../lib/errors/localized-error.js";
@@ -197,7 +203,7 @@ export default function registerAdminToolsIpc(): void {
     async (): Promise<{ name: string; text: string } | null> => {
       const picked = await dialog.showOpenDialog(window(), {
         properties: ["openFile"],
-        filters: [{ name: "Liste", extensions: ["txt", "json", "md"] }],
+        filters: [{ name: "Liste", extensions: ["txt", "json", "md", "yml", "yaml"] }],
       });
       if (picked.canceled || !picked.filePaths[0]) return null;
       const file = picked.filePaths[0];
@@ -206,6 +212,46 @@ export default function registerAdminToolsIpc(): void {
       return { name: path.basename(file), text: fs.readFileSync(file, "utf8") };
     },
   );
+
+  // Compare deux latest.yml (texte + nom du fichier pour le format) : entrées ajoutées, retirées, modifiées
+  ipcMain.handle(
+    "tools:compare-releases",
+    async (_event, a: unknown, b: unknown): Promise<ReleaseComparison> => {
+      const read = async (file: unknown) => {
+        const { name, text } = (file ?? {}) as { name?: unknown; text?: unknown };
+        if (typeof name !== "string" || typeof text !== "string" || text.length > MAX_TEXT_FILE_BYTES)
+          throw new LocalizedError("err.fileTooLarge", { max: "1 Mo" });
+        return parseData(text, name);
+      };
+      return compareReleases(await read(a), await read(b));
+    },
+  );
+
+  // Export / import des réglages du launcher (sans la clé API) : toujours via une boîte de dialogue
+  ipcMain.handle("tools:settings-export", async (): Promise<string | null> => {
+    const picked = await dialog.showSaveDialog(window(), { defaultPath: "valkream-launcher-settings.json" });
+    if (picked.canceled || !picked.filePath) return null;
+    const keys = Object.keys(SettingsManager.defaultSettings) as SettingKey[];
+    const values = Object.fromEntries(await Promise.all(keys.map(async (key) => [key, await SettingsManager.getSetting(key)])));
+    fs.writeFileSync(picked.filePath, buildSettingsExport(values as Settings));
+    return picked.filePath;
+  });
+
+  ipcMain.handle("tools:settings-import", async (): Promise<{ applied: number; ignored: string[] } | null> => {
+    const picked = await dialog.showOpenDialog(window(), {
+      properties: ["openFile"],
+      filters: [{ name: "Réglages", extensions: ["json"] }],
+    });
+    if (picked.canceled || !picked.filePaths[0]) return null;
+    const file = picked.filePaths[0];
+    if (fs.statSync(file).size > MAX_TEXT_FILE_BYTES) throw new LocalizedError("err.fileTooLarge", { max: "1 Mo" });
+    const known = Object.keys(SettingsManager.defaultSettings) as SettingKey[];
+    const { accepted, ignored } = parseSettingsImport(fs.readFileSync(file, "utf8"), isValidSetting, known);
+    for (const [key, value] of Object.entries(accepted)) {
+      await SettingsManager.setSetting(key as SettingKey, value as never);
+    }
+    return { applied: Object.keys(accepted).length, ignored };
+  });
 
   ipcMain.handle(
     "tools:save-text",
