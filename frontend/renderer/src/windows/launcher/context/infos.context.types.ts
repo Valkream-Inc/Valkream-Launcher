@@ -8,6 +8,8 @@ import type {
   GameEvent,
   InstanceStatus,
   Maintenance,
+  MaintenanceStatus,
+  ServerAvailability,
   ServerInfos,
 } from "@shared/types";
 
@@ -32,6 +34,11 @@ export interface InfosContextValue {
   isLoading: boolean;
   event: GameEvent | false | null;
   maintenance: Maintenance | false | null;
+  /** `none` / `upcoming` (annoncée) / `active` (lancement bloqué) ; `null` tant que non chargé. */
+  maintenanceStatus: MaintenanceStatus | null;
+  availability: ServerAvailability | null;
+  /** `steam://connect/…` quand le jeu s'y prête (Steam, sans commande ni argument de lancement). */
+  joinUrl: string | null;
   serverInfos: ServerInfos | false | null;
   isInternetConnected: boolean | null;
   isServerReachable: boolean | null;

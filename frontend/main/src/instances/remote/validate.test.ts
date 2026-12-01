@@ -76,6 +76,18 @@ describe("validateRemoteIndex", () => {
   });
 });
 
+describe("maintenance de l'index", () => {
+  const index = (maintenance: unknown) => ({ schemaVersion: 1, id: "g", enabled: { win32: true }, maintenance });
+  it("accepte une maintenance planifiée ou sans dates", () => {
+    assert.equal(validateRemoteIndex(index({ enabled: true, description: "d", end_date: "2026-12-01T20:00:00Z" }), "g").ok, true);
+    assert.equal(validateRemoteIndex(index({ enabled: true, description: "d", start_date: "2026-12-01T18:00:00Z", end_date: "2026-12-01T20:00:00Z" }), "g").ok, true);
+  });
+  it("refuse une date illisible ou un début après la fin", () => {
+    assert.match(validateRemoteIndex(index({ enabled: true, start_date: "demain" }), "g").errors.join(), /start_date : date ISO/);
+    assert.match(validateRemoteIndex(index({ enabled: true, start_date: "2026-12-02T00:00:00Z", end_date: "2026-12-01T00:00:00Z" }), "g").errors.join(), /doit précéder/);
+  });
+});
+
 describe("changelog de l'index", () => {
   const index = (changelog: unknown) => ({ schemaVersion: 1, id: "g", enabled: { win32: true }, changelog });
   it("accepte un lien, ou un objet version → texte, lien ou { fr, en }", () => {

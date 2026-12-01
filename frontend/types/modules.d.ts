@@ -34,6 +34,7 @@ declare module "gamedig" {
   export interface GameDigState {
     numplayers: number;
     maxplayers: number;
+    players?: Array<{ name?: string }>;
     ping: number;
   }
 

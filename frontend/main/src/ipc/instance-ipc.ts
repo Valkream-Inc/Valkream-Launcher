@@ -108,6 +108,8 @@ const InstanceIpcHandlers = (): void => {
   ipcMain.handle("instances:launch", async (_event, id: string, channel: Channel) => {
     assertNotMoving();
     const { config, locations } = resolve(id, channel);
+    // Maintenance en cours : lancement refusé (le bouton est déjà bloqué côté interface, ceci est le garde-fou)
+    if ((await getInstanceInfos().maintenanceStatusOf(id, channel)) === "active") throw new LocalizedError("err.maintenance");
 
     // Une installation obsolète (désactivée, canal supprimé) n'a plus de remote à comparer : elle se lance telle
     // quelle si elle est présente. Sinon, on ne lance jamais un jeu dont une partie bloquante manque

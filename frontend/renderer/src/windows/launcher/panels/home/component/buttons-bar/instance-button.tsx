@@ -58,7 +58,7 @@ export default function InstanceButton() {
     gamesRootMove,
     refreshChannel,
   } = useGames();
-  const { installationStatut, maintenance } = useInfos();
+  const { installationStatut, maintenance, maintenanceStatus } = useInfos();
 
   const { setKeepAlive, setSwitchLock } = useAction();
   const [isWelcomeOpen, setIsWelcomeOpen] = useState(false);
@@ -397,6 +397,12 @@ export default function InstanceButton() {
             onClick: () => setIsWelcomeOpen(true),
           });
 
+        // Maintenance en cours : on peut installer / mettre à jour / réparer, pas lancer le jeu
+        const launchBlocked = maintenanceStatus === "active";
+        if (isInstalled && launchBlocked && (isUpToDate || !isConnected)) {
+          return setAction({ text: t("button.inMaintenance"), playIcon: false, onClick: () => {} });
+        }
+
         // Cas 3 : Installé, pas internet
         if (isInstalled && !isConnected)
           return setAction(
@@ -437,9 +443,7 @@ export default function InstanceButton() {
         // Cas 6 : Installé, internet, à jour
         if (isInstalled && isConnected && isUpToDate)
           return setAction({
-            text: `${playLabel(gameVersion)}${
-              maintenance && maintenance.enabled ? t("button.maintenance") : ""
-            }${dangerWarnings(activeOptionalSettings)}`,
+            text: `${playLabel(gameVersion)}${dangerWarnings(activeOptionalSettings)}`,
             playIcon: true,
             onClick: handleStart,
           });
@@ -467,6 +471,7 @@ export default function InstanceButton() {
   }, [
     installationStatut,
     maintenance,
+    maintenanceStatus,
     actualInstanceId,
     actualChannel,
     i18n.language,

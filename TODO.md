@@ -23,7 +23,6 @@ Seules les tâches **ouvertes et réalisables en code** sont listées (tout ce q
 
 ## Documentation
 
-- [ ] (+) Schéma JSON du `latest.yml` (autocomplétion VS Code, comme pour `index.config.json`).
 - [ ] (+) Page « Dépannage joueur » (jeu qui ne se lance pas, Steam introuvable, dossier non vide, pare-feu) liée depuis le launcher.
 
 ## Idées de fonctionnalités
@@ -33,8 +32,6 @@ Seules les tâches **ouvertes et réalisables en code** sont listées (tout ce q
 - [ ] (++) Profils de mods : activer / désactiver des groupes (ex : « boost FPS », « graphismes ») avec aperçu de l'espace et du gain, sans réinstaller (base : entrées `optional`).
 - [ ] (++) Sauvegarde et restauration des mondes / configs avant chaque mise à jour du jeu (zip daté, 3 dernières conservées).
 - [ ] (+) Restauration de la version précédente d'une entrée après une mise à jour qui pose problème (rollback local).
-- [ ] (+) Statut du serveur enrichi : liste des joueurs en ligne dans un popup, historique de disponibilité, bouton « Rejoindre » (`steam://connect/ip:port`) seulement si le jeu n'a pas de commande de lancement.
-- [ ] (+) Prévenir quand le serveur redevient disponible ou quand une maintenance se termine (système de notifications).
 - [ ] (++) Limite de bande passante et pause / reprise manuelle des téléchargements.
 - [ ] (+) Lancer le jeu directement connecté au serveur (argument de connexion déclaré dans `launchArgs`).
 - [ ] (?) Nouveau type de jeu « launch only » : rien n'est téléchargé en local, juste le lien avec la palette de jeux Valkream (pas de paramètres spécifiques).
@@ -42,4 +39,3 @@ Seules les tâches **ouvertes et réalisables en code** sont listées (tout ce q
 ### Pour les admins
 
 - [ ] (++) Onglet « Publier » : assistant qui calcule le hash, met à jour `latest.beta.yml`, incrémente la version et vérifie les liens avant publication.
-- [ ] (+) Planification d'une maintenance : message affiché à l'avance et blocage du lancement pendant la fenêtre.

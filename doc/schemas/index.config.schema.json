@@ -246,7 +246,13 @@
               ]
             },
             "end_date": {
-              "type": "string"
+              "type": "string",
+              "description": "Fin prévue (indicative : la maintenance ne s'arrête que quand « enabled » passe à false)."
+            },
+            "start_date": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Début de la maintenance (ISO 8601). Dans le futur : annoncée à l'avance, lancement encore permis. Absent ou passé : lancement bloqué."
             }
           }
         },

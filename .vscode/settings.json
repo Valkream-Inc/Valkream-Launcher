@@ -35,6 +35,10 @@
   "json.schemas": [
     { "fileMatch": ["**/games/*/index.config.json"], "url": "./doc/schemas/index.config.schema.json" }
   ],
+  // Idem pour les releases (extension YAML de Red Hat)
+  "yaml.schemas": {
+    "./doc/schemas/latest.schema.json": ["**/games/*/latest*.yml", "**/games/*/*/latest*.yml"]
+  },
 
   // Aucun artefact Yarn / build dans la recherche ni dans le watcher.
   "search.exclude": {

@@ -12,7 +12,7 @@ import { isSafeRelativePath } from "../../lib/fs/paths.js";
 import { isValidRange } from "../../lib/format/version.js";
 import { isNonEmptyString, isObject, isSha256 } from "../../lib/format/guards.js";
 
-const ENTRY_TYPES = [
+export const ENTRY_TYPES = [
   "zip_url",
   "hash_url",
   "thunderstore_modpack_url",

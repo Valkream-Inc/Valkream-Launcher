@@ -89,6 +89,23 @@ const checkChangelog = (data: unknown, where: string): string[] => {
 const checkObject = (data: unknown, where: string): string[] =>
   isObject(data) ? [] : [`${where} : objet attendu`];
 
+/** `maintenance` : objet ; `start_date` / `end_date` facultatives mais lisibles, début avant fin. */
+const checkMaintenance = (data: unknown, where: string): string[] => {
+  if (!isObject(data)) return [`${where} : objet attendu`];
+  const problems: string[] = [];
+  const dates: Record<string, number> = {};
+  for (const field of ["start_date", "end_date"] as const) {
+    const value = data[field];
+    if (value === undefined) continue;
+    dates[field] = typeof value === "string" ? Date.parse(value) : Number.NaN;
+    if (!Number.isFinite(dates[field])) problems.push(`${where}.${field} : date ISO attendue (ex : 2026-12-01T20:00:00Z)`);
+  }
+  if (Number.isFinite(dates.start_date) && Number.isFinite(dates.end_date) && dates.start_date > dates.end_date) {
+    problems.push(`${where} : start_date doit précéder end_date`);
+  }
+  return problems;
+};
+
 const HOST_PATTERN = /^[A-Za-z0-9]([A-Za-z0-9.:-]{0,251}[A-Za-z0-9])?$/;
 
 /** `server` : hôte (nom ou IP), port et délai uniquement. */
@@ -192,7 +209,7 @@ const validateResolvedIndex = (
 
   const optionalParams: [string, (data: unknown, where: string) => string[]][] = [
     ["event", checkObject],
-    ["maintenance", checkObject],
+    ["maintenance", checkMaintenance],
     ["server", checkServer],
     ["contributors", checkContributors],
     ["mods", checkMods],

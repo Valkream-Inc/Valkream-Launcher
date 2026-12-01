@@ -1,0 +1,421 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "latest.yml (Valkream Launcher)",
+  "type": "object",
+  "required": [
+    "version",
+    "buildDate"
+  ],
+  "properties": {
+    "version": {
+      "type": [
+        "string",
+        "number"
+      ]
+    },
+    "buildDate": {
+      "type": "string"
+    },
+    "game-base": {
+      "type": "object",
+      "description": "Entrées de ce palier, par nom (le dossier d'installation vient de la config main).",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "version",
+          "type"
+        ],
+        "properties": {
+          "version": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "description": "Version de l'entrée"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "zip_url",
+                  "hash_url",
+                  "thunderstore_modpack_url",
+                  "steam_library",
+                  "depot_steam",
+                  "nexus_modpack_url",
+                  "empty"
+                ]
+              },
+              {
+                "type": "string",
+                "description": "Lien (https://… ou /chemin relatif au serveur de fichiers)"
+              }
+            ]
+          },
+          "content": {
+            "description": "Lien, manifeste de hash, liste de dépendances ou « local:<entrée>/<fichier> » ; par plateforme possible (win32, linux, darwin, default).",
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Lien (https://… ou /chemin relatif au serveur de fichiers)"
+              },
+              {
+                "type": "object",
+                "description": "Manifeste { chemin: sha256 }",
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^[0-9a-fA-F]{64}$"
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "enum": [
+                    "win32",
+                    "linux",
+                    "darwin",
+                    "default"
+                  ]
+                }
+              }
+            ]
+          },
+          "hash": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-fA-F]{64}$"
+              },
+              {
+                "type": "string",
+                "description": "Lien (https://… ou /chemin relatif au serveur de fichiers)"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "hash-folder": {
+            "type": "string",
+            "description": "URL de base des fichiers (hash_url ; facultatif pour Steam)"
+          },
+          "zip": {
+            "type": "string",
+            "description": "Archive complète (hash_url)"
+          },
+          "folder_in_zip": {
+            "type": "string"
+          },
+          "buildid": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "description": "Steam uniquement"
+          },
+          "steam-beta": {
+            "type": "string",
+            "description": "Branche Steam (steam_library, depot_steam)"
+          },
+          "depot": {
+            "type": "object",
+            "required": [
+              "id",
+              "manifest"
+            ],
+            "properties": {
+              "id": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              },
+              "manifest": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              }
+            }
+          },
+          "key": {
+            "type": "string",
+            "description": "Chemin pointé dans le JSON (ex : dependencies.mods, ou « . »)"
+          },
+          "api-url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Thunderstore / Nexus"
+          },
+          "gameFolderToRemove": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "to_ignore": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "gameFolderToPreserve": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "path"
+                  ],
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "from": {
+                      "type": "string",
+                      "description": "Plage de versions (>=1.2.0, 1.x, *)"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "optional": {
+            "type": "object",
+            "required": [
+              "setting"
+            ],
+            "properties": {
+              "setting": {
+                "type": "string"
+              }
+            }
+          },
+          "dependencies": {
+            "type": "object",
+            "properties": {
+              "skip": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "game-details": {
+      "type": "object",
+      "description": "Entrées de ce palier, par nom (le dossier d'installation vient de la config main).",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "version",
+          "type"
+        ],
+        "properties": {
+          "version": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "description": "Version de l'entrée"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "zip_url",
+                  "hash_url",
+                  "thunderstore_modpack_url",
+                  "steam_library",
+                  "depot_steam",
+                  "nexus_modpack_url",
+                  "empty"
+                ]
+              },
+              {
+                "type": "string",
+                "description": "Lien (https://… ou /chemin relatif au serveur de fichiers)"
+              }
+            ]
+          },
+          "content": {
+            "description": "Lien, manifeste de hash, liste de dépendances ou « local:<entrée>/<fichier> » ; par plateforme possible (win32, linux, darwin, default).",
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Lien (https://… ou /chemin relatif au serveur de fichiers)"
+              },
+              {
+                "type": "object",
+                "description": "Manifeste { chemin: sha256 }",
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^[0-9a-fA-F]{64}$"
+                }
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "enum": [
+                    "win32",
+                    "linux",
+                    "darwin",
+                    "default"
+                  ]
+                }
+              }
+            ]
+          },
+          "hash": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-fA-F]{64}$"
+              },
+              {
+                "type": "string",
+                "description": "Lien (https://… ou /chemin relatif au serveur de fichiers)"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "hash-folder": {
+            "type": "string",
+            "description": "URL de base des fichiers (hash_url ; facultatif pour Steam)"
+          },
+          "zip": {
+            "type": "string",
+            "description": "Archive complète (hash_url)"
+          },
+          "folder_in_zip": {
+            "type": "string"
+          },
+          "buildid": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "description": "Steam uniquement"
+          },
+          "steam-beta": {
+            "type": "string",
+            "description": "Branche Steam (steam_library, depot_steam)"
+          },
+          "depot": {
+            "type": "object",
+            "required": [
+              "id",
+              "manifest"
+            ],
+            "properties": {
+              "id": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              },
+              "manifest": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              }
+            }
+          },
+          "key": {
+            "type": "string",
+            "description": "Chemin pointé dans le JSON (ex : dependencies.mods, ou « . »)"
+          },
+          "api-url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Thunderstore / Nexus"
+          },
+          "gameFolderToRemove": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "to_ignore": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "gameFolderToPreserve": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "path"
+                  ],
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "from": {
+                      "type": "string",
+                      "description": "Plage de versions (>=1.2.0, 1.x, *)"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "optional": {
+            "type": "object",
+            "required": [
+              "setting"
+            ],
+            "properties": {
+              "setting": {
+                "type": "string"
+              }
+            }
+          },
+          "dependencies": {
+            "type": "object",
+            "properties": {
+              "skip": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

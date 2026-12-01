@@ -201,6 +201,10 @@ mods:                                                   # combinable, dans n'imp
 - À la validation (`validateRemoteIndex`), l'index est vérifié pour **chacune des 18 combinaisons** canal × plateforme × langue :
   une erreur propre à une variante l'indique (`index.event : lien invalide … [canal beta]`).
 - L'accueil affiche l'événement et la maintenance **du canal sélectionné** ; les onglets Mods et Contributeurs, ceux du canal ouvert.
+- **Maintenance planifiée** : `enabled` est l'interrupteur général. Avec un `start_date` (ISO 8601) dans le futur, la maintenance est *annoncée* (le lancement reste possible) ; sans `start_date` ou une fois passé, le lancement est *bloqué*. `end_date` est indicatif : la maintenance ne se termine que quand `enabled` passe à `false`.
+- **Statut du serveur** : un clic ouvre un popup (joueurs en ligne, si le jeu les expose via GameDig ; disponibilité sur 24 h, en mémoire). Le bouton « Rejoindre » (`steam://connect/ip:port`) n'apparaît que si `steamAppId` est défini et que le jeu n'a ni `command` ni `launchArgs`.
+- **Notifications** (fenêtre non focalisée) : serveur de nouveau disponible, maintenance commencée ou terminée.
+- Schémas JSON : `doc/schemas/index.config.schema.json` et `doc/schemas/latest.schema.json` (autocomplétion VS Code, le second via l'extension YAML de Red Hat).
 - Côté outils : `build-manifest --latest <fichier>` met à jour le `hash` d'un latest `.yml` (commentaires conservés) comme `.json`.
 
 ## 6. Ajouter un jeu en 3 étapes

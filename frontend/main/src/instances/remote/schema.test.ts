@@ -10,6 +10,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 
+import { RELEASE_TIERS } from "./release-options.js";
+import { ENTRY_TYPES } from "./validate-entry.js";
 import { VARIANT_KEYS } from "./variants.js";
 
 const root = path.resolve(import.meta.dirname, "../../../../..");
@@ -30,5 +32,18 @@ describe("schéma de index.config.json", () => {
       for (const required of schema.required) assert.ok(required in index, `${id} : « ${required} » requis`);
       for (const key of Object.keys(index)) assert.ok(key in schema.properties, `${id} : clé « ${key} » absente du schéma`);
     }
+  });
+});
+
+describe("schéma de latest.yml", () => {
+  const latest = JSON.parse(fs.readFileSync(path.join(root, "doc/schemas/latest.schema.json"), "utf8"));
+
+  it("types d'entrée et paliers identiques à ceux du validateur", () => {
+    assert.deepEqual(latest.properties["game-base"].additionalProperties.properties.type.anyOf[0].enum, ENTRY_TYPES);
+    for (const tier of RELEASE_TIERS) assert.ok(tier in latest.properties, tier);
+  });
+
+  it("maintenance : start_date décrit", () => {
+    assert.ok(schema.properties.maintenance.oneOf[1].properties.start_date);
   });
 });

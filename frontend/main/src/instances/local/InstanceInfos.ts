@@ -14,6 +14,7 @@ import type {
   Channel,
   GamePlatform,
   Maintenance,
+  MaintenanceStatus,
   RemoteServer,
   ServerInfos,
 } from "@shared/types";
@@ -25,6 +26,8 @@ import { checkServer } from "../remote/validate.js";
 import { variantContext } from "../remote/variant-context.js";
 import type { VariantContext } from "../remote/variants.js";
 import type { ParamResolver } from "../remote/ParamResolver.js";
+import { AvailabilityHistory } from "./availability-history.js";
+import { maintenanceStatus } from "./maintenance.js";
 import { LocalizedError } from "../../lib/errors/localized-error.js";
 import { errorMessage } from "../../lib/format/guards.js";
 
@@ -52,7 +55,20 @@ interface Cached {
 const definedOnly = <T extends object>(value: T | undefined): Partial<T> =>
   Object.fromEntries(Object.entries(value ?? {}).filter(([, item]) => item !== undefined)) as Partial<T>;
 
+/**
+ * « Rejoindre » : `steam://connect/hôte:port`, seulement pour un jeu Steam sans commande ni argument de lancement
+ * (sinon c'est « Jouer » qui connecte, via `launchArgs`).
+ */
+export const joinUrlFor = (
+  config: Pick<InstanceMainConfig, "steamAppId" | "command" | "launchArgs" | "server">,
+  server: { host: string; port: number } = config.server,
+): string | undefined => {
+  if (config.steamAppId === undefined || config.command || config.launchArgs) return undefined;
+  return `steam://connect/${server.host}:${server.port}`;
+};
+
 export class InstanceInfos {
+  private readonly history = new AvailabilityHistory();
   private readonly cache = new Map<string, Cached>();
   private readonly servers = new Map<string, { at: number; value: Promise<ServerInfos> }>();
 
@@ -65,7 +81,28 @@ export class InstanceInfos {
 
     const remote = await this.remote(config, channel);
     const serverInfos = await this.server(config, remote.server || undefined);
-    return { serverInfos, event: remote.event, maintenance: remote.maintenance };
+
+    // Adresse effective (celle du remote par-dessus celle du launcher) : historique et lien « Rejoindre »
+    const target = { ...config.server, ...definedOnly(remote.server || undefined) };
+    const { now = Date.now } = this.options;
+    const key = `${config.id}|${target.host}:${target.port}`;
+    this.history.record(key, serverInfos.status === "server online", now());
+    return {
+      serverInfos,
+      event: remote.event,
+      maintenance: remote.maintenance,
+      maintenanceStatus: maintenanceStatus(remote.maintenance, now()),
+      availability: this.history.summary(key, now()),
+      joinUrl: joinUrlFor(config, target),
+    };
+  }
+
+  /** État de la maintenance seul (sans interroger le serveur de jeu) : garde-fou avant un lancement. */
+  async maintenanceStatusOf(id: string, channel: Channel = "stable"): Promise<MaintenanceStatus> {
+    const config = this.options.configs.find((item) => item.id === id);
+    if (!config) throw new LocalizedError("err.unknownInstance", { id });
+    const { now = Date.now } = this.options;
+    return maintenanceStatus((await this.remote(config, channel)).maintenance, now());
   }
 
   /** Oublie les réponses gardées : à appeler après une action locale (désinstallation…) pour relire tout de suite. */

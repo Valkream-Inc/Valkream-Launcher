@@ -14,6 +14,12 @@ import type { ServerQueryConfig } from "../types/core.js";
 /** Durée pendant laquelle un « serveur joignable » est réutilisé. Un échec n'est JAMAIS mémorisé : la reconnexion est vue au tour suivant. */
 const REACHABLE_TTL_MS = 15_000;
 
+/** Pseudos affichables : texte non vide, sans caractères de contrôle, dédoublonnés, triés, 100 au plus. */
+export const playerNames = (players: ReadonlyArray<{ name?: unknown }> | undefined): string[] =>
+  [...new Set((players ?? []).map((player) => (typeof player.name === "string" ? player.name.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 40) : "")).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b))
+    .slice(0, 100);
+
 class InfosManager {
   isServerReachable: boolean | null = null;
   isInternetConnected: boolean | null = null;
@@ -69,6 +75,7 @@ class InfosManager {
           online: res.numplayers,
           max: res.maxplayers,
         },
+        playerNames: playerNames(res.players),
         ping: res.ping,
       };
     } catch (err) {
