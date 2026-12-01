@@ -30,6 +30,7 @@ import { AvailabilityHistory } from "./availability-history.js";
 import { maintenanceStatus } from "./maintenance.js";
 import { LocalizedError } from "../../lib/errors/localized-error.js";
 import { errorMessage } from "../../lib/format/guards.js";
+import { errorOnce, errorResolved } from "../../lib/log-throttle.js";
 
 export interface InfosOptions {
   configs: readonly InstanceMainConfig[];
@@ -147,7 +148,7 @@ export class InstanceInfos {
               // Un lien n'est pas validé à l'avance : une adresse invalide est ignorée (celle du launcher reste)
               const problems = checkServer(value, "server");
               if (problems.length > 0) {
-                console.error(problems.join(" ; "));
+                errorOnce(`remote:serveur:invalide`, "Index :", problems.join(" ; "));
                 return {};
               }
               return value;
@@ -163,11 +164,16 @@ export class InstanceInfos {
     context: VariantContext,
     transform: (value: T) => T = (value) => value,
   ): Promise<T | false> {
+    // Lien vide (`event: ""`) : « rien à afficher », pas une erreur
+    if (typeof param === "string" && param.trim() === "") return false;
+    const logKey = `remote:${label}:${typeof param === "string" ? param : "inline"}`;
     try {
       const { value } = await this.options.resolver.getJson<T>(param as string | T, context);
+      errorResolved(logKey);
       return value && typeof value === "object" ? transform(value) : false;
     } catch (error) {
-      console.error(`Error getting ${label}:`, errorMessage(error));
+      // Relu toutes les 5 s : une même erreur n'est écrite qu'une fois (puis rappelée toutes les 5 min)
+      errorOnce(logKey, `Error getting ${label}:`, errorMessage(error));
       return false;
     }
   }

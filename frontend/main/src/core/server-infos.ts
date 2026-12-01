@@ -10,6 +10,7 @@ import type { ServerInfos } from "@shared/types";
 import { baseUrl, noCache } from "./constants.js";
 import { httpGet } from "../lib/net/http.js";
 import type { ServerQueryConfig } from "../types/core.js";
+import { errorOnce, errorResolved } from "../lib/log-throttle.js";
 
 /** Durée pendant laquelle un « serveur joignable » est réutilisé. Un échec n'est JAMAIS mémorisé : la reconnexion est vue au tour suivant. */
 const REACHABLE_TTL_MS = 15_000;
@@ -69,6 +70,7 @@ class InfosManager {
       const { GameDig } = await import("gamedig");
       const res = await GameDig.query(server);
 
+      errorResolved(`server:${server.host}:${server.port}`);
       return {
         status: "server online",
         players: {
@@ -79,7 +81,9 @@ class InfosManager {
         ping: res.ping,
       };
     } catch (err) {
-      console.error(
+      // Un serveur éteint est relu toutes les quelques secondes : on n'écrit la panne qu'une fois
+      errorOnce(
+        `server:${server.host}:${server.port}`,
         "Error getting server infos:",
         err instanceof Error ? err.message : String(err)
       );
