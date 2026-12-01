@@ -12,6 +12,7 @@ import fs from "fs";
 import path from "path";
 
 import { LocalizedError } from "../../../lib/errors/localized-error.js";
+import { assertDiskSpace } from "../../../lib/fs/disk-space.js";
 import { hashFile } from "../state/manifest.js";
 import type { ProviderContext } from "./types.js";
 
@@ -26,7 +27,7 @@ export const fetchArchive = async (
   /** sha256 attendu de l'archive `.zip` (vérifié avant l'extraction ; `.tar.gz` : calculé pendant le flux). Un `.tar.gz` est vérifié au fil du flux (dossier vidé si le hash diffère). */
   expectedHash?: string,
 ): Promise<void> => {
-  const { entry, tempDir, resolver, io, signal, archives } = context;
+  const { entry, tempDir, resolver, io, signal, archives, freeSpace } = context;
   const url = resolver.urlOf(link);
   fs.mkdirSync(outDir, { recursive: true });
 
@@ -43,6 +44,12 @@ export const fetchArchive = async (
   let zipPath = archives.get(link);
   if (!zipPath) {
     zipPath = path.join(tempDir, `archive-${createHash("sha1").update(url).digest("hex").slice(0, 12)}.zip`);
+    // Avant de télécharger : la partie de l'archive qu'il reste à écrire doit tenir sur le disque.
+    const archiveSize = await io.size?.(url, signal);
+    if (archiveSize !== undefined) {
+      const already = fs.existsSync(zipPath) ? fs.statSync(zipPath).size : 0;
+      assertDiskSpace(freeSpace?.(tempDir), Math.max(0, archiveSize - already), label);
+    }
     context.report("download", context.t("progress.download", { label }));
     await io.download(url, zipPath, signal, (transfer) => context.report("download", context.t("progress.download", { label }), transfer));
     archives.set(link, zipPath);
@@ -56,6 +63,13 @@ export const fetchArchive = async (
       fs.rmSync(zipPath, { force: true });
       throw new LocalizedError("err.zipHashInvalid", { name: label, expected: expectedHash.slice(0, 12), actual: actual.slice(0, 12) });
     }
+  }
+
+  // Avant d'extraire : l'archive est encore sur le disque, les fichiers décompressés s'y ajoutent
+  // (c'est le pic : ex. 15 Go d'archive + 25 Go de jeu = 40 Go).
+  if (io.uncompressedSize) {
+    const extractedSize = await io.uncompressedSize(zipPath, { folderInZip: entry.folder_in_zip, accept });
+    assertDiskSpace(freeSpace?.(tempDir), extractedSize, label);
   }
 
   context.report("extract", context.t("progress.extract", { label }));

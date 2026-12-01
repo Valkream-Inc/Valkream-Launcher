@@ -815,6 +815,40 @@ describe("InstanceInstaller", () => {
     });
   });
 
+  describe("espace disque : pic archive + extraction", () => {
+    const GB = 1024 ** 3;
+    /** Un zip de `archiveGb` Go qui s'extrait en `extractedGb` Go, sur un disque de `freeGb` Go. */
+    const withArchive = (archiveGb: number, extractedGb: number, freeGb: number) => {
+      const world = makeWorld(baseRemote(), files);
+      world.io.size = async (url) => (url.endsWith("/cfg.zip") ? archiveGb * GB : undefined);
+      world.io.uncompressedSize = async () => extractedGb * GB;
+      const inspector = new InstanceInspector({ configs: [config], resolver: world.resolver, platform: "win32", rootPath: () => root });
+      return new InstanceInstaller({
+        inspector, resolver: world.resolver, platform: "win32", io: world.io,
+        // L'archive téléchargée occupe le disque : l'espace libre baisse d'autant une fois le zip reçu
+        freeSpace: () => (world.downloads.some((url) => url.endsWith("/cfg.zip")) ? freeGb - archiveGb : freeGb) * GB,
+      });
+    };
+
+    it("15 Go d'archive + 25 Go extraits sur 30 Go libres : refusé après le téléchargement, avant l'extraction", async () => {
+      const result = await withArchive(15, 25, 30).sync("g", "stable");
+      assert.equal(result.failed.length, 1);
+      assert.match(result.failed[0].error, /espace disque insuffisant pour « cfg »/);
+      assert.match(result.failed[0].error, /15360 Mo libres, 25856 Mo nécessaires/);
+      assert.equal(fs.existsSync(path.join(dir("stable"), "config", "new.cfg")), false);
+    });
+
+    it("refusé dès le téléchargement quand l'archive seule ne tient pas", async () => {
+      const result = await withArchive(40, 41, 30).sync("g", "stable");
+      assert.match(result.failed[0].error, /41216 Mo nécessaires/);
+    });
+
+    it("accepté avec 45 Go libres", async () => {
+      const result = await withArchive(15, 25, 45).sync("g", "stable");
+      assert.deepEqual(result.failed, []);
+    });
+  });
+
   describe("thunderstore : dépendances transitives", () => {
     const pack = (text: string, dependencies: string[]) =>
       JSON.stringify({ "plugin.dll": text, "manifest.json": JSON.stringify({ dependencies }) });

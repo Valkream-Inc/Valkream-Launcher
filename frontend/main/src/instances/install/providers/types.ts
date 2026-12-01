@@ -43,6 +43,11 @@ export interface InstallIO {
       onProgress?: (progress: TransferProgress) => void;
     },
   ): Promise<void>;
+  /** Octets décompressés de ce que `extract` écrirait (même filtre) : sert à vérifier l'espace disque avant d'extraire. Facultatif. */
+  uncompressedSize?(
+    zipPath: string,
+    options: { folderInZip?: string; accept: (relativePath: string) => boolean },
+  ): Promise<number>;
   /**
    * Installation en flux d'une archive `.tar.gz` : décompression et écriture PENDANT le
    * téléchargement, sans archive intermédiaire sur le disque. Pas de reprise : en cas de
@@ -80,6 +85,8 @@ export interface ProviderContext {
   /** Dossiers possédés enregistrés lors de la précédente installation de l'entrée. */
   previousOwned: string[];
   signal?: AbortSignal;
+  /** Octets libres du disque de l'installation (`undefined` : inconnu, aucune vérification). */
+  freeSpace?: (directory: string) => number | undefined;
   /** Jeu installé par le joueur dans sa bibliothèque Steam (`steamAppId` de l'instance), ou `null`. */
   steam: () => Promise<SteamGame | null>;
   /** Clé API Nexus Mods du joueur (réglage local ; chaîne vide si absente). Jamais journalisée. */

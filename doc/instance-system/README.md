@@ -157,7 +157,7 @@ Ce document n'est pas un avis juridique : le contrat d'abonné Steam et les cond
 ## Annulation, espace disque, journal
 
 - **Annulation** : le bouton « Annuler » de l'accueil interrompt la synchronisation du canal en cours (`cancelInstanceSync`). Une annulation n'est pas un échec : `InstanceSyncResult.cancelled` vaut `true` et l'entrée interrompue reprendra à la prochaine synchronisation.
-- **Espace disque** : `requiredSpaceMb` (optionnel, dans l'`index.config.json`) est l'espace libre minimal exigé avant une *première* installation du jeu ; la valeur est une estimation à ajuster.
+- **Espace disque** : `requiredSpaceMb` (optionnel, dans l'`index.config.json`) est l'espace libre minimal exigé avant une *première* installation du jeu ; la valeur est une estimation à ajuster. Pour les archives `.zip`, le launcher vérifie en plus **automatiquement le pic réel** : avant le téléchargement (taille de l'archive, via `Content-Length`) puis avant l'extraction (archive encore présente + taille décompressée lue dans le zip, ex : 15 Go + 25 Go = 40 Go). Un disque insuffisant donne un message clair (libre / nécessaire) ; une erreur « disque plein » du système en cours de route est traduite de même. L'archive déjà téléchargée est conservée (reprise) après libération d'espace. Les `.tar.gz` extraits en flux n'ont pas d'archive sur le disque, mais leur taille décompressée est inconnue d'avance : renseigne `requiredSpaceMb`.
 - **Journal** : `instance.log` (dans le dossier du canal) note le début, la fin et les erreurs de chaque entrée.
 - **Sécurité** : les archives sont refusées au-delà de 200 000 fichiers ou 100 Go décompressés ; les liens externes sont limités à http, https et steam.
 

@@ -95,5 +95,22 @@ export const realInstallIO: InstallIO = {
     }
   },
 
+  async uncompressedSize(zipPath, { folderInZip, accept }) {
+    const prefix = folderInZip ? normalizeRelative(folderInZip) : "";
+    const { default: unzipper } = await import("unzipper");
+    const directory = await unzipper.Open.file(zipPath);
+    let total = 0;
+    for (const file of directory.files) {
+      if (file.type === "Directory") continue;
+      let relative = normalizeRelative(file.path);
+      if (prefix !== "") {
+        if (relative !== prefix && !relative.startsWith(prefix + "/")) continue;
+        relative = relative.slice(prefix.length + 1);
+      }
+      if (relative !== "" && accept(relative)) total += file.uncompressedSize;
+    }
+    return total;
+  },
+
   streamExtract: streamExtractTarGz,
 };

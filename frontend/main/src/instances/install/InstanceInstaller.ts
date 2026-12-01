@@ -59,6 +59,7 @@ import type { InstallIO, Provider, Uninstaller } from "./providers/types.js";
 import { zipProvider } from "./providers/zip.js";
 import { emptyProvider } from "./providers/empty.js";
 import { errorText, errorTexts, LocalizedError } from "../../lib/errors/localized-error.js";
+import { asDiskFullError } from "../../lib/fs/disk-space.js";
 
 const DEFAULT_PROVIDERS: Record<string, Provider> = {
   zip_url: zipProvider,
@@ -407,6 +408,13 @@ export class InstanceInstaller {
             hashes,
             previousOwned: pathChanged ? [] : (previous?.owned ?? []),
             signal,
+            freeSpace: (directory) => {
+              try {
+                return (this.options.freeSpace ?? diskFreeBytes)(directory);
+              } catch {
+                return undefined;
+              }
+            },
             archives,
             nexusApiKey: async () => (await this.options.nexusApiKey?.()) ?? "",
             steam: async () => {
@@ -463,7 +471,8 @@ export class InstanceInstaller {
             });
             break;
           }
-          const message = errorText(error, lang);
+          const failure = asDiskFullError(error);
+          const message = errorText(failure, lang);
           const steamIssue =
             error instanceof GameSourceError
               ? toSteamSourceIssue(error, {
@@ -486,7 +495,7 @@ export class InstanceInstaller {
             ...common,
             step: "error",
             message,
-            texts: errorTexts(error),
+            texts: errorTexts(failure),
           });
           // Les entrées suivantes reposent sur la base : on s'arrête si elle échoue.
           if (item.tier === "game-base") break;
