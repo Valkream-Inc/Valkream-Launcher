@@ -31,6 +31,9 @@ jobs:
       # Tests du moteur, de la config main et des fichiers de backend/public
       - run: yarn workspace Valkream-Launcher test
 
+      # Politique de cache du backend
+      - run: yarn workspace dev-file-server test
+
       - run: yarn typecheck
 
       # Le build de production (Vite + compilation du main) doit passer à chaque PR, pas seulement à la release

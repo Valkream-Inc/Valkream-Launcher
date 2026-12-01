@@ -8,6 +8,7 @@
   "scripts": {
     "start": "node ./src/server.ts",
     "dev:back": "node --watch ./src/server.ts",
+    "test": "node --test src/lib/cache-control.test.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
