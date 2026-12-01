@@ -372,6 +372,35 @@ const en: Messages = {
     installLog: "Installation log",
     refresh: "Refresh",
   },
+  help: {
+    tab: "Help",
+    title: "Troubleshooting",
+    intro: "The most common problems and how to fix them. If nothing helps, copy the install log (Game tab) and send it to the team.",
+    noLaunch: {
+      title: "The game does not start",
+      body: "1. Check that the game is up to date (the main button must say \"Play\").\n2. If the launcher reports modified or missing files, click \"Repair\": they are downloaded again.\n3. Close any other running instance of the game, then retry.\n4. If an antivirus protects the game, add the install folder to its exceptions.",
+    },
+    steam: {
+      title: "Steam is not found or does not start",
+      body: "The launcher needs Steam for Steam games: open Steam, sign in and make sure you own the game. If Steam is installed in an unusual folder, start it once manually and retry. A game you do not own cannot start.",
+    },
+    folder: {
+      title: "\"The folder is not empty\" or path refused",
+      body: "Pick an empty folder, or one the launcher already used for this game. Avoid protected folders (Program Files, synced OneDrive): a simple folder like D:\\Games\\Valkream avoids write errors.",
+    },
+    firewall: {
+      title: "Download blocked (firewall, proxy, VPN)",
+      body: "Allow the launcher in your firewall and antivirus. A company or school network may block downloads: try another network. Turn off a VPN or proxy that blocks connections, then retry.",
+    },
+    slow: {
+      title: "The download is slow or stuck",
+      body: "Check your connection, close other downloads, then retry: the launcher resumes where it stopped and only downloads what is missing. The install log shows the current file.",
+    },
+    repair: {
+      title: "Reinstall cleanly",
+      body: "As a last resort, uninstall the game from the launcher settings, then install it again. Back up your personal configurations first.",
+    },
+  },
   tools: {
     settingsTransferTitle: "Launcher settings: export / import",
     settingsTransferHelp: "For support or a new PC. The Nexus API key is never exported.",

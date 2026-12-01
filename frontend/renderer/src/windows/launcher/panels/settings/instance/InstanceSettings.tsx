@@ -53,6 +53,7 @@ import Instance_ToggleLaunchSteam from "../settings-list/instance/instance-toggl
 import type { GameSettingsProps } from "../settings.types";
 import InstanceContributorsTab from "./InstanceContributorsTab";
 import InstanceDebugTab from "./InstanceDebugTab";
+import InstanceHelpTab from "./InstanceHelpTab";
 import InstanceModsTab from "./InstanceModsTab";
 import InstanceToolsTab from "./InstanceToolsTab";
 import { useInstanceReport } from "./use-instance-report";
@@ -208,6 +209,7 @@ export default function InstanceSettings({
             active={false}
           />
         )}
+        <NavButton id="help" label={t("help.tab")} active={false} />
         {isDevActive && <NavButton id="dev" label="Dev" active={false} />}
         {!busy && isAdminActive && (
           <NavButton id="tools" label="Tools" active={false} />
@@ -386,6 +388,10 @@ export default function InstanceSettings({
       </SettingsTab>
 
       {/* Tools : outils de préparation du remote (hash de dossier, liste de mods) */}
+      <SettingsTab id="help" activeTab={activeTab}>
+        <InstanceHelpTab />
+      </SettingsTab>
+
       <SettingsTab id="tools" activeTab={activeTab}>
         <InstanceToolsTab />
       </SettingsTab>

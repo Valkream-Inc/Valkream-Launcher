@@ -21,10 +21,6 @@ Seules les tâches **ouvertes et réalisables en code** sont listées (tout ce q
 - [ ] (+) Reprise après coupure de la bascule atomique : écrire un petit journal « bascule en cours » pour que « Vérifier » sache quoi terminer.
 - [ ] (++) Test d'installation complète sur un faux serveur local (backend de dev + faux zips) dans la CI : installation, mise à jour, annulation, reprise.
 
-## Documentation
-
-- [ ] (+) Page « Dépannage joueur » (jeu qui ne se lance pas, Steam introuvable, dossier non vide, pare-feu) liée depuis le launcher.
-
 ## Idées de fonctionnalités
 
 ### Pour les joueurs
@@ -33,7 +29,6 @@ Seules les tâches **ouvertes et réalisables en code** sont listées (tout ce q
 - [ ] (++) Sauvegarde et restauration des mondes / configs avant chaque mise à jour du jeu (zip daté, 3 dernières conservées).
 - [ ] (+) Restauration de la version précédente d'une entrée après une mise à jour qui pose problème (rollback local).
 - [ ] (++) Limite de bande passante et pause / reprise manuelle des téléchargements.
-- [ ] (+) Lancer le jeu directement connecté au serveur (argument de connexion déclaré dans `launchArgs`).
 - [ ] (?) Nouveau type de jeu « launch only » : rien n'est téléchargé en local, juste le lien avec la palette de jeux Valkream (pas de paramètres spécifiques).
 
 ### Pour les admins

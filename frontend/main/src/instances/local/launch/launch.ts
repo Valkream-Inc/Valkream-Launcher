@@ -41,7 +41,7 @@ export const planLaunch = (
   config: Pick<
     InstanceMainConfig,
     "steamAppId" | "command" | "launchCwd" | "launchArgs"
-  >,
+  > & { server?: { host: string; port: number } },
   locations: InstallLocations,
   settings: Record<string, InstanceSettingValue>,
   {
@@ -54,7 +54,16 @@ export const planLaunch = (
 ): LaunchPlan => {
   const ensureSteam =
     settings.launchSteam === true && config.steamAppId !== undefined;
-  const args = buildLaunchArgs(config.launchArgs, settings, platform);
+  // Variables du serveur du jeu, utilisables dans `launchArgs` (connexion directe) : {serverHost}, {serverPort}, {serverAddress}
+  const withServer = config.server
+    ? {
+        ...settings,
+        serverHost: config.server.host,
+        serverPort: config.server.port,
+        serverAddress: `${config.server.host}:${config.server.port}`,
+      }
+    : settings;
+  const args = buildLaunchArgs(config.launchArgs, withServer, platform);
   const cwdOverride = config.launchCwd
     ? resolveInside(locations.installDir, config.launchCwd)
     : undefined;

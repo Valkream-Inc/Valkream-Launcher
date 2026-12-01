@@ -139,4 +139,18 @@ describe("describeLaunchPlan", () => {
     assert.equal(text, '"C:/Mes jeux/run.exe" -name "Jean Luc"\n(cwd : C:/Mes jeux — Steam démarré avant)');
     assert.equal(describeLaunchPlan({ kind: "steam", url: "steam://rungameid/1" }), "steam://rungameid/1");
   });
+
+  it("fournit l'adresse du serveur aux arguments (connexion directe)", () => {
+    const plan = planLaunch(
+      {
+        server: { host: "play.exemple.fr", port: 2456 },
+        launchArgs: ["+connect", "{serverAddress}", { when: "autoConnect", args: ["-host", "{serverHost}", "-port", "{serverPort}"] }],
+      },
+      locations,
+      { autoConnect: true },
+      yes,
+    );
+    assert.ok(plan.kind === "executable");
+    assert.deepEqual(plan.args, ["+connect", "play.exemple.fr:2456", "-host", "play.exemple.fr", "-port", "2456"]);
+  });
 });

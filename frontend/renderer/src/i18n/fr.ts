@@ -375,6 +375,35 @@ const fr: Messages = {
     installLog: "Journal d'installation",
     refresh: "Actualiser",
   },
+  help: {
+    tab: "Aide",
+    title: "Dépannage",
+    intro: "Les problèmes les plus courants et comment les résoudre. Si rien n'aide, copie le journal d'installation (onglet Game) et envoie-le à l'équipe.",
+    noLaunch: {
+      title: "Le jeu ne se lance pas",
+      body: "1. Vérifie que le jeu est à jour (le bouton principal doit afficher « Jouer »).\n2. Si le launcher signale des fichiers modifiés ou manquants, clique sur « Réparer » : ils sont retéléchargés.\n3. Ferme les autres lancements du jeu encore ouverts, puis réessaie.\n4. Si le jeu est protégé par un antivirus, ajoute le dossier d'installation à ses exceptions.",
+    },
+    steam: {
+      title: "Steam est introuvable ou ne démarre pas",
+      body: "Le launcher a besoin de Steam pour les jeux Steam : ouvre Steam, connecte-toi à ton compte et vérifie que tu possèdes le jeu. Si Steam est installé dans un dossier inhabituel, lance-le une fois manuellement puis réessaie. Un jeu non possédé ne peut pas se lancer.",
+    },
+    folder: {
+      title: "« Le dossier n'est pas vide » ou chemin refusé",
+      body: "Choisis un dossier vide, ou un dossier que le launcher a déjà utilisé pour ce jeu. Évite les dossiers protégés (Program Files, OneDrive synchronisé) : un dossier simple comme D:\\Jeux\\Valkream évite les refus d'écriture.",
+    },
+    firewall: {
+      title: "Téléchargement bloqué (pare-feu, proxy, VPN)",
+      body: "Autorise le launcher dans le pare-feu et l'antivirus. Si tu es sur un réseau d'entreprise ou d'école, il peut bloquer les téléchargements : essaie un autre réseau. Désactive un VPN ou proxy qui bloque les connexions, puis relance.",
+    },
+    slow: {
+      title: "Le téléchargement est lent ou bloque",
+      body: "Vérifie ta connexion, ferme les autres téléchargements, puis relance : le launcher reprend là où il s'est arrêté et ne retélécharge que ce qui manque. Le journal d'installation indique le fichier en cours.",
+    },
+    repair: {
+      title: "Réinstaller proprement",
+      body: "En dernier recours, désinstalle le jeu depuis les réglages du launcher puis réinstalle-le. Pense à sauvegarder tes configurations personnelles avant.",
+    },
+  },
   tools: {
     settingsTransferTitle: "Réglages du launcher : export / import",
     settingsTransferHelp: "Pour le support ou un changement de PC. La clé API Nexus n'est jamais exportée.",
