@@ -16,7 +16,7 @@ const REACHABLE_TTL_MS = 15_000;
 
 /** Pseudos affichables : texte non vide, sans caractères de contrôle, dédoublonnés, triés, 100 au plus. */
 export const playerNames = (players: ReadonlyArray<{ name?: unknown }> | undefined): string[] =>
-  [...new Set((players ?? []).map((player) => (typeof player.name === "string" ? player.name.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 40) : "")).filter(Boolean))]
+  [...new Set((players ?? []).map((player) => (typeof player.name === "string" ? [...player.name].filter((c) => c.charCodeAt(0) > 31 && c.charCodeAt(0) !== 127).join("").trim().slice(0, 40) : "")).filter(Boolean))]
     .sort((a, b) => a.localeCompare(b))
     .slice(0, 100);
 
