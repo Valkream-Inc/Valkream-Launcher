@@ -421,7 +421,7 @@ const fr: Messages = {
     bumpSave: "Enregistrer le nouveau fichier",
     bumpInvalid: "Version racine introuvable ou pas de la forme x.y.z.",
     updatesTitle: "Mises à jour d'un modpack",
-    updatesHelp: "Compare chaque mod de la liste à sa dernière version publiée et prépare la liste mise à jour.",
+    updatesHelp: "Compare chaque mod à sa dernière version publiée et prépare la liste mise à jour. Colle une liste, un lien vers une liste, ou directement la page Thunderstore / Hexium du modpack (ses dépendances sont lues).",
     updatesRun: "Vérifier les mises à jour",
     updatesNone: "Tous les mods sont à jour.",
     updatesList: "Liste mise à jour",

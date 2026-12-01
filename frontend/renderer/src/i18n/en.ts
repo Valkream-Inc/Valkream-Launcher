@@ -418,7 +418,7 @@ const en: Messages = {
     bumpSave: "Save the new file",
     bumpInvalid: "Root version not found or not of the form x.y.z.",
     updatesTitle: "Modpack updates",
-    updatesHelp: "Compares each mod in the list with its latest published version and prepares the updated list.",
+    updatesHelp: "Compares each mod with its latest published version and prepares the updated list. Paste a list, a link to a list, or the modpack's Thunderstore / Hexium page (its dependencies are read).",
     updatesRun: "Check for updates",
     updatesNone: "All mods are up to date.",
     updatesList: "Updated list",

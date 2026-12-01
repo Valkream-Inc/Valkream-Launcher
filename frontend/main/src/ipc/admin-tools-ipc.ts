@@ -204,9 +204,15 @@ export default function registerAdminToolsIpc(): void {
     "tools:mod-updates",
     async (event, source: unknown, apiChoice?: unknown, key?: unknown): Promise<ModUpdatesResult> => {
       let text = String(source ?? "").trim();
+      const fetchJson = async (url: string) => JSON.parse(await httpGetText(url, { timeout: 10_000 })) as unknown;
+      // Page d'un modpack Thunderstore / Hexium : ses dépendances forment la liste à vérifier
+      const page = parsePackagePage(text);
+      if (page) {
+        const refs = (await refsFromPackagePage(page, fetchJson)).slice(1);
+        return checkModUpdates(refs, fetchJson, page.origin, reporter(event.sender, "updates"));
+      }
       if (/^https?:\/\/\S+$/.test(text) || (/^\/[^\s]+$/.test(text) && classifyLink(text) === "relative"))
         text = await httpGetText(resolveLinkUrl(text, baseUrl), { timeout: 10_000 });
-      const fetchJson = async (url: string) => JSON.parse(await httpGetText(url, { timeout: 10_000 })) as unknown;
       return checkModUpdates(
         parseModList(text, typeof key === "string" ? key : undefined),
         fetchJson,
