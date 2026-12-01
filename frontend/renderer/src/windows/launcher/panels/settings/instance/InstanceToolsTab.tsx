@@ -2,30 +2,78 @@
  * @author Valkream Team
  * @license MIT-NC
  *
- * Onglet Tools (admin) : outils de préparation du remote, présentés en étapes simples
- * (1. source, 2. lancer avec une barre de progression, 3. résultat). Un fichier par outil dans `tools/` :
- * - hash d'un dossier : `hash` du latest.yml + `hash.json`, export prêt pour le backend ;
- * - hash d'un fichier : manifeste (hash du launcher) ou archive (sha256) ;
- * - version Steam : un manifeste téléchargé avec DepotDownloader, hashé, prêt pour le latest.yml ;
- * - liste de mods : depuis un manifest Thunderstore, avec images, descriptions et liens.
+ * Onglet Tools (admin) : outils de préparation du remote, rangés par catégorie (un onglet chacune)
+ * et présentés en étapes simples (1. source, 2. lancer avec une barre de progression, 3. résultat).
+ * Un fichier par outil dans `tools/` :
+ * - Hash : dossier (`hash` du latest.yml + `hash.json`, export backend), fichier (manifeste ou archive) ;
+ * - Publication : version Steam (DepotDownloader), incrémenter, comparer deux latest.yml ;
+ * - Mods : liste Thunderstore (images, descriptions, liens), mises à jour d'un modpack ;
+ * - Launcher : export / import des réglages.
  */
 
+import { Box, Tab, Tabs } from "@mui/material";
+import { type ReactNode, useState } from "react";
+import { useTranslation } from "react-i18next";
+
+import BumpLatestTool from "./tools/BumpLatestTool";
+import CompareReleasesTool from "./tools/CompareReleasesTool";
 import DepotVersionsTool from "./tools/DepotVersionsTool";
 import HashFileTool from "./tools/HashFileTool";
 import HashFolderTool from "./tools/HashFolderTool";
-import CompareReleasesTool from "./tools/CompareReleasesTool";
-import SettingsTransferTool from "./tools/SettingsTransferTool";
 import ModsListTool from "./tools/ModsListTool";
+import ModUpdatesTool from "./tools/ModUpdatesTool";
+import SettingsTransferTool from "./tools/SettingsTransferTool";
+
+const CATEGORIES: { id: string; content: ReactNode }[] = [
+  {
+    id: "hash",
+    content: (
+      <>
+        <HashFolderTool />
+        <HashFileTool />
+      </>
+    ),
+  },
+  {
+    id: "release",
+    content: (
+      <>
+        <BumpLatestTool />
+        <DepotVersionsTool />
+        <CompareReleasesTool />
+      </>
+    ),
+  },
+  {
+    id: "mods",
+    content: (
+      <>
+        <ModsListTool />
+        <ModUpdatesTool />
+      </>
+    ),
+  },
+  { id: "launcher", content: <SettingsTransferTool /> },
+];
 
 export default function InstanceToolsTab() {
+  const { t } = useTranslation();
+  const [category, setCategory] = useState(CATEGORIES[0].id);
   return (
     <>
-      <HashFolderTool />
-      <HashFileTool />
-      <DepotVersionsTool />
-      <CompareReleasesTool />
-      <ModsListTool />
-      <SettingsTransferTool />
+      <Tabs
+        value={category}
+        onChange={(_event, next: string) => setCategory(next)}
+        variant="scrollable"
+        scrollButtons="auto"
+        aria-label={t("tools.categories.label")}
+        sx={{ mb: 1 }}
+      >
+        {CATEGORIES.map(({ id }) => (
+          <Tab key={id} value={id} label={t(`tools.categories.${id}`)} />
+        ))}
+      </Tabs>
+      <Box role="tabpanel">{CATEGORIES.find(({ id }) => id === category)?.content}</Box>
     </>
   );
 }

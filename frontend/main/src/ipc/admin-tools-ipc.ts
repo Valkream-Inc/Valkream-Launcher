@@ -14,6 +14,7 @@ import path from "path";
 import type {
   ModsApi,
   ModsListResult,
+  ModUpdatesResult,
   ReleaseComparison,
   SettingKey,
   Settings,
@@ -41,6 +42,7 @@ import {
   parsePackagePage,
   refsFromPackagePage,
 } from "../instances/tools/mods-list.js";
+import { checkModUpdates } from "../instances/tools/mod-updates.js";
 import { compareReleases } from "../instances/tools/compare-releases.js";
 import { parseData } from "../lib/format/parse-data.js";
 import { httpGetText } from "../lib/net/http.js";
@@ -48,7 +50,7 @@ import { patterns, window } from "./tools-common.js";
 import { LocalizedError } from "../lib/errors/localized-error.js";
 
 /** Progression d'un outil, affichée par une barre dans l'onglet Tools. */
-const reporter = (sender: WebContents, tool: "hash" | "mods") => {
+const reporter = (sender: WebContents, tool: "hash" | "mods" | "updates") => {
   let last = 0;
   return (done: number, total: number) => {
     // Au plus un événement toutes les 100 ms (le dernier passe toujours) : le renderer ne suit pas des milliers de fichiers
@@ -193,6 +195,23 @@ export default function registerAdminToolsIpc(): void {
         progress,
         undefined,
         game,
+      );
+    },
+  );
+
+  // Versions d'une liste de mods face aux dernières publiées (Thunderstore ou Hexium)
+  ipcMain.handle(
+    "tools:mod-updates",
+    async (event, source: unknown, apiChoice?: unknown, key?: unknown): Promise<ModUpdatesResult> => {
+      let text = String(source ?? "").trim();
+      if (/^https?:\/\/\S+$/.test(text) || (/^\/[^\s]+$/.test(text) && classifyLink(text) === "relative"))
+        text = await httpGetText(resolveLinkUrl(text, baseUrl), { timeout: 10_000 });
+      const fetchJson = async (url: string) => JSON.parse(await httpGetText(url, { timeout: 10_000 })) as unknown;
+      return checkModUpdates(
+        parseModList(text, typeof key === "string" ? key : undefined),
+        fetchJson,
+        apiChoice === "hexium" ? "https://hexium.gg" : undefined,
+        reporter(event.sender, "updates"),
       );
     },
   );

@@ -24,6 +24,7 @@ import type {
   ModsApi,
   ModsListResult,
   ReleaseComparison,
+  ModUpdatesResult,
   DepotVersionResult,
   DepotVersionsOutput,
   DepotVersionsProgress,
@@ -104,6 +105,8 @@ export interface ElectronAPI {
   toolsSettingsImport(): Promise<{ applied: number; ignored: string[] } | null>;
   /** Compare deux `latest.yml` (texte + nom de fichier) : entrées ajoutées, retirées et champs modifiés. */
   toolsCompareReleases(a: { name: string; text: string }, b: { name: string; text: string }): Promise<ReleaseComparison>;
+  /** Vérifie les versions d'une liste `Auteur-Nom-Version` (texte, JSON ou lien) contre Thunderstore / Hexium. */
+  toolsModUpdates(source: string, api?: ModsApi, key?: string): Promise<ModUpdatesResult>;
   /** Progression de l'outil en cours (hash d'un dossier, liste de mods). */
   onToolsProgress(callback: (data: ToolsProgress) => void): void;
   removeToolsProgressListeners(): void;

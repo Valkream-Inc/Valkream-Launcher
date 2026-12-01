@@ -567,6 +567,20 @@ export interface ModsListResult {
   failed: { id: string; error: string }[];
 }
 
+export interface ModUpdate {
+  id: string;
+  current: string;
+  latest: string;
+  outdated: boolean;
+}
+
+export interface ModUpdatesResult {
+  mods: ModUpdate[];
+  failed: { id: string; error: string }[];
+  /** Liste `Auteur-Nom-Version` avec les versions en retard remplacées par la dernière. */
+  updatedList: string[];
+}
+
 /** Ligne du journal d'installation (`instance.log`, une par ligne JSON) : traduite à l'affichage. */
 export interface LogRecord {
   /** Date ISO. */
@@ -586,7 +600,7 @@ export interface LogRecord {
 export type ModsApi = "auto" | "thunderstore" | "hexium" | "nexus";
 
 export interface ToolsProgress {
-  tool: "hash" | "mods";
+  tool: "hash" | "mods" | "updates";
   done: number;
   total: number;
 }
