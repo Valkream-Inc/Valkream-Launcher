@@ -8,7 +8,7 @@ import { describe, it } from "node:test";
 
 import { formatSize, formatSpeed } from "./format-size.js";
 
-const NBSP = / | /g;
+const NBSP = new RegExp(`${String.fromCharCode(0xa0)}|${String.fromCharCode(0x202f)}`, "g");
 const norm = (text: string) => text.replace(NBSP, " ");
 
 describe("formatSize", () => {
