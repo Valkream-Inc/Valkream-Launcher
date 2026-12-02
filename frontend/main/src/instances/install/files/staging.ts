@@ -6,6 +6,10 @@
  * dossier de préparation (`.tmp/<entrée>.stage`), puis `commitStaged` bascule les fichiers
  * prêts dans le dossier de l'entrée par de simples renommages (même disque : instantané).
  * Une coupure ou une erreur pendant la préparation ne touche donc jamais l'installation.
+ *
+ * Pendant la bascule elle-même, un petit journal (`<stage>.commit.json`) note la destination :
+ * après une coupure, `resumeInterruptedCommits` termine la bascule au prochain lancement au lieu
+ * de laisser l'entrée à moitié mise à jour.
  */
 
 import fs from "fs";
@@ -31,6 +35,10 @@ const listFiles = (directory: string, prefix = ""): string[] =>
     return item.isDirectory() ? listFiles(path.join(directory, item.name), relative) : [relative];
   });
 
+/** Suffixe du journal de bascule, à côté du dossier de préparation. */
+export const COMMIT_JOURNAL_SUFFIX = ".commit.json";
+const journalOf = (stageDir: string): string => `${stageDir}${COMMIT_JOURNAL_SUFFIX}`;
+
 /** Déplace tous les fichiers de `stageDir` vers `destDir` (écrase) puis supprime `stageDir`. */
 export const commitStaged = (
   stageDir: string,
@@ -38,12 +46,45 @@ export const commitStaged = (
   onFile?: (relative: string, destination: string) => void,
 ): void => {
   if (!fs.existsSync(stageDir)) return;
+  const journal = journalOf(stageDir);
+  fs.writeFileSync(journal, JSON.stringify({ destDir }));
   for (const relative of listFiles(stageDir)) {
     const destination = path.join(destDir, ...relative.split("/"));
     moveFile(path.join(stageDir, ...relative.split("/")), destination);
     onFile?.(relative, destination);
   }
   fs.rmSync(stageDir, { recursive: true, force: true });
+  fs.rmSync(journal, { force: true });
+};
+
+/**
+ * Termine les bascules interrompues (journal présent dans `tempDir`) ; à appeler avant le nettoyage
+ * du dossier temporaire. Renvoie les dossiers d'entrée terminés. Un journal illisible ou sans dossier
+ * de préparation est simplement supprimé.
+ */
+export const resumeInterruptedCommits = (tempDir: string): string[] => {
+  let names: string[];
+  try {
+    names = fs.readdirSync(tempDir);
+  } catch {
+    return [];
+  }
+  const resumed: string[] = [];
+  for (const name of names.filter((item) => item.endsWith(COMMIT_JOURNAL_SUFFIX))) {
+    const journal = path.join(tempDir, name);
+    const stageDir = path.join(tempDir, name.slice(0, -COMMIT_JOURNAL_SUFFIX.length));
+    try {
+      const { destDir } = JSON.parse(fs.readFileSync(journal, "utf8")) as { destDir?: unknown };
+      if (typeof destDir === "string" && fs.existsSync(stageDir)) {
+        commitStaged(stageDir, destDir);
+        resumed.push(destDir);
+      }
+    } catch {
+      // journal corrompu ou fichier verrouillé : on repart sur une synchro normale
+    }
+    fs.rmSync(journal, { force: true });
+  }
+  return resumed;
 };
 
 /** Déplace un fichier prêt vers le dossier de préparation. */

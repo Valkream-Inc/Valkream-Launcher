@@ -39,6 +39,7 @@ import {
   toSteamSourceIssue,
 } from "./game-source.js";
 import { HashCache } from "./files/hash-cache.js";
+import { resumeInterruptedCommits } from "./files/staging.js";
 import { appendInstallLog } from "./state/install-log.js";
 import {
   readInstallState,
@@ -181,6 +182,7 @@ export class InstanceInstaller {
 
     const syncStartedAt = Date.now();
     try {
+      resumeInterruptedCommits(tempDir); // bascule coupée au lancement précédent : on la termine avant de nettoyer
       cleanTempDir(tempDir); // restes d'une synchro interrompue (les téléchargements partiels sont gardés)
       fs.mkdirSync(tempDir, { recursive: true });
 

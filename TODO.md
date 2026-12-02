@@ -16,7 +16,6 @@ Seules les tâches **ouvertes et réalisables en code** sont listées (tout ce q
 ## Fiabilité des installations
 
 - [ ] (+) Vérification d'intégrité en arrière-plan après une mise à jour du jeu (hash des fichiers critiques) avec notification discrète.
-- [ ] (+) Reprise après coupure de la bascule atomique : écrire un petit journal « bascule en cours » pour que « Vérifier » sache quoi terminer.
 - [ ] (++) Test d'installation complète sur un faux serveur local (backend de dev + faux zips) dans la CI : installation, mise à jour, annulation, reprise.
 
 ## Idées de fonctionnalités
