@@ -10,7 +10,6 @@ Seules les tâches **ouvertes et réalisables en code** sont listées (tout ce q
 - [ ] (++) Page Mods : recherche, filtres par catégorie, version installée vs disponible (admin seulement).
 - [ ] (+) Plusieurs instances du même jeu : choix, duplication, suppression avec taille occupée.
 - [ ] (++) Accessibilité : contraste des thèmes et audit clavier complet.
-- [ ] (+) Typer les canaux IPC de bout en bout (`shared/types/ipc.d.ts`).
 
 ## Fiabilité des installations
 
