@@ -431,6 +431,8 @@ const fr: Messages = {
     writeHashEntry: "Entrée",
     writeHash: "Écrire dans le latest.yml",
     writeHashMissing: "Entrée introuvable dans ce fichier.",
+    bumpArchive: "Garder l'ancienne version ({{name}})",
+    bumpArchiveHelp: "Enregistre l'ancien fichier sous un nom daté ; pour revenir en arrière, recopie-le sur le latest publié.",
     bumpInvalid: "Version racine introuvable ou pas de la forme x.y.z.",
     updatesTitle: "Mises à jour d'un modpack",
     updatesHelp: "Compare chaque mod à sa dernière version publiée et prépare la liste mise à jour. Colle une liste, un lien vers une liste, ou directement la page Thunderstore / Hexium du modpack (ses dépendances sont lues).",

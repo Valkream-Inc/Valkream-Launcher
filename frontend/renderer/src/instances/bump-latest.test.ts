@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { bumpLatest, bumpVersion } from "./bump-latest.js";
+import { archiveName, bumpLatest, bumpVersion } from "./bump-latest.js";
 
 const NOW = new Date("2026-12-01T10:00:00.000Z");
 const SAMPLE = [
@@ -55,5 +55,13 @@ describe("bump-latest", () => {
     assert.ok(bumpLatest(SAMPLE.replace(/\n/g, "\r\n"), "patch", NOW)?.text.includes("\r\n"));
     assert.equal(bumpLatest("version: beta\n", "patch", NOW), null);
     assert.equal(bumpLatest("game-base: {}\n", "patch", NOW), null);
+  });
+});
+
+describe("archiveName", () => {
+  it("insère la version avant l'extension", () => {
+    assert.equal(archiveName("latest.beta.yml", "1.2.3"), "latest.beta.1.2.3.yml");
+    assert.equal(archiveName("latest.yaml", "2.0.0"), "latest.2.0.0.yaml");
+    assert.equal(archiveName("latest", "1.0.0"), "latest.1.0.0.yml");
   });
 });

@@ -81,3 +81,12 @@ export const bumpLatest = (text: string, part: BumpPart, now: Date, withEntries 
   if (!from) return null;
   return { text: lines.join(eol), from, to, entries };
 };
+
+/**
+ * Nom de l'archive d'une version : `latest.beta.yml` + `1.2.3` → `latest.beta.1.2.3.yml`.
+ * Revenir en arrière = recopier cette archive sur le `latest*.yml` publié.
+ */
+export const archiveName = (fileName: string, version: string): string => {
+  const match = /^(.*?)(\.ya?ml)?$/i.exec(fileName);
+  return `${match?.[1] || "latest"}.${version}${match?.[2] ?? ".yml"}`;
+};

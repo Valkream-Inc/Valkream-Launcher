@@ -4,7 +4,6 @@ Seules les tâches **ouvertes et réalisables en code** sont listées (tout ce q
 
 ## Moteur d'installation et publication
 
-- [ ] (+) Versionner les anciens `latest.yml` (rollback d'une version).
 
 ## Launcher / interface
 

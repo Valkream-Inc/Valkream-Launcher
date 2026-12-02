@@ -5,11 +5,11 @@
  * Outil : incrémenter un latest.yml (version, date de build, entrées) avant publication.
  */
 
-import { Button, FormControlLabel, Stack, Switch, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
+import { Box, Button, FormControlLabel, Stack, Switch, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import { enqueueSnackbar } from "notistack";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type BumpPart, type BumpResult, bumpLatest } from "../../../../../../instances/bump-latest";
+import { archiveName, type BumpPart, type BumpResult, bumpLatest } from "../../../../../../instances/bump-latest";
 import SettingsBox from "../../component/settings-box/settings-box";
 import SettingsTitle from "../../component/settings-title/settings-title";
 import { fail, save, Step } from "./tool-helpers";
@@ -83,9 +83,15 @@ export default function BumpLatestTool() {
                 <b>{result.from}</b> → <b>{result.to}</b>
                 {result.entries.length > 0 && ` · ${result.entries.join(", ")}`}
               </Typography>
-              <Button variant="contained" onClick={() => save(file.name, result.text)} sx={{ alignSelf: "flex-start" }}>
-                {t("tools.bumpSave")}
-              </Button>
+              <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+                <Button variant="contained" onClick={() => save(file.name, result.text)}>
+                  {t("tools.bumpSave")}
+                </Button>
+                <Button variant="outlined" onClick={() => save(archiveName(file.name, result.from), file.text)}>
+                  {t("tools.bumpArchive", { name: archiveName(file.name, result.from) })}
+                </Button>
+              </Box>
+              <Typography variant="caption">{t("tools.bumpArchiveHelp")}</Typography>
             </>
           )}
         </Stack>

@@ -428,6 +428,8 @@ const en: Messages = {
     writeHashEntry: "Entry",
     writeHash: "Write into the latest.yml",
     writeHashMissing: "Entry not found in this file.",
+    bumpArchive: "Keep the previous version ({{name}})",
+    bumpArchiveHelp: "Saves the old file under a dated name; to roll back, copy it over the published latest.",
     bumpInvalid: "Root version not found or not of the form x.y.z.",
     updatesTitle: "Modpack updates",
     updatesHelp: "Compares each mod with its latest published version and prepares the updated list. Paste a list, a link to a list, or the modpack's Thunderstore / Hexium page (its dependencies are read).",
