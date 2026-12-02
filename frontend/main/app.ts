@@ -24,8 +24,10 @@ import { applyLauncherVersion } from "./src/lib/settings/launcher-version.js";
 import * as MainWindow from "./src/windows/mainWindow.js";
 import * as UpdateWindow from "./src/windows/updateWindow.js";
 
+// Identité Windows (barre des tâches, index des applications) : suffixe « .dev » en développement
+// pour ne pas se mélanger avec le launcher installé ni retomber sur l'identité de electron.exe.
 if (process.platform === "win32")
-  app.setAppUserModelId("com.valkream.launcher");
+  app.setAppUserModelId(isDev ? "com.valkream.launcher.dev" : "com.valkream.launcher");
 
 // Pour garder les parformances quand l'app est en arrière plan
 app.commandLine.appendSwitch("disable-renderer-backgrounding");
