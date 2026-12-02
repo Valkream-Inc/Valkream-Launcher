@@ -8,7 +8,6 @@ Seules les tâches **ouvertes et réalisables en code** sont listées (tout ce q
 
 ## Launcher / interface
 
-- [ ] (+) Onglet Tools : écrire le hash calculé directement dans le `latest.yml`.
 - [ ] (++) Page Mods : recherche, filtres par catégorie, version installée vs disponible (admin seulement).
 - [ ] (+) Plusieurs instances du même jeu : choix, duplication, suppression avec taille occupée.
 - [ ] (++) Accessibilité : contraste des thèmes et audit clavier complet.
