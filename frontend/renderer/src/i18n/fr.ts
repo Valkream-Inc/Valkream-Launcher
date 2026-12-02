@@ -14,6 +14,8 @@ const fr: Messages = {
   common: {
     close: "Fermer",
     cancel: "Annuler",
+    pause: "Pause",
+    resume: "Reprendre",
     change: "Changer",
     loading: "Chargement…",
     continue: "Continuer",
@@ -107,6 +109,11 @@ const fr: Messages = {
       off: "Musique désactivée !",
       text: "La musique vous gêne ? Désactivez-la ici.",
       label: "Activer la musique de la vidéo",
+    },
+    downloadLimit: {
+      text: "Limite de débit des téléchargements (tous jeux confondus). Une limite évite de saturer ta connexion pendant que tu fais autre chose.",
+      unlimited: "Illimité (le plus rapide possible)",
+      changed: "Limite de débit mise à jour.",
     },
     notifications: {
       on: "Notifications activées !",

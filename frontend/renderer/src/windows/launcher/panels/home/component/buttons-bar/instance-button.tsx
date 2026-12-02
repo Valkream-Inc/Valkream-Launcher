@@ -249,6 +249,19 @@ export default function InstanceButton() {
   const isSyncTargetShownAt = (id: string, channel: string) =>
     shownRef.current.id === id && shownRef.current.channel === channel;
 
+  // Pause / reprise manuelle des téléchargements (levée automatiquement à la fin de la synchronisation)
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (!syncing) setPaused(false);
+  }, [syncing]);
+  const togglePause = async () => {
+    try {
+      setPaused(await window.electron_API.setTransfersPaused(!paused));
+    } catch (error) {
+      console.error("Pause impossible :", error);
+    }
+  };
+
   const cancel = () =>
     window.electron_API.cancelInstanceSync(actualInstanceId, actualChannel);
 
@@ -561,9 +574,14 @@ export default function InstanceButton() {
       </ButtonBase>
 
       {syncing && (
-        <Button color="error" variant="contained" size="large" onClick={cancel}>
-          {t("common.cancel")}
-        </Button>
+        <>
+          <Button variant="outlined" size="large" onClick={togglePause}>
+            {paused ? t("common.resume") : t("common.pause")}
+          </Button>
+          <Button color="error" variant="contained" size="large" onClick={cancel}>
+            {t("common.cancel")}
+          </Button>
+        </>
       )}
     </>
   );

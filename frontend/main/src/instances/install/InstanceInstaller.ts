@@ -39,6 +39,7 @@ import {
   toSteamSourceIssue,
 } from "./game-source.js";
 import { HashCache } from "./files/hash-cache.js";
+import { transfers } from "../../lib/net/transfer-control.js";
 import { resumeInterruptedCommits } from "./files/staging.js";
 import { appendInstallLog } from "./state/install-log.js";
 import {
@@ -171,6 +172,7 @@ export class InstanceInstaller {
     const lockKey = path.resolve(installDir);
     if (this.running.has(lockKey)) throw new LocalizedError("install.alreadyRunning");
     this.running.add(lockKey);
+    transfers.setPaused(false); // une pause oubliée ne doit jamais bloquer la synchro suivante
 
     const result: InstanceSyncResult = {
       installed: [],
@@ -528,6 +530,7 @@ export class InstanceInstaller {
         fs.rmSync(depot, { recursive: true, force: true });
       } else cleanTempDir(tempDir);
       this.running.delete(lockKey);
+      transfers.setPaused(false);
     }
 
     result.works = (await inspector.report(id, channel)).summary.works;

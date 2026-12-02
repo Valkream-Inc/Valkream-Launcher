@@ -29,6 +29,7 @@ import {
 } from "./download-resume.js";
 import { gateFor } from "./adaptive-gate.js";
 import { HttpError, httpGet } from "./http.js";
+import { transfers } from "./transfer-control.js";
 
 const REQUEST_TIMEOUT = 10 * 1000;
 const STALL_TIMEOUT = 30 * 1000;
@@ -181,18 +182,25 @@ const attemptDownload = async (
 
     const counter = new Transform({
       transform(chunk: Buffer, _encoding, done) {
-        armStall();
-        transferred += chunk.length;
-        const now = Date.now();
-        if (now - lastReport >= PROGRESS_INTERVAL) {
-          const speed = ((transferred - lastBytes) * 1000) / (now - lastReport);
-          const percent =
-            totalSize > 0 ? Math.floor((transferred / totalSize) * 1000) / 10 : 0;
-          void callback(transferred, totalSize, percent, speed);
-          lastReport = now;
-          lastBytes = transferred;
-        }
-        done(null, chunk);
+        // Pause / limite de débit : on patiente avant d'écrire ; pendant l'attente le garde-fou d'inactivité est suspendu
+        clearTimeout(stallTimer);
+        transfers.waitForTurn(chunk.length, signal).then(
+          () => {
+            armStall();
+            transferred += chunk.length;
+            const now = Date.now();
+            if (now - lastReport >= PROGRESS_INTERVAL) {
+              const speed = ((transferred - lastBytes) * 1000) / (now - lastReport);
+              const percent =
+                totalSize > 0 ? Math.floor((transferred / totalSize) * 1000) / 10 : 0;
+              void callback(transferred, totalSize, percent, speed);
+              lastReport = now;
+              lastBytes = transferred;
+            }
+            done(null, chunk);
+          },
+          (error: Error) => done(error),
+        );
       },
     });
 

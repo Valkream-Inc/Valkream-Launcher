@@ -27,6 +27,7 @@ import { ensureSteamRunning, isSteamRunning } from "../instances/local/steam/ste
 import { cancelSync, runSync } from "./sync-registry.js";
 import { clearGameSourceDir, writeGameSourceDir } from "../instances/install/game-source.js";
 import { LocalizedError } from "../lib/errors/localized-error.js";
+import { transfers } from "../lib/net/transfer-control.js";
 import { assertNotMoving, resolve, listDeprecated } from "./instance-ipc-common.js";
 import registerInstanceDepotIpc from "./instance-depot-ipc.js";
 import registerInstanceUninstallIpc from "./instance-uninstall-ipc.js";
@@ -82,6 +83,13 @@ const InstanceIpcHandlers = (): void => {
     const { locations } = resolve(id, channel);
     return readInstallLog(locations.installDir);
   });
+
+  // Pause / reprise manuelle des téléchargements (la pause est levée à la fin de chaque synchronisation)
+  ipcMain.handle("transfers:set-paused", (_event, paused: unknown) => {
+    transfers.setPaused(paused === true);
+    return transfers.isPaused();
+  });
+  ipcMain.handle("transfers:get-paused", () => transfers.isPaused());
 
   ipcMain.handle("instances:cancel", (_event, id: string, channel: Channel) => {
     const { locations } = resolve(id, channel);

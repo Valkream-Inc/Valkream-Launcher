@@ -42,6 +42,8 @@ const electronAPI: ElectronAPI = {
     ipcRenderer.invoke("instances:status", id, channel),
   getInstanceReport: (id, channel, options) =>
     ipcRenderer.invoke("instances:report", id, channel, options),
+  setTransfersPaused: (paused) => ipcRenderer.invoke("transfers:set-paused", paused),
+  getTransfersPaused: () => ipcRenderer.invoke("transfers:get-paused"),
   syncInstance: (id, channel, options) =>
     ipcRenderer.invoke("instances:sync", id, channel, options),
   // outils admin

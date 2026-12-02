@@ -11,6 +11,8 @@ const en: Messages = {
   common: {
     close: "Close",
     cancel: "Cancel",
+    pause: "Pause",
+    resume: "Resume",
     change: "Change",
     loading: "Loading…",
     continue: "Continue",
@@ -104,6 +106,11 @@ const en: Messages = {
       off: "Music disabled!",
       text: "Is the music bothering you? Turn it off here.",
       label: "Enable the video music",
+    },
+    downloadLimit: {
+      text: "Download speed limit (all games). A limit keeps your connection free while you do something else.",
+      unlimited: "Unlimited (as fast as possible)",
+      changed: "Speed limit updated.",
     },
     notifications: {
       on: "Notifications enabled!",

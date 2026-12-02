@@ -13,6 +13,8 @@ export interface Settings {
   musicEnabled: boolean;
   /** Notifications système (serveur de retour, maintenance, téléchargements, outils…). Activées par défaut. */
   notificationsEnabled: boolean;
+  /** Limite de débit des téléchargements en Ko/s (0 = illimité). */
+  downloadLimitKbps: number;
   betaEnabled: boolean;
   /** Afficher les anciennes versions archivées (canal `old`, présentées à part). Activé par défaut. */
   oldEnabled: boolean;
