@@ -11,6 +11,8 @@ export type LauncherBehavior = "hide" | "close" | "nothing";
 export interface Settings {
   // general
   musicEnabled: boolean;
+  /** Notifications système (serveur de retour, maintenance, téléchargements, outils…). Activées par défaut. */
+  notificationsEnabled: boolean;
   betaEnabled: boolean;
   /** Afficher les anciennes versions archivées (canal `old`, présentées à part). Activé par défaut. */
   oldEnabled: boolean;

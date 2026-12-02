@@ -105,6 +105,12 @@ const en: Messages = {
       text: "Is the music bothering you? Turn it off here.",
       label: "Enable the video music",
     },
+    notifications: {
+      on: "Notifications enabled!",
+      off: "Notifications disabled!",
+      text: "Server back online, end of maintenance, finished downloads… (only when the launcher is not in the foreground).",
+      label: "Enable notifications",
+    },
     dev: {
       on: "Developer tools enabled!",
       off: "Developer tools disabled!",
@@ -517,6 +523,8 @@ const en: Messages = {
     actionTitle: "Action required",
     steamAction: "Steam needs your attention: open the launcher to continue.",
     qrAction: "Scan the QR code with the Steam app to continue.",
+    depotHashDone: "Steam hash finished ({{count}} version(s)): find the result in the tool.",
+    depotHashFailed: "The Steam hash failed: open the launcher to see the error.",
     depotDone: "Steam version downloaded, installing.",
     launchTitle: "The game could not start",
     cancelled: "Installation cancelled",

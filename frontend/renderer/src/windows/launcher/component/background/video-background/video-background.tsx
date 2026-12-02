@@ -4,6 +4,7 @@
  */
 
 import { useEffect, useMemo, memo } from "react";
+import { FILL_STYLE } from "../fill-style";
 import { usePageVisible } from "@/src/utils/use-page-visible";
 import { useBackground } from "../../../context/background.context";
 import { useGames } from "../../../context/games.context";
@@ -68,7 +69,7 @@ function VideoBackground({ style }: VideoBackgroundProps) {
   return (
     <MediaTag
       {...commonProps}
-      style={Tag === "video" ? style : undefined}
+      style={Tag === "video" ? { ...FILL_STYLE, ...style } : undefined}
       className={Tag === "video" ? "background" : undefined}
       playsInline={Tag === "video"}
       // Image du jeu affichée tant que la vidéo n'a pas démarré ; seules les métadonnées sont chargées d'avance

@@ -38,12 +38,11 @@ describe("InstanceInfos : maintenance planifiée, disponibilité, « Rejoindre �
     assert.equal(result.availability?.uptimePct, 100);
   });
 
-  it("joinUrlFor : jeu Steam sans commande ni argument de lancement seulement", () => {
+  it("joinUrlFor : seulement si launchInServerDetails est activé dans la config main", () => {
     const server = { type: "valheim", host: "1.2.3.4", port: 2457, timeout: 2000 };
-    assert.equal(joinUrlFor({ steamAppId: 892970, server }), "steam://connect/1.2.3.4:2457");
+    assert.equal(joinUrlFor({ launchInServerDetails: true, server }), "steam://connect/1.2.3.4:2457");
+    assert.equal(joinUrlFor({ launchInServerDetails: false, server }), undefined);
     assert.equal(joinUrlFor({ server }), undefined);
-    assert.equal(joinUrlFor({ steamAppId: 1, command: { win32: "x.exe" }, server } as never), undefined);
-    assert.equal(joinUrlFor({ steamAppId: 1, launchArgs: ["+connect"], server } as never), undefined);
   });
 });
 

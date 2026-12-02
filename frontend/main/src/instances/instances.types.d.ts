@@ -48,6 +48,12 @@ export interface InstanceMainConfig {
    * vérification de possession) et le lien vers la page du jeu dans les réglages.
    */
   steamAppId?: number;
+  /**
+   * Affiche le bouton « Rejoindre » (`steam://connect/hôte:port`) dans les détails du serveur.
+   * À activer pour un jeu Steam que Steam sait connecter directement ; sinon (lancement par
+   * `command` / `launchArgs`) c'est « Jouer » qui connecte. Défaut : non.
+   */
+  launchInServerDetails?: boolean;
   /** Valeurs des réglages tant que le joueur n'en a pas choisi une (`launchSteam`, `launcherBehavior`…). */
   defaultSettings?: Readonly<Record<string, InstanceSettingValue>>;
 }

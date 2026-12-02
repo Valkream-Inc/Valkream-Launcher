@@ -11,7 +11,7 @@ import type { SettingKey, Settings } from "@shared/types";
 import { buildSettingsExport, parseSettingsImport } from "./settings-transfer.js";
 
 const settings: Settings = {
-  musicEnabled: false, betaEnabled: true, oldEnabled: true, launcherTheme: "old",
+  musicEnabled: false, notificationsEnabled: true, betaEnabled: true, oldEnabled: true, launcherTheme: "old",
   backgroundType: "3d", language: "en", nexusApiKey: "SECRET", settingsZoom: 1.5,
 };
 const KNOWN = Object.keys(settings) as SettingKey[];

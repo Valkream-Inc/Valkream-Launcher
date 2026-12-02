@@ -42,6 +42,7 @@ import { useRepair } from "./use-repair";
 import ToggleOld from "../settings-list/global/toggle-old";
 import ToggleDev from "../settings-list/global/toggle-dev";
 import ToggleMusic from "../settings-list/global/toggle-music";
+import ToggleNotifications from "../settings-list/global/toggle-notifications";
 import Instance_ButtonOpenGame from "../settings-list/instance/instance-button-open-game";
 import Instance_ButtonUninstallGame from "../settings-list/instance/instance-button-uninstall-game";
 import Instance_CustomSettings, {
@@ -266,6 +267,7 @@ export default function InstanceSettings({
           Launcher
         </SettingsTitle>
         <ToggleMusic />
+        <ToggleNotifications />
         <SelectLanguage />
         <SelectLauncherTheme />
         <SelectLauncherBackgroundType />

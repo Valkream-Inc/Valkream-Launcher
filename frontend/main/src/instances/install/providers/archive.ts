@@ -4,7 +4,7 @@
  *
  * Récupération d'une archive pour les providers `zip_url` et `hash_url` (option `zip`) :
  * - `.zip` : téléchargement (avec reprise) puis extraction, avec progression des deux étapes ;
- * - `.tar.gz` / `.tgz` : décompression PENDANT le téléchargement (flux), sans archive sur le disque.
+ * - `.tar.gz` / `.tgz` / `.tar` (format reconnu à son contenu) : décompression PENDANT le téléchargement (flux), sans archive sur le disque.
  */
 
 import { createHash } from "crypto";
@@ -16,7 +16,7 @@ import { assertDiskSpace } from "../../../lib/fs/disk-space.js";
 import { hashFile } from "../state/manifest.js";
 import type { ProviderContext } from "./types.js";
 
-export const isTarGz = (url: string): boolean => /\.(tar\.gz|tgz)(?:[?#].*)?$/i.test(url);
+export const isTarGz = (url: string): boolean => /\.(tar\.gz|tgz|tar)(?:[?#].*)?$/i.test(url);
 
 export const fetchArchive = async (
   context: ProviderContext,

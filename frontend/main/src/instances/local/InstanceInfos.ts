@@ -57,16 +57,13 @@ const definedOnly = <T extends object>(value: T | undefined): Partial<T> =>
   Object.fromEntries(Object.entries(value ?? {}).filter(([, item]) => item !== undefined)) as Partial<T>;
 
 /**
- * « Rejoindre » : `steam://connect/hôte:port`, seulement pour un jeu Steam sans commande ni argument de lancement
- * (sinon c'est « Jouer » qui connecte, via `launchArgs`).
+ * « Rejoindre » : `steam://connect/hôte:port`, seulement si la config main de l'instance l'autorise
+ * (`launchInServerDetails: true`).
  */
 export const joinUrlFor = (
-  config: Pick<InstanceMainConfig, "steamAppId" | "command" | "launchArgs" | "server">,
+  config: Pick<InstanceMainConfig, "launchInServerDetails" | "server">,
   server: { host: string; port: number } = config.server,
-): string | undefined => {
-  if (config.steamAppId === undefined || config.command || config.launchArgs) return undefined;
-  return `steam://connect/${server.host}:${server.port}`;
-};
+): string | undefined => (config.launchInServerDetails === true ? `steam://connect/${server.host}:${server.port}` : undefined);
 
 export class InstanceInfos {
   private readonly history = new AvailabilityHistory();

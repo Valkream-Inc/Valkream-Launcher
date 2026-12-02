@@ -29,6 +29,7 @@ export const isValidSetting = (key: SettingKey, value: unknown): boolean => {
     case "settingsZoom":
       return typeof value === "number" && Number.isFinite(value) && value >= 0.5 && value <= 3;
     case "musicEnabled":
+    case "notificationsEnabled":
     case "betaEnabled":
     case "oldEnabled":
       return typeof value === "boolean";
@@ -43,6 +44,7 @@ class SettingsManager {
   readonly defaultSettings: Settings = {
     // general
     musicEnabled: true,
+    notificationsEnabled: true,
     betaEnabled: false,
     oldEnabled: true,
     launcherTheme: "modern",

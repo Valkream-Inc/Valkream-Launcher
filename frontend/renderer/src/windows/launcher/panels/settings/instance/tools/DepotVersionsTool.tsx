@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 
 import type { DepotVersionResult, DepotVersionsProgress } from "@shared/types";
 
+import { notify } from "@/src/utils/notify";
 import { QrCode } from "../../../home/component/buttons-bar/steam-qr-code";
 import { cleanLines, isAnyQrLine } from "../../../home/component/buttons-bar/steam-terminal";
 import SettingsBox from "../../component/settings-box/settings-box";
@@ -32,7 +33,8 @@ export default function DepotVersionsTool() {
   const [label, setLabel] = useState("");
   const [entryName, setEntryName] = useState("valheim");
   const [contentBase, setContentBase] = useState("");
-  const [ignoreText, setIgnoreText] = useState("");
+  // DepotDownloader dépose son dossier de travail dans le jeu : à ignorer par défaut (hash et latest.yml)
+  const [ignoreText, setIgnoreText] = useState(".DepotDownloader/**");
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<DepotVersionsProgress | null>(null);
   const [qrLines, setQrLines] = useState<string[]>([]);
@@ -44,6 +46,8 @@ export default function DepotVersionsTool() {
     if (!busy) return;
     window.electron_API.onToolsDepotProgress((data) => {
       setProgress((previous) => ({ ...previous, ...data }) as DepotVersionsProgress);
+      // Le QR code attend un scan : prévenir si le launcher est derrière une autre fenêtre
+      if (data.step === "login") notify(t("notify.actionTitle"), t("notify.qrAction"));
       if (data.step !== undefined && data.step !== "login") {
         qrRun.current = [];
         setQrLines([]);
@@ -81,8 +85,10 @@ export default function DepotVersionsTool() {
       });
       setResults(output.results);
       setSnippet(output.snippet);
+      notify(t("notify.doneTitle"), t("notify.depotHashDone", { count: output.results.length }));
     } catch (error) {
       fail(error);
+      notify(t("notify.errorTitle"), t("notify.depotHashFailed"));
     } finally {
       setBusy(false);
     }

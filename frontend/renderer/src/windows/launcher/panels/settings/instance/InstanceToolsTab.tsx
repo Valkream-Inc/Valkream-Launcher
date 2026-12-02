@@ -73,7 +73,13 @@ export default function InstanceToolsTab() {
           <Tab key={id} value={id} label={t(`tools.categories.${id}`)} />
         ))}
       </Tabs>
-      <Box role="tabpanel">{CATEGORIES.find(({ id }) => id === category)?.content}</Box>
+      {/* Toutes les catégories restent montées (juste masquées) : changer d'onglet ne coupe ni un outil en cours
+          (hash, téléchargement Steam…) ni ses résultats, et ne perd pas ce qui était saisi. */}
+      {CATEGORIES.map(({ id, content }) => (
+        <Box key={id} role="tabpanel" hidden={id !== category} sx={{ display: id === category ? "block" : "none" }}>
+          {content}
+        </Box>
+      ))}
     </>
   );
 }

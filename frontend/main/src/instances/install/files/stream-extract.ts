@@ -22,6 +22,55 @@ import type { InstallIO, TransferProgress } from "../providers/types.js";
 import { LocalizedError } from "../../../lib/errors/localized-error.js";
 
 const STREAM_STALL_MS = 30_000;
+
+/** En-tête gzip : octets 1f 8b. */
+const isGzip = (head: Buffer): boolean => head.length >= 2 && head[0] === 0x1f && head[1] === 0x8b;
+
+/** Un bloc d'en-tête tar valide : somme de contrôle (octets 148-155) recalculée = celle inscrite. */
+export const looksLikeTar = (head: Buffer): boolean => {
+  if (head.length < 512) return false;
+  const stored = parseInt(head.subarray(148, 156).toString("latin1").replace(/\0.*$/, "").trim(), 8);
+  if (Number.isNaN(stored)) return false;
+  let sum = 0;
+  for (let i = 0; i < 512; i++) sum += i >= 148 && i < 156 ? 32 : head[i];
+  return sum === stored;
+};
+
+/**
+ * Décode le flux reçu : `.tar.gz` (gunzip) ou `.tar` non compressé (reconnus à leurs premiers octets,
+ * pas à l'extension). Autre chose (page d'erreur HTML d'un serveur, fichier tronqué…) : message clair
+ * avec le type reçu et le début du contenu, au lieu de « incorrect header check ».
+ */
+export async function* decodeArchiveStream(source: AsyncIterable<Buffer>, contentType = ""): AsyncGenerator<Buffer> {
+  const iterator = source[Symbol.asyncIterator]();
+  let head = Buffer.alloc(0);
+  while (head.length < 512 && !isGzip(head)) {
+    const { value, done } = await iterator.next();
+    if (done) break;
+    head = Buffer.concat([head, value as Buffer]);
+  }
+  const rest = Readable.from(
+    (async function* () {
+      yield head;
+      while (true) {
+        const { value, done } = await iterator.next();
+        if (done) return;
+        yield value as Buffer;
+      }
+    })(),
+  );
+  if (isGzip(head)) {
+    const gunzip = zlib.createGunzip();
+    pipeline(rest, gunzip, () => {}); // une erreur du flux reçu doit aussi faire échouer la lecture du gunzip
+    yield* gunzip;
+  } else if (looksLikeTar(head)) {
+    yield* rest;
+  } else {
+    rest.destroy();
+    const preview = head.subarray(0, 40).toString("latin1").replace(/[^\x20-\x7e]/g, "·");
+    throw new LocalizedError("err.notArchive", { type: contentType || "?", start: preview || "(vide)" });
+  }
+}
 const STREAM_ATTEMPTS = 3;
 
 export const streamExtractTarGz: InstallIO["streamExtract"] = async (url, outDir, { folderInZip, accept, expectedHash }, signal, onProgress) => {
@@ -82,11 +131,11 @@ const streamTarGz = async (
       done(null, chunk);
     },
   });
-  const gunzip = zlib.createGunzip();
+  const gunzip = Readable.from(decodeArchiveStream(counter, response.headers.get("content-type") ?? ""));
   const onAbort = () => source.destroy(new Error(`Download aborted for ${url}`));
   signal?.addEventListener("abort", onAbort, { once: true });
   arm();
-  pipeline(source, counter, gunzip, () => {}); // une erreur en amont fait échouer la lecture ci-dessous
+  pipeline(source, counter, () => {}); // une erreur en amont fait échouer la lecture ci-dessous
 
   try {
     await extractTar(gunzip, {

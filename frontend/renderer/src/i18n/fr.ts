@@ -108,6 +108,12 @@ const fr: Messages = {
       text: "La musique vous gêne ? Désactivez-la ici.",
       label: "Activer la musique de la vidéo",
     },
+    notifications: {
+      on: "Notifications activées !",
+      off: "Notifications désactivées !",
+      text: "Serveur de retour, fin de maintenance, téléchargement terminé… (seulement quand le launcher n'est pas au premier plan).",
+      label: "Activer les notifications",
+    },
     dev: {
       on: "Outils de développement activés !",
       off: "Outils de développement désactivés !",
@@ -520,6 +526,8 @@ const fr: Messages = {
     actionTitle: "Action requise",
     steamAction: "Steam demande votre attention : ouvrez le launcher pour continuer.",
     qrAction: "Scannez le QR code avec l'application Steam pour continuer.",
+    depotHashDone: "Hash Steam terminé ({{count}} version(s)) : retrouvez le résultat dans l'outil.",
+    depotHashFailed: "Le hash Steam a échoué : ouvrez le launcher pour voir l'erreur.",
     depotDone: "Version Steam téléchargée, installation en cours.",
     launchTitle: "Le jeu n'a pas pu démarrer",
     cancelled: "Installation annulée",

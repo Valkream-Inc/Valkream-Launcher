@@ -105,8 +105,21 @@ describe("realInstallIO.streamExtract", () => {
   let base: string;
   let dir: string;
   let failures = 0;
+  let served: Buffer | undefined;
   before(async () => {
-    server = http.createServer((_req, res) => {
+    server = http.createServer((req, res) => {
+      if (req.url?.startsWith("/plain.tar")) {
+        res.writeHead(200, { "Content-Length": archive.length });
+        return void res.end(archive);
+      }
+      if (req.url?.startsWith("/missing")) {
+        res.writeHead(200, { "Content-Type": "text/html" });
+        return void res.end("<!DOCTYPE html><html>Cannot GET /missing.tar.gz</html>");
+      }
+      if (req.url?.startsWith("/dotslash")) {
+        res.writeHead(200, { "Content-Length": served?.length });
+        return void res.end(served);
+      }
       if (failures > 0) {
         failures--;
         res.writeHead(200, { "Content-Length": gz.length });
@@ -171,5 +184,25 @@ describe("realInstallIO.streamExtract", () => {
       /sha256/,
     );
     assert.ok(!fs.existsSync(bad));
+  });
+
+  it(".tar non compressé accepté (reconnu à ses octets, pas à l'extension)", async () => {
+    const out = path.join(dir, "plain");
+    await realInstallIO.streamExtract(`${base}/plain.tar.gz`, out, { folderInZip: "pack", accept: () => true });
+    assert.equal(fs.readFileSync(path.join(out, "a.txt"), "utf8"), "hello");
+  });
+
+  it("chemins « ./config/… » (tar créé par `tar -C dossier .`) : dossier à extraire retrouvé", async () => {
+    served = zlib.gzipSync(tar(entry("./", "", "5"), entry("./config/", "", "5"), entry("./config/a.cfg", "ok")));
+    const out = path.join(dir, "dot");
+    await realInstallIO.streamExtract(`${base}/dotslash.tar.gz`, out, { folderInZip: "config", accept: () => true });
+    assert.equal(fs.readFileSync(path.join(out, "a.cfg"), "utf8"), "ok");
+  });
+
+  it("réponse qui n'est pas une archive (ex : page d'erreur HTML) : message clair, pas « incorrect header check »", async () => {
+    await assert.rejects(
+      realInstallIO.streamExtract(`${base}/missing.tar.gz`, path.join(dir, "x"), { folderInZip: "pack", accept: () => true }),
+      /n'a pas renvoyé une archive.*text\/html.*DOCTYPE html/s,
+    );
   });
 });
