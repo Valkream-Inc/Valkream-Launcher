@@ -11,7 +11,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { classifyDepotFailure } from "./depot-output.js";
-import { buildDepotArgs, downloadWithDepot } from "./depot-download.js";
+import { buildDepotArgs, downloadWithDepot, parseDepotAccount, type DepotAccountStore } from "./depot-download.js";
 import { parseDepotPercent, type DepotRunner } from "./depot-runner.js";
 import { depotAssetFor, ensureDepotDownloader } from "./depot-tool.js";
 
@@ -38,6 +38,82 @@ describe("arguments DepotDownloader", () => {
     assert.throws(() => buildDepotArgs(1, { id: "1 -password x", manifest: "1" }, "/o", "linux"), /depot/);
     assert.throws(() => buildDepotArgs(1, { id: 1, manifest: "-dir" }, "/o", "linux"), /manifeste/);
     assert.throws(() => buildDepotArgs(-1, { id: 1, manifest: "1" }, "/o", "linux"), /appId/);
+  });
+});
+
+describe("compte Steam mémorisé", () => {
+  const memory = (initial?: string): DepotAccountStore & { value?: string } => {
+    const store = {
+      value: initial,
+      get: () => store.value,
+      set: (name: string | undefined) => {
+        store.value = name;
+      },
+    };
+    return store;
+  };
+  const input = (runner: DepotRunner, account: DepotAccountStore) => ({
+    tool: "tool", runner, appId: 7, depot: { id: 8, manifest: "9" }, installDir: dir, account,
+  });
+
+  it("lit le compte dans la sortie (jamais anonymous, jamais de valeur douteuse)", () => {
+    assert.equal(parseDepotAccount("Logging 'valkream_fan' into Steam3..."), "valkream_fan");
+    assert.equal(parseDepotAccount("Logging 'anonymous' into Steam3..."), undefined);
+    assert.equal(parseDepotAccount("Logging 'x -dir /' into Steam3..."), undefined);
+    assert.equal(parseDepotAccount("Got 12 files"), undefined);
+  });
+
+  it("-username remplace -qr quand le compte est connu ; valeur invalide ignorée", () => {
+    const args = buildDepotArgs(7, { id: 8, manifest: "9" }, "/o", "linux", "valkream_fan");
+    assert.deepEqual(args.slice(args.indexOf("-username"), args.indexOf("-username") + 3), ["-username", "valkream_fan", "-remember-password"]);
+    assert.ok(!args.includes("-qr"));
+    assert.ok(buildDepotArgs(7, { id: 8, manifest: "9" }, "/o", "linux", "a -dir b").includes("-qr"));
+  });
+
+  it("première connexion (QR) : le compte lu dans la sortie est mémorisé", async () => {
+    const account = memory();
+    const seen: string[][] = [];
+    const runner: DepotRunner = async (_c, args, { onLine }) => {
+      seen.push(args);
+      onLine("Logging 'valkream_fan' into Steam3...");
+      return 0;
+    };
+    await downloadWithDepot(input(runner, account));
+    assert.ok(seen[0].includes("-qr"));
+    assert.equal(account.value, "valkream_fan");
+  });
+
+  it("session mémorisée refusée : on oublie le compte et on repasse par le QR", async () => {
+    const account = memory("vieux_compte");
+    const seen: string[][] = [];
+    const runner: DepotRunner = async (_c, args, { onLine }) => {
+      seen.push(args);
+      if (args.includes("-username")) {
+        onLine("Logging 'vieux_compte' into Steam3...");
+        onLine("Login failed: InvalidPassword");
+        return 1;
+      }
+      onLine("Logging 'nouveau_compte' into Steam3...");
+      return 0;
+    };
+    await downloadWithDepot(input(runner, account));
+    assert.equal(seen.length, 2);
+    assert.ok(seen[1].includes("-qr"));
+    assert.equal(account.value, "nouveau_compte");
+  });
+
+  it("échec après le début du téléchargement : pas de nouvel essai, compte conservé", async () => {
+    const account = memory("compte_ok");
+    let runs = 0;
+    const runner: DepotRunner = async (_c, _a, { onLine }) => {
+      runs++;
+      onLine(" 10.00% a.dat");
+      onLine("Connection lost");
+      return 1;
+    };
+    await assert.rejects(downloadWithDepot(input(runner, account)));
+    assert.equal(runs, 1);
+    assert.equal(account.value, "compte_ok");
   });
 });
 

@@ -15,11 +15,15 @@ import { cancelSync, runSync } from "./sync-registry.js";
 import { writeGameSourceDir } from "../instances/install/game-source.js";
 import { DEPOT_DOWNLOADER_ASSETS, DEPOT_DOWNLOADER_VERSION } from "../instances/install/depot/depot-config.js";
 import { depotAssetFor, ensureDepotDownloader } from "../instances/install/depot/depot-tool.js";
+import { fileAccountStore } from "../instances/install/depot/depot-account.js";
 import { depotOsOf, downloadWithDepot } from "../instances/install/depot/depot-download.js";
 import { realDepotRunner } from "../instances/install/depot/depot-runner.js";
 import { realInstallIO } from "../instances/install/real-io.js";
 import { LocalizedError } from "../lib/errors/localized-error.js";
 import { assertNotMoving, resolve } from "./instance-ipc-common.js";
+
+/** Compte Steam mémorisé : le même pour le jeu et les outils (une seule session DepotDownloader). */
+const depotAccount = () => fileAccountStore(path.join(DirsManager.rootPath(), "tools", "depot-account.txt"));
 
 export default function registerInstanceDepotIpc(): void {
   // Solution « DepotDownloader » : la version exacte du jeu, connexion par QR code.
@@ -62,6 +66,7 @@ export default function registerInstanceDepotIpc(): void {
         onLine: (line) => send({ line }),
         onPercent: (percent) => send({ percent }),
         onStep: (step) => send({ step }),
+        account: depotAccount(),
       });
       writeGameSourceDir(locations.installDir, dir);
       return dir;
