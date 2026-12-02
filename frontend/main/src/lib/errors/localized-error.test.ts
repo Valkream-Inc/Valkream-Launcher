@@ -19,8 +19,8 @@ describe("LocalizedError", () => {
   });
 
   it("errorText / errorTexts : langue au choix, erreur ordinaire inchangée", () => {
-    const error = new LocalizedError("err.diskSpace", { free: 10, needed: 20 });
-    assert.match(errorText(error, "en"), /10 MB free, 20 MB needed/);
+    const error = new LocalizedError("err.diskSpace", { free: 10 * 1024 ** 2, needed: 20 * 1024 ** 2 });
+    assert.match(errorText(error, "en"), /10\.0 MB free, 20\.0 MB needed/);
     assert.deepEqual(Object.keys(errorTexts(error)), ["fr", "en"]);
     assert.equal(errorText(new Error("brut"), "en"), "brut");
   });

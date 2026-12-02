@@ -19,7 +19,7 @@ import type {
 
 import { LocalizedError } from "../errors/localized-error.js";
 import { consoleStreamAnswer } from "../format/console-stream.js";
-import { formatBytes } from "../format/format-bytes.js";
+import { formatBytes, formatBytesPerSecond } from "../format/format-bytes.js";
 import {
   completePartial,
   discardPartial,
@@ -231,7 +231,7 @@ const downloadFile = async (
     consoleStreamAnswer(
       `📥 Téléchargement du fichier ${path.basename(destPath)} : ${percent}% ` +
         `(${formatBytes(downloadedBytes)} / ${formatBytes(totalBytes)}) ` +
-        `à ${formatBytes(speed)}/s`,
+        `à ${formatBytesPerSecond(speed)}`,
     ),
   signal?: AbortSignal,
   { stallTimeoutMs = STALL_TIMEOUT, retryDelayMs = 1000 }: DownloadOptions = {},

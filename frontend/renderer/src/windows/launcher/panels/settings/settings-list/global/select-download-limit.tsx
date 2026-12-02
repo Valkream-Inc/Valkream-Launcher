@@ -11,13 +11,14 @@ import {
   SelectItemSettings,
   SelectSettings,
 } from "../../component/select-settings/select-settings";
+import { formatBytesPerSecond } from "../../../../../../i18n/format-bytes";
 import SettingsBox from "../../component/settings-box/settings-box";
 
 /** Limites proposées en Ko/s (0 = illimité). */
 const LIMITS_KBPS = [0, 512, 1024, 2048, 5120, 10240, 20480, 51200];
 
 const labelOf = (kbps: number, unlimited: string): string =>
-  kbps === 0 ? unlimited : `${kbps / 1024} Mo/s`;
+  kbps === 0 ? unlimited : formatBytesPerSecond(kbps * 1024);
 
 function SelectDownloadLimit() {
   const { t } = useTranslation();

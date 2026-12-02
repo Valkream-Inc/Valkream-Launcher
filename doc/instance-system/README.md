@@ -151,7 +151,7 @@ Ce document n'est pas un avis juridique : le contrat d'abonné Steam et les cond
 
 ## Installation atomique et reprise
 
-- **Atomique par entrée** : chaque provider (`zip_url`, `hash_url`, Thunderstore) télécharge, vérifie et extrait d'abord dans `.tmp/<entrée>.stage`. Ce n'est qu'une fois tout prêt que `gameFolderToRemove` est appliqué et que les fichiers sont basculés dans le dossier du jeu par renommages (`install/files/staging.ts`). Une erreur, une annulation ou un hash invalide pendant la préparation laisse l'installation exactement dans son état précédent. La bascule elle-même (quelques renommages) n'est pas transactionnelle : une coupure à cet instant précis est rattrapée par « Vérifier / Réparer ». L'espace disque temporaire nécessaire est celui des fichiers à mettre à jour (ou de l'archive et de son extraction).
+- **Atomique par entrée** : chaque provider (`zip_url`, `hash_url`, Thunderstore) télécharge, vérifie et extrait d'abord dans `.tmp/<entrée>.stage`. Ce n'est qu'une fois tout prêt que `gameFolderToRemove` est appliqué et que les fichiers sont basculés dans le dossier du jeu par renommages (`install/files/staging.ts`). Une erreur, une annulation ou un hash invalide pendant la préparation laisse l'installation exactement dans son état précédent. La bascule elle-même (quelques renommages) écrit un journal (`<entrée>.stage.commit.json` dans `.tmp`) : après une coupure à cet instant, le démarrage de la synchronisation suivante termine la bascule avant de nettoyer `.tmp` (`resumeInterruptedCommits`). L'espace disque temporaire nécessaire est celui des fichiers à mettre à jour (ou de l'archive et de son extraction).
 - **Reprise HTTP** : un téléchargement interrompu (annulation, coupure, fermeture du launcher) est repris à la synchronisation suivante (`Range` + `If-Range`), à condition que l'URL soit la même et que le serveur annonce un `ETag` ou `Last-Modified` inchangé ; sinon il repart de zéro. Les partiels sont gardés 7 jours dans `.tmp` (`*.zip`, `*.part`, `*.meta`) et supprimés dès qu'une synchronisation réussit.
 
 ## Annulation, espace disque, journal
@@ -266,7 +266,9 @@ La résolution des dépendances **transitives** Thunderstore reste désactivée 
 - Un seul client HTTP : `fetch` natif (`main/src/lib/net/http.ts`, `lib/net/download-file.ts`). Le téléchargeur reprend (Range / If-Range), coupe un flux muet après 30 s d'inactivité puis reprend, et n'insiste pas sur une 4xx.
 - `ipc/sync-registry.ts` : une synchro par installation ; relancer une installation bloquée ou plantée annule l'ancienne et repart aussitôt (les partiels sont repris). Tout est coupé à la fermeture ou sur erreur non gérée.
 - **Archives `.tar.gz` / `.tgz`** (`content` d'un `zip_url`, ou `zip` d'un `hash_url`) : téléchargement, gunzip et extraction se font en un seul flux (`install/files/stream-extract.ts`, `lib/archive/tar-extract.ts`), sans archive sur le disque ; `folder_in_zip`, conservation/exclusions, limites et protection contre les chemins hors destination s'appliquent comme pour un zip. Pas de reprise HTTP : une coupure relance l'extraction (3 tentatives). Les `.zip` gardent téléchargement avec reprise, puis extraction avec progression.
+- **Débit adaptatif** : `downloadFile` passe par une porte par serveur (`lib/net/adaptive-gate.ts`) : 8 transferts simultanés au départ, jusqu'à 16 tant que le serveur répond bien ; sur 429 / 503 la limite est divisée par deux et tout attend `Retry-After` (60 s au plus), le fichier partiel est conservé. Le joueur peut en plus limiter le débit (réglage « Launcher », en Mo/s) et mettre en **pause** une installation (bouton à côté d'Annuler) : `lib/net/transfer-control.ts`, levée automatiquement à la fin de la synchronisation. DepotDownloader (Steam) n'est pas concerné.
 - **Progression globale** : `hash_url` et Thunderstore affichent un seul pourcentage pour toute l'entrée (cumul d'octets, débit moyen, jamais de nom de fichier ni de mod ; `providers/global-progress.ts`).
+- **Tailles et débits** : toujours en o · Ko · Mo · Go · To (B · KB · MB · GB · TB en anglais), base 1024, décimales adaptées (1,23 · 12,3 · 123) et séparateur de la langue ; `formatBytes` / `formatBytesPerSecond` côté renderer et main, filtre `{{valeur|size}}` dans les messages d'erreur du main (voir `doc/contributing.md`).
 - **Progression** : événements limités à 4 par seconde (`PROGRESS_INTERVAL_MS`), champ `elapsedMs` ; le bouton de l'accueil affiche un chronomètre ⏱ (horloge locale, mise à jour chaque seconde) en plus du pourcentage.
 
 ## Onglet Tools (admin)
@@ -327,7 +329,7 @@ Chaque section affiche une pastille de **portée** :
 | Onglet | Portée | Contenu |
 | --- | --- | --- |
 | General | Ce jeu | Présentation du jeu, activation du mode avancé, zone danger (désinstaller le launcher) |
-| Launcher | Tous les jeux | Langue, thème, fond, musique, dossier des jeux, canaux de test (beta / alpha) |
+| Launcher | Tous les jeux | Langue, thème, fond, musique, notifications, limite de débit, dossier des jeux, canaux de test (beta / alpha) |
 | Game | Ce jeu (par canal) | Lancement via Steam, comportement du launcher, dossier du jeu, options « normal » du jeu (`customGamesSettings`) |
 | Mods / Contributeurs | Ce jeu | Lecture seule, visibles pendant une installation |
 | Dev / Tools / Debug | Avancé | Désinstaller l'installation, AppData, console, options du jeu de niveau dev / special / admin, outils de préparation du remote, diagnostic |

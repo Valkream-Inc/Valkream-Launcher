@@ -233,7 +233,7 @@ export default function registerAdminToolsIpc(): void {
       if (picked.canceled || !picked.filePaths[0]) return null;
       const file = picked.filePaths[0];
       if (fs.statSync(file).size > MAX_TEXT_FILE_BYTES)
-        throw new LocalizedError("err.fileTooLarge", { max: "1 Mo" });
+        throw new LocalizedError("err.fileTooLarge", { max: MAX_TEXT_FILE_BYTES });
       return { name: path.basename(file), text: fs.readFileSync(file, "utf8") };
     },
   );
@@ -245,7 +245,7 @@ export default function registerAdminToolsIpc(): void {
       const read = async (file: unknown) => {
         const { name, text } = (file ?? {}) as { name?: unknown; text?: unknown };
         if (typeof name !== "string" || typeof text !== "string" || text.length > MAX_TEXT_FILE_BYTES)
-          throw new LocalizedError("err.fileTooLarge", { max: "1 Mo" });
+          throw new LocalizedError("err.fileTooLarge", { max: MAX_TEXT_FILE_BYTES });
         return parseData(text, name);
       };
       return compareReleases(await read(a), await read(b));
@@ -269,7 +269,7 @@ export default function registerAdminToolsIpc(): void {
     });
     if (picked.canceled || !picked.filePaths[0]) return null;
     const file = picked.filePaths[0];
-    if (fs.statSync(file).size > MAX_TEXT_FILE_BYTES) throw new LocalizedError("err.fileTooLarge", { max: "1 Mo" });
+    if (fs.statSync(file).size > MAX_TEXT_FILE_BYTES) throw new LocalizedError("err.fileTooLarge", { max: MAX_TEXT_FILE_BYTES });
     const known = Object.keys(SettingsManager.defaultSettings) as SettingKey[];
     const { accepted, ignored } = parseSettingsImport(fs.readFileSync(file, "utf8"), isValidSetting, known);
     for (const [key, value] of Object.entries(accepted)) {

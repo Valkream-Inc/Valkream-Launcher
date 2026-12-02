@@ -6,7 +6,7 @@
 import fs from "fs";
 
 import type { IpcMainEvent } from "electron";
-import { formatBytes } from "../lib/format/format-bytes.js";
+import { formatBytes, formatBytesPerSecond } from "../lib/format/format-bytes.js";
 import SettingsManager from "../core/settings.js";
 import { translator, type Translate } from "../lib/errors/messages.js";
 
@@ -95,7 +95,7 @@ class CheckForUpdates {
     autoUpdater.on("download-progress", (progress) => {
       if (!this.allowProgress(progress.percent >= 100)) return;
       const percent = progress.percent?.toFixed(1) ?? "0.0";
-      const speed = `${formatBytes(progress.bytesPerSecond)}/s`;
+      const speed = formatBytesPerSecond(progress.bytesPerSecond);
       const transferred = formatBytes(progress.transferred);
       const total = formatBytes(progress.total);
 

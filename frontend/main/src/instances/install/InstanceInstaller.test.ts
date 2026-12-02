@@ -804,7 +804,7 @@ describe("InstanceInstaller", () => {
     };
 
     it("refuse une première installation sans assez de place", async () => {
-      await assert.rejects(withSpace(10).sync("g", "stable"), /espace disque insuffisant : 10 Mo libres, 1000 Mo/);
+      await assert.rejects(withSpace(10).sync("g", "stable"), /espace disque insuffisant : 10,0 Mo libres, 1.000 Mo/);
       assert.equal(fs.existsSync(path.join(dir("stable"), "game")), false);
     });
 
@@ -834,13 +834,13 @@ describe("InstanceInstaller", () => {
       const result = await withArchive(15, 25, 30).sync("g", "stable");
       assert.equal(result.failed.length, 1);
       assert.match(result.failed[0].error, /espace disque insuffisant pour « cfg »/);
-      assert.match(result.failed[0].error, /15360 Mo libres, 25856 Mo nécessaires/);
+      assert.match(result.failed[0].error, /15,0 Go libres, 25,3 Go nécessaires/);
       assert.equal(fs.existsSync(path.join(dir("stable"), "config", "new.cfg")), false);
     });
 
     it("refusé dès le téléchargement quand l'archive seule ne tient pas", async () => {
       const result = await withArchive(40, 41, 30).sync("g", "stable");
-      assert.match(result.failed[0].error, /41216 Mo nécessaires/);
+      assert.match(result.failed[0].error, /40,3 Go nécessaires/);
     });
 
     it("accepté avec 45 Go libres", async () => {

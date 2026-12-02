@@ -254,7 +254,7 @@ export class InstanceInstaller {
       ) {
         const free = (this.options.freeSpace ?? diskFreeBytes)(installDir);
         if (free < loaded.requiredSpaceMb * 1024 ** 2) {
-          throw new LocalizedError("err.diskSpace", { free: Math.floor(free / 1024 ** 2), needed: loaded.requiredSpaceMb });
+          throw new LocalizedError("err.diskSpace", { free: Math.floor(free), needed: loaded.requiredSpaceMb * 1024 ** 2 });
         }
       }
 

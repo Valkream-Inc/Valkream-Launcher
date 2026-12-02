@@ -6,6 +6,8 @@
  * Les erreurs de configuration destinées aux administrateurs restent en français.
  */
 
+import { formatSize } from "../format/format-size.js";
+
 export type Lang = "fr" | "en";
 
 const MESSAGES = {
@@ -58,8 +60,8 @@ const MESSAGES = {
     "err.zipLinkMissing": "{{name}} : pas de lien d'archive pour la plateforme {{platform}}",
     "err.zipHashInvalid": "{{name}} : l'archive téléchargée est corrompue ou modifiée (sha256 attendu {{expected}}…, reçu {{actual}}…)",
     "err.latestUnavailable": "latest.yml indisponible",
-    "err.diskSpace": "espace disque insuffisant : {{free}} Mo libres, {{needed}} Mo nécessaires",
-    "err.diskSpaceFor": "espace disque insuffisant pour « {{name}} » : {{free}} Mo libres, {{needed}} Mo nécessaires (archive + fichiers extraits ; l'archive est supprimée ensuite). Libère de la place ou choisis un autre disque.",
+    "err.diskSpace": "espace disque insuffisant : {{free|size}} libres, {{needed|size}} nécessaires",
+    "err.diskSpaceFor": "espace disque insuffisant pour « {{name}} » : {{free|size}} libres, {{needed|size}} nécessaires (archive + fichiers extraits ; l'archive est supprimée ensuite). Libère de la place ou choisis un autre disque.",
     "err.notArchive": "le serveur n'a pas renvoyé une archive .tar.gz / .tar valide (type reçu : {{type}}, début du contenu : « {{start}} »). Vérifie le lien et que le fichier existe sur le serveur.",
     "err.diskFull": "le disque est plein : libère de la place puis relance (le téléchargement reprendra)",
     "err.entryInvalid": "entrée invalide : {{error}}",
@@ -101,7 +103,7 @@ const MESSAGES = {
     "err.nexusNoLink": "Nexus Mods n'a fourni aucun lien de téléchargement pour {{name}}",
     "err.nexusArchiveFormat": "{{name}} : seules les archives .zip sont prises en charge (pas .7z ni .rar)",
     "err.packageNotFound": "Mod Thunderstore introuvable ou sans version : {{name}}",
-    "err.fileTooLarge": "Fichier trop volumineux (maximum {{max}})",
+    "err.fileTooLarge": "Fichier trop volumineux (maximum {{max|size}})",
     "err.pickFolder": "Choisissez d'abord un dossier à hasher",
     "err.sameOutput": "La sortie doit être différente du dossier source",
     "err.rootAbsolute": "Le nouveau dossier doit être un chemin absolu",
@@ -110,7 +112,7 @@ const MESSAGES = {
     "err.rootMoving": "Le dossier des jeux est en cours de déplacement : patientez avant de lancer, installer ou modifier un jeu",
     "err.rootBusy": "Une installation est en cours : réessayez quand elle est terminée",
     "err.rootNotEmpty": "Le dossier {{target}} n'est pas vide",
-    "err.archiveFiles": "archive refusée : {{count}} fichiers (maximum {{max}})",
+    "err.archiveFiles": "archive refusée : {{count}} fichiers (maximum {{max|size}})",
     "err.archiveTooMany": "archive refusée : plus de {{max}} fichiers",
     "err.archiveSize": "archive refusée : taille décompressée supérieure à {{max}} octets",
     "err.tarSize": "archive tar invalide : taille illisible",
@@ -169,8 +171,8 @@ const MESSAGES = {
     "err.zipLinkMissing": "{{name}}: no archive link for platform {{platform}}",
     "err.zipHashInvalid": "{{name}}: the downloaded archive is corrupted or modified (expected sha256 {{expected}}…, got {{actual}}…)",
     "err.latestUnavailable": "latest.yml unavailable",
-    "err.diskSpace": "not enough disk space: {{free}} MB free, {{needed}} MB needed",
-    "err.diskSpaceFor": "not enough disk space for “{{name}}”: {{free}} MB free, {{needed}} MB needed (archive + extracted files; the archive is deleted afterwards). Free some space or pick another drive.",
+    "err.diskSpace": "not enough disk space: {{free|size}} free, {{needed|size}} needed",
+    "err.diskSpaceFor": "not enough disk space for “{{name}}”: {{free|size}} free, {{needed|size}} needed (archive + extracted files; the archive is deleted afterwards). Free some space or pick another drive.",
     "err.notArchive": "the server did not return a valid .tar.gz / .tar archive (received type: {{type}}, content starts with: “{{start}}”). Check the link and that the file exists on the server.",
     "err.diskFull": "the disk is full: free some space then retry (the download will resume)",
     "err.entryInvalid": "invalid entry: {{error}}",
@@ -212,7 +214,7 @@ const MESSAGES = {
     "err.nexusNoLink": "Nexus Mods provided no download link for {{name}}",
     "err.nexusArchiveFormat": "{{name}}: only .zip archives are supported (not .7z or .rar)",
     "err.packageNotFound": "Thunderstore mod not found or without version: {{name}}",
-    "err.fileTooLarge": "File too large (maximum {{max}})",
+    "err.fileTooLarge": "File too large (maximum {{max|size}})",
     "err.pickFolder": "Choose a folder to hash first",
     "err.sameOutput": "The output must differ from the source folder",
     "err.rootAbsolute": "The new folder must be an absolute path",
@@ -221,7 +223,7 @@ const MESSAGES = {
     "err.rootMoving": "The games folder is being moved: wait before launching, installing or changing a game",
     "err.rootBusy": "An installation is in progress: try again when it is finished",
     "err.rootNotEmpty": "The folder {{target}} is not empty",
-    "err.archiveFiles": "archive refused: {{count}} files (maximum {{max}})",
+    "err.archiveFiles": "archive refused: {{count}} files (maximum {{max|size}})",
     "err.archiveTooMany": "archive refused: more than {{max}} files",
     "err.archiveSize": "archive refused: uncompressed size above {{max}} bytes",
     "err.tarSize": "invalid tar archive: unreadable size",
@@ -236,8 +238,14 @@ const MESSAGES = {
 export type MessageKey = keyof (typeof MESSAGES)["fr"];
 export type Translate = (key: MessageKey, vars?: Record<string, string | number>) => string;
 
+/**
+ * Variables `{{nom}}` ; filtre `{{nom|size}}` : l'octet brut est affiché en taille lisible dans la langue du message
+ * (la valeur reste un nombre, donc le message se traduit correctement quel que soit le moment où il est créé).
+ */
 export const translate = (lang: Lang, key: MessageKey, vars: Record<string, string | number> = {}): string =>
-  MESSAGES[lang][key].replace(/{{\s*(\w+)\s*}}/g, (_, name: string) => String(vars[name] ?? ""));
+  MESSAGES[lang][key].replace(/{{\s*(\w+)(?:\|(size))?\s*}}/g, (_, name: string, filter?: string) =>
+    filter === "size" ? formatSize(Number(vars[name]), lang) : String(vars[name] ?? ""),
+  );
 
 export const translator = (lang: Lang): Translate => (key, vars) => translate(lang, key, vars);
 
