@@ -17,7 +17,8 @@ const content = Buffer.alloc(200_000, "abcdefghij");
 let body = content;
 let etag = '"v1"';
 let hits: { range?: string }[] = [];
-let mode: "ok" | "cut-once" | "stall-once" | "404" = "ok";
+let mode: "ok" | "cut-once" | "stall-once" | "404" | "429-twice" = "ok";
+let throttled = 0;
 let interrupted = false;
 let server: http.Server;
 let base: string;
@@ -27,6 +28,10 @@ before(async () => {
   server = http.createServer((req, res) => {
     hits.push({ range: req.headers.range });
     if (mode === "404") return void res.writeHead(404).end();
+    if (mode === "429-twice" && throttled < 2) {
+      throttled++;
+      return void res.writeHead(429, { "Retry-After": "0" }).end();
+    }
 
     let start = 0;
     const range = req.headers.range?.match(/bytes=(\d+)-/);
@@ -39,7 +44,7 @@ before(async () => {
       ...(start ? { "Content-Range": `bytes ${start}-${body.length - 1}/${body.length}` } : {}),
     });
 
-    if (mode !== "ok" && !interrupted) {
+    if ((mode === "cut-once" || mode === "stall-once") && !interrupted) {
       interrupted = true;
       res.write(slice.subarray(0, 50_000));
       if (mode === "cut-once") return void setTimeout(() => req.socket.destroy(), 30);
@@ -58,6 +63,8 @@ beforeEach(() => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), "dl-"));
   body = content;
   etag = '"v1"';
+  throttled = 0;
+  throttled = 0;
   hits = [];
   mode = "ok";
   interrupted = false;
@@ -101,6 +108,14 @@ describe("downloadFile (fetch)", () => {
     etag = '"v2"';
     await first;
     assert.ok(fs.readFileSync(dest).equals(body));
+  });
+
+  it("429 : attend, garde la porte adaptative et réussit sans compter comme un échec", async () => {
+    mode = "429-twice";
+    await downloadFile(`${base}/f`, path.join(dir, "t.bin"), noop, undefined, fast);
+    assert.equal(throttled, 2);
+    assert.equal(hits.length, 3);
+    assert.deepEqual(fs.readFileSync(path.join(dir, "t.bin")), content);
   });
 
   it("404 : échec immédiat sans réessayer", async () => {

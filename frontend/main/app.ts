@@ -21,6 +21,7 @@ import {
   UNINSTALL_PATHS_FILE,
 } from "./src/lib/fs/uninstall-paths.js";
 import { applyLauncherVersion } from "./src/lib/settings/launcher-version.js";
+import { loadDevExtensions } from "./src/core/dev-tools.js";
 import * as MainWindow from "./src/windows/mainWindow.js";
 import * as UpdateWindow from "./src/windows/updateWindow.js";
 
@@ -37,6 +38,7 @@ app.commandLine.appendSwitch("disable-backgrounding-occluded-windows");
 if (!app.requestSingleInstanceLock() && !isDev) app.quit();
 else {
   app.whenReady().then(async () => {
+    if (isDev) await loadDevExtensions(); // React DevTools (avant la création des fenêtres)
     // Dossier des jeux : restes d'un déplacement interrompu, puis nettoyage si le launcher change de version majeure
     try {
       cleanupInterruptedMove(DirsManager.gamesRoot());

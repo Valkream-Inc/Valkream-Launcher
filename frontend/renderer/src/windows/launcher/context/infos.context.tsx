@@ -37,6 +37,9 @@ export const useInfos = (): InfosContextValue => {
   return ctx;
 };
 
+/** Durée minimale d'affichage du loader à chaque changement de jeu (ms). */
+const MIN_LOADER_MS = 1000;
+
 export const InfosProvider = ({ children }: InfosProviderProps) => {
   const [loadingState, setLoadingState] = useState<InfosLoadingState>({
     infosLoaded: false,
@@ -70,6 +73,17 @@ export const InfosProvider = ({ children }: InfosProviderProps) => {
   const [installationStatut, setInstallationStatut] =
     useState<InstallationStatut | null>(null);
 
+  // Le loader reste affiché au moins MIN_LOADER_MS à chaque changement de jeu, pour laisser le rendu se terminer
+  // (sinon on voit les éléments se placer). Seul le loader est retenu : `isLoading` reste la vraie valeur.
+  const [loaderHeld, setLoaderHeld] = useState(true);
+  const loaderTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (loaderTimerRef.current) clearTimeout(loaderTimerRef.current);
+    },
+    []
+  );
+
   const isLoading = !(
     loadingState.infosLoaded && loadingState.installationStatusLoaded
   );
@@ -101,6 +115,9 @@ export const InfosProvider = ({ children }: InfosProviderProps) => {
       actualGameRef.current = gameKey;
 
       // Reset complet
+      setLoaderHeld(true);
+      if (loaderTimerRef.current) clearTimeout(loaderTimerRef.current);
+      loaderTimerRef.current = setTimeout(() => setLoaderHeld(false), MIN_LOADER_MS);
       setEvent(null);
       setMaintenance(null);
       setMaintenanceStatus(null);
@@ -237,7 +254,8 @@ export const InfosProvider = ({ children }: InfosProviderProps) => {
     <InfosContext.Provider value={contextValue}>
       <Loader
         isVisible={
-          isLoading && (activePanel === "home" || activePanel === "settings")
+          (isLoading || loaderHeld) &&
+          (activePanel === "home" || activePanel === "settings")
         }
       />
       {children}

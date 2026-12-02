@@ -41,8 +41,11 @@ import { createGlobalProgress } from "./global-progress.js";
 import { progressOf } from "../state/progress.js";
 import type { Provider, ProviderContext } from "./types.js";
 
-/** Téléchargements simultanés de fichiers individuels. */
-const DOWNLOAD_CONCURRENCY = 4;
+/**
+ * Fichiers préparés en parallèle (les transferts réellement simultanés sont régulés par
+ * la porte adaptative de `downloadFile` : elle monte tant que le serveur suit et recule sur 429).
+ */
+const DOWNLOAD_CONCURRENCY = 16;
 
 /** Requêtes de taille simultanées (HEAD) avant le téléchargement. */
 const SIZE_CONCURRENCY = 8;

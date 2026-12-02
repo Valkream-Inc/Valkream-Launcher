@@ -33,4 +33,6 @@ scripts/              build-manifest (manifeste de hash d'un dossier), dev-main
 - Types partagés dans `shared/types`, types internes à côté du code (`*.types.ts`).
 - Réseau : un seul client, `fetch` natif (`lib/net/http.ts`) ; pas d'`axios`.
 - Onglets admin d'un jeu (Dev, Tools, Debug) : voir `doc/instance-system/README.md`.
+- En dev, l'extension React DevTools de ton Chrome / Edge / Brave est chargée automatiquement ; sinon `REACT_DEVTOOLS_PATH` = dossier de l'extension décompressée.
+- Téléchargements : la concurrence par serveur est adaptative (monte tant que le serveur suit, divisée par deux et pause `Retry-After` sur 429 / 503), voir `lib/net/adaptive-gate.ts`.
 - Ajouter un jeu : voir `doc/instance-system/README.md`.
