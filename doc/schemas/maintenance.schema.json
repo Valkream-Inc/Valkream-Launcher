@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Maintenance (maintenance.<canal>.config.json)",
+  "type": "object",
+  "required": [
+    "enabled",
+    "description",
+    "end_date"
+  ],
+  "properties": {
+    "enabled": {
+      "type": "boolean"
+    },
+    "description": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "fr": {
+              "type": "string"
+            },
+            "en": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "end_date": {
+      "type": "string",
+      "description": "Fin prévue (indicative : la maintenance ne s'arrête que quand « enabled » passe à false)."
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Début de la maintenance (ISO 8601). Dans le futur : annoncée à l'avance, lancement encore permis. Absent ou passé : lancement bloqué."
+    }
+  }
+}

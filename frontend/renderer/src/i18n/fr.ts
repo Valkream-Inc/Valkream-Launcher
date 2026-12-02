@@ -384,6 +384,8 @@ const fr: Messages = {
   help: {
     tab: "Aide",
     title: "Dépannage",
+    search: "Rechercher un problème…",
+    empty: "Aucun sujet ne correspond : copie le journal d'installation et envoie-le à l'équipe.",
     intro: "Les problèmes les plus courants et comment les résoudre. Si rien n'aide, copie le journal d'installation (onglet Game) et envoie-le à l'équipe.",
     noLaunch: {
       title: "Le jeu ne se lance pas",

@@ -175,9 +175,18 @@ export class InstanceInfos {
     }
   }
 
-  /** `/image.png` devient une URL du serveur de fichiers ; `data:` et `https:` restent tels quels. */
+  /**
+   * `/image.png` devient une URL du serveur de fichiers ; `data:` et `https:` restent tels quels.
+   * Une image vide ou invalide est simplement retirée : l'événement reste affiché (avant, tout l'événement était perdu).
+   */
   private withImage(event: GameEvent): GameEvent {
     if (typeof event.image !== "string" || event.image.startsWith("data:")) return event;
-    return { ...event, image: this.options.resolver.urlOf(event.image) };
+    if (event.image.trim() === "") return { ...event, image: "" };
+    try {
+      return { ...event, image: this.options.resolver.urlOf(event.image) };
+    } catch (error) {
+      errorOnce(`remote:image:${event.image}`, "Image de l'événement ignorée :", errorMessage(error));
+      return { ...event, image: "" };
+    }
   }
 }

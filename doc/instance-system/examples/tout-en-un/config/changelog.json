@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../../schemas/changelog.schema.json",
+  "1.2.0": "/games/Exemple-Complet/config/changelog-1.2.0.md",
+  "1.1.0": { "fr": "# 1.1.0\n- Correctifs\n- **Nouveau** : carte du monde", "en": "# 1.1.0\n- Fixes\n- **New**: world map" }
+}

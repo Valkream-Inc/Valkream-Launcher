@@ -381,6 +381,8 @@ const en: Messages = {
   help: {
     tab: "Help",
     title: "Troubleshooting",
+    search: "Search for a problem…",
+    empty: "No topic matches: copy the install log and send it to the team.",
     intro: "The most common problems and how to fix them. If nothing helps, copy the install log (Game tab) and send it to the team.",
     noLaunch: {
       title: "The game does not start",

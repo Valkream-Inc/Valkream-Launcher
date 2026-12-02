@@ -86,6 +86,15 @@ describe("InstanceInfos", () => {
     assert.deepEqual([r.event, r.maintenance], [false, false]);
   });
 
+  it("image d'événement vide ou invalide : l'événement reste affiché sans image", async () => {
+    for (const image of ["", "  "]) {
+      const { infos } = make({ "/index.json": index({ event: "/e.json" }), "/e.json": { name: "Fête", enabled: true, image, link: "" } });
+      const event = (await infos.get("g")).event as { name: string; image: string };
+      assert.equal(event.name, "Fête", image);
+      assert.equal(event.image.trim(), "", image);
+    }
+  });
+
   it("index injoignable : pas d'exception, le serveur est quand même interrogé", async () => {
     const { infos, online } = make({});
     const r = await infos.get("g");

@@ -1,0 +1,31 @@
+# Release « stable » de l'exemple : un jeu Steam (depot) + des mods + une config.
+# Chaque entrée = un nom (son dossier d'installation vient du main, `entryPaths`).
+version: 1.2.0
+buildDate: 2027-01-15T00:00:00.000Z
+
+game-base:
+  game:
+    version: 1.0.30
+    type: depot_steam
+    buildid: 123456 # à renseigner
+    content: /games/Exemple-Complet/hash/game-1.0.30.hash.json
+    hash: 0000000000000000000000000000000000000000000000000000000000000000 # à renseigner (sha256 du manifeste)
+    depot: { id: 1001, manifest: "1234567890123456789" } # à renseigner
+    to_ignore:
+      - "*.log"
+      - .DepotDownloader/**
+
+game-details:
+  configs:
+    version: 1.2.0
+    type: zip_url
+    folder_in_zip: config
+    content: /games/Exemple-Complet/1.2.0-config.tar.gz # .zip, .tar.gz ou .tar
+    hash: 0000000000000000000000000000000000000000000000000000000000000000 # à renseigner
+    gameFolderToPreserve:
+      - mon-reglage.cfg
+  mods:
+    version: 1.2.0
+    type: thunderstore_modpack_url
+    key: dependencies
+    content: /games/Exemple-Complet/1.2.0.mods.json

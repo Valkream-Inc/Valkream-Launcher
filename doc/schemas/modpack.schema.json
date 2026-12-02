@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Modpack Thunderstore / Hexium (*.mods.json)",
+  "type": "object",
+  "required": [
+    "name",
+    "version_number",
+    "dependencies"
+  ],
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "version_number": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "website_url": {
+      "type": "string"
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[^-]+-[^-]+-\\d+(\\.\\d+)*$",
+        "description": "Auteur-Nom-Version"
+      }
+    }
+  }
+}

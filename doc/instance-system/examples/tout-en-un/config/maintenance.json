@@ -1,0 +1,7 @@
+{
+  "$schema": "../../../../schemas/maintenance.schema.json",
+  "enabled": true,
+  "description": { "fr": "Mise à jour du serveur : le jeu est indisponible pendant la maintenance.", "en": "Server update: the game is unavailable during maintenance." },
+  "start_date": "2027-02-01T20:00:00.000Z",
+  "end_date": "2027-02-01T23:00:00.000Z"
+}

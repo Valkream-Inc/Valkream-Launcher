@@ -1,0 +1,4 @@
+[
+  { "name": "Alice", "avatar": "/games/Exemple-Complet/config/alice.png", "role": { "fr": "Développeuse", "en": "Developer" }, "link": "https://exemple.fr/alice" },
+  { "name": "Bob", "role": "Modération" }
+]

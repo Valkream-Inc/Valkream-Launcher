@@ -7,3 +7,13 @@ qui ne peuvent pas être devinées (hash, build Steam, manifeste de dépôt) son
   (`steam_library`, branche bêta Steam, DepotDownloader en option).
 - `minecraft-java/` : instance Minecraft avec un **Java (JRE Temurin) installé par le launcher dans `/java`** et utilisé
   pour lancer le jeu (`command: "java/bin/javaw.exe"`), réglage de mémoire en curseur (`-Xmx{ram}M`).
+- `tout-en-un/` : **toutes les fonctions du remote** dans une seule instance : canaux (dont `old`), événement, maintenance
+  planifiée (`start_date` / `end_date`), serveur, contributeurs, mods, **changelog** (liens `.md` ou texte en ligne), `latest.yml`
+  (jeu Steam, config en archive `.tar.gz`, modpack). Chaque fichier JSON déclare son `$schema` (autocomplétion VS Code).
+
+Côté main (`instances.config.ts`), deux options utiles à ce jeu :
+
+```ts
+launchInServerDetails: true, // bouton « Rejoindre » (steam://connect) dans les détails du serveur
+launchArgs: ["+connect", "{serverAddress}"], // {serverHost} {serverPort} {serverAddress} : connexion directe au lancement
+```
