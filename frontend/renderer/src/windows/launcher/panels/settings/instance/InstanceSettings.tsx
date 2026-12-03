@@ -250,8 +250,6 @@ export default function InstanceSettings({
           setDevActive={setIsDevActive}
           setTab={changeTab}
         />
-        {!busy && <ToggleBeta />}
-        {!busy && <ToggleOld />}
         {!busy && (
           <>
             <SettingsTitle warn={true} scope="global">
@@ -269,6 +267,7 @@ export default function InstanceSettings({
         </SettingsTitle>
         <ToggleMusic />
         <ToggleNotifications />
+        {!busy && <ToggleOld />}
         <SelectDownloadLimit />
         <SelectLanguage />
         <SelectLauncherTheme />
@@ -387,6 +386,7 @@ export default function InstanceSettings({
         {!busy && (
           <Instance_ButtonOpenGame id={instanceId} channel={channel} />
         )}
+        {!busy && <ToggleBeta />}
         <ButtonOpenAppData />
         <ButtonDebug />
       </SettingsTab>

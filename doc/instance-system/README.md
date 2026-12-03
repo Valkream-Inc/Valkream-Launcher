@@ -319,9 +319,9 @@ La date de l'évènement suit la langue du launcher.
 
 ## Canaux (stable / beta / alpha / old)
 
-- Chaque canal d'une instance a sa propre installation. Le choix du jeu affiche **une carte par canal proposé** : le jeu stable, puis (réglage « Afficher les canaux de test ») une carte beta ou alpha au contour pointillé coloré avec une pastille. Le jeu stable n'est jamais rechargé en changeant de canal.
+- Chaque canal d'une instance a sa propre installation. Le choix du jeu affiche **une carte par canal proposé** : le jeu stable, puis (réglage « Afficher les canaux de test », onglet Dev : mode avancé requis) une carte beta ou alpha au contour pointillé coloré avec une pastille. Le jeu stable n'est jamais rechargé en changeant de canal.
 - Le remote déclare les canaux dans `index.config.json` (`channels.stable`, `channels.beta`, `channels.alpha`, `channels.old`).
-- **`old`** : anciennes versions archivées / antérieures. Elles sont présentées **à part** (section « Anciennes versions » sous les jeux actuels) mais **affichées par défaut** ; le réglage `oldEnabled` (défaut `true`, interrupteur « Afficher les anciennes versions » dans l'onglet General) permet de les masquer. Indépendant des canaux de test (beta / alpha).
+- **`old`** : anciennes versions archivées / antérieures. Elles sont présentées **à part** (section « Anciennes versions » sous les jeux actuels) mais **affichées par défaut** ; le réglage `oldEnabled` (défaut `true`, interrupteur « Afficher les anciennes versions » dans l'onglet Launcher) permet de les masquer. Indépendant des canaux de test (beta / alpha).
 - L'accueil et l'onglet General indiquent `(beta)` / `(alpha)` quand l'installation active n'est pas la stable.
 
 ## Arborescence des réglages
@@ -330,11 +330,11 @@ Chaque section affiche une pastille de **portée** :
 
 | Onglet | Portée | Contenu |
 | --- | --- | --- |
-| General | Ce jeu | Présentation du jeu, activation du mode avancé, zone danger (désinstaller le launcher) |
-| Launcher | Tous les jeux | Langue, thème, fond, musique, notifications, limite de débit, dossier des jeux, canaux de test (beta / alpha) |
+| General | Ce jeu | Présentation du jeu, activation du mode avancé, zone danger (dossier des jeux, désinstaller le launcher) |
+| Launcher | Tous les jeux | Langue, thème, fond, musique, notifications, anciennes versions, limite de débit |
 | Game | Ce jeu (par canal) | Lancement via Steam, comportement du launcher, dossier du jeu, options « normal » du jeu (`customGamesSettings`) |
 | Mods / Contributeurs | Ce jeu | Lecture seule, visibles pendant une installation |
-| Dev / Tools / Debug | Avancé | Désinstaller l'installation, AppData, console, options du jeu de niveau dev / special / admin, outils de préparation du remote, diagnostic |
+| Dev / Tools / Debug | Avancé | **Afficher les canaux de test (beta / alpha)**, dossier du jeu, AppData, console, options du jeu de niveau dev / special / admin, outils de préparation du remote, diagnostic |
 
 Seuls les réglages utiles au joueur sont dans les onglets General, Launcher et Game ; tout le reste est dans Dev. Une barre d'outils en haut des réglages offre Actualiser et le zoom (− / + / 100 %, ou Ctrl + molette, conservé entre deux lancements). Un contenu trop large défile horizontalement.
 

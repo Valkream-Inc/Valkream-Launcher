@@ -74,7 +74,7 @@ Un jeu = une **instance**, décrite par trois couches : config **main** (chemins
 | Canal | Visible | Usage |
 | --- | --- | --- |
 | `stable` | toujours | version publique |
-| `beta` | si « Afficher les canaux de test » est actif | tests publics |
+| `beta` | si « Afficher les canaux de test » est actif (onglet Dev) | tests publics |
 | `alpha` | si « Afficher les canaux de test » est actif | tests internes |
 
 Chaque canal est une installation indépendante. **Si aucun jeu du catalogue n'a de `stable`**, les `beta` sont proposées d'office (sinon la première page serait vide).
