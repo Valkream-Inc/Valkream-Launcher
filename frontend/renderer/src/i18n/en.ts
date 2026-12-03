@@ -87,7 +87,7 @@ const en: Messages = {
     label: "Show old versions",
     on: "Old versions shown!",
     off: "Old versions hidden!",
-    text: "Adds the archived (earlier) versions in a separate section of the game list, to play on an old server or an old save. Your stable game stays untouched.",
+    text: "Lets you play an earlier version (old server, old save). Your current game is not touched.",
   },
   game: {
     repairText: "Some game files are modified or missing. Repair downloads them again.",
@@ -97,74 +97,74 @@ const en: Messages = {
     disable: "Disable it",
     on: "Test channels shown!",
     off: "Test channels hidden!",
-    text: "Adds a separate, colored entry in the game list for each available test channel (beta, alpha): your stable game stays untouched and is not reloaded. To bypass the launcher update: Ctrl + Shift + click on the start video.",
+    text: "Shows the test versions (beta, alpha) in the game list. Your current game is not touched: each test version is installed separately.",
     label: "Show test channels (beta, alpha)",
   },
   settings: {
     music: {
       on: "Music enabled!",
       off: "Music disabled!",
-      text: "Is the music bothering you? Turn it off here.",
+      text: "Launcher background music.",
       label: "Enable the video music",
     },
     downloadLimit: {
-      text: "Download speed limit (all games). A limit keeps your connection free while you do something else.",
-      unlimited: "Unlimited (as fast as possible)",
+      text: "Maximum download speed. A limit keeps your connection free for other things.",
+      unlimited: "Unlimited",
       changed: "Speed limit updated.",
     },
     notifications: {
       on: "Notifications enabled!",
       off: "Notifications disabled!",
-      text: "Server back online, end of maintenance, finished downloads… (only when the launcher is not in the foreground).",
+      text: "Tells you when the server is back, when a maintenance ends or when a download is done (if the launcher is in the background).",
       label: "Enable notifications",
     },
     dev: {
       on: "Developer tools enabled!",
       off: "Developer tools disabled!",
-      text: "Need developer tools? Enable them here.",
+      text: "For administrators: shows the advanced tools tabs.",
       label: "Enable developer tools",
     },
     content: {
       tips1:
         "While in game, be connected to the Mumble server and in the “In-game voice” channel of the Valkream Discord server.",
       tips2:
-        "News and information are available on the website and on the Discord server. (if you need help, do not hesitate to reach us on our Discord server)",
+        "News is on the website and the Discord server, where you can also ask for help.",
       welcome1: "You are about to install the game ...",
       welcome2:
         "If you have any problem, do not hesitate to reach us on our Discord server.",
     },
     debug: {
     launchCommand: "Command run by “Play”",
-      text: "You can open the launcher console (the browser web tools). ⚠️ Only use it with qualified people. An installation's diagnostics are in the game's Debug tab.",
+      text: "Opens the launcher console. ⚠️ For troubleshooting with support only.",
       button: "Open console",
       opened: "Console opened!",
       notOpened: "Console not opened!",
     },
     appdata: {
-      text: "You can open Valkream's AppData folder.",
+      text: "Opens the folder where the launcher keeps its data.",
       opened: "AppData opened!",
       notOpened: "AppData not opened!",
       button: "Open the AppData folder",
     },
     theme: {
       changed: "You changed the launcher theme!",
-      text: "Want to change the launcher theme? Do it here.",
+      text: "Launcher look.",
     },
     background: {
       changed: "You changed the launcher background!",
-      text: "Want to change the launcher background? It's here!",
+      text: "Launcher background.",
       video: "Video",
       image: "Image",
-      threeD: "3D (powerful PC required)",
+      threeD: "3D (powerful PC recommended)",
     },
     uninstallLauncher: {
       done: "Launcher uninstalled!",
       failed: "Launcher not uninstalled!",
-      text: "Want to uninstall the launcher and the games? Do it here. Be careful: you will lose all game settings, but you will keep your characters.",
+      text: "Removes the launcher and the installed games. Your game settings are lost, your characters are kept.",
       button: "Uninstall",
     },
     nexusKey: {
-      text: "Your personal Nexus Mods API key (nexusmods.com → Settings → API). Required for Nexus mods; automatic downloads need a Premium account. It stays on your computer.",
+      text: "Your Nexus Mods API key (nexusmods.com → Settings → API), needed for Nexus mods (Premium account for automatic downloads). It stays on your computer.",
       label: "Nexus Mods API key",
       save: "Save",
       saved: "Nexus key saved",
@@ -173,7 +173,7 @@ const en: Messages = {
     gamesRoot: {
       progress:
         "Moving: {{done}} / {{total}} ({{percent}}%). Do not launch a game until it is finished.",
-      text: "Games installation folder. Changing the folder moves the games already installed (can take several minutes on another drive).",
+      text: "Folder where games are installed. Changing it moves the games already installed (several minutes on another drive).",
       change: "Change",
       moving: "Moving…",
       reset: "Default folder",
@@ -203,12 +203,12 @@ const en: Messages = {
     steam: {
       on: "Steam will be started before the game.",
       off: "Steam will no longer be started by the launcher.",
-      text: "Start Steam before the game (required to verify that you own it)?",
+      text: "Starts Steam before the game (needed to check that you own it).",
       label: "Start Steam with the game",
     },
     saveFailed: "Setting not saved!",
     openGame: {
-      text: "You can open this game folder.",
+      text: "Opens this game's installation folder.",
       opened: "Game folder opened!",
       notOpened: "Game folder not opened!",
       button: "Open the game folder",
@@ -216,12 +216,12 @@ const en: Messages = {
     uninstall: {
       done: "Game uninstalled!",
       failed: "Game not uninstalled!",
-      text: "You can delete this game files.",
+      text: "Deletes this game's files.",
       button: "Uninstall the game",
     },
     behavior: {
       saved: "Launcher behavior saved!",
-      text: "Launcher behavior when the game starts:",
+      text: "What should the launcher do when the game starts?",
       hide: "Hide the launcher",
       close: "Close the launcher",
       nothing: "Do nothing",

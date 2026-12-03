@@ -90,7 +90,7 @@ const fr: Messages = {
     label: "Afficher les anciennes versions",
     on: "Anciennes versions affichées !",
     off: "Anciennes versions masquées !",
-    text: "Ajoute, à part dans le choix du jeu, les versions archivées (antérieures) pour jouer sur un ancien serveur ou une ancienne sauvegarde. Votre jeu stable reste intact.",
+    text: "Permet de jouer à une ancienne version (ancien serveur, ancienne sauvegarde). Votre jeu actuel n'est pas touché.",
   },
   game: {
     repairText: "Des fichiers du jeu sont modifiés ou manquants. Réparer les retélécharge.",
@@ -100,74 +100,74 @@ const fr: Messages = {
     disable: "Les désactiver",
     on: "Canaux de test affichés !",
     off: "Canaux de test masqués !",
-    text: "Ajoute au choix du jeu une entrée distincte, colorée, pour chaque canal de test disponible (beta, alpha) : votre jeu stable reste intact et n'est pas rechargé. Pour contourner la mise à jour du launcher : Ctrl + Maj + clic sur la vidéo de démarrage.",
+    text: "Affiche les versions de test (beta, alpha) dans la liste des jeux. Votre jeu actuel n'est pas touché : chaque version de test s'installe à part.",
     label: "Afficher les canaux de test (beta, alpha)",
   },
   settings: {
     music: {
       on: "Musique activée !",
       off: "Musique désactivée !",
-      text: "La musique vous gêne ? Désactivez-la ici.",
+      text: "Musique de fond du launcher.",
       label: "Activer la musique de la vidéo",
     },
     downloadLimit: {
-      text: "Limite de débit des téléchargements (tous jeux confondus). Une limite évite de saturer ta connexion pendant que tu fais autre chose.",
-      unlimited: "Illimité (le plus rapide possible)",
+      text: "Vitesse maximale des téléchargements. Une limite garde votre connexion libre pour autre chose.",
+      unlimited: "Illimité",
       changed: "Limite de débit mise à jour.",
     },
     notifications: {
       on: "Notifications activées !",
       off: "Notifications désactivées !",
-      text: "Serveur de retour, fin de maintenance, téléchargement terminé… (seulement quand le launcher n'est pas au premier plan).",
+      text: "Prévient quand le serveur revient, quand une maintenance se termine ou quand un téléchargement est fini (si le launcher est en arrière-plan).",
       label: "Activer les notifications",
     },
     dev: {
       on: "Outils de développement activés !",
       off: "Outils de développement désactivés !",
-      text: "Besoin d'activer les outils de développement ? Faites-le ici.",
+      text: "Réservé aux administrateurs : affiche les onglets d'outils avancés.",
       label: "Activer les outils de développement",
     },
     content: {
       tips1:
         "Lorsque vous êtes en jeu, soyez connecté sur le serveur Mumble et dans le canal « Vocal en jeu » du serveur Discord Valkream.",
       tips2:
-        "Les informations et actualités sont disponibles sur la page Web et sur le serveur Discord. (si vous avez besoin d'aide, n'hésitez pas à nous joindre sur notre serveur Discord)",
+        "Les actualités sont sur le site Web et sur le serveur Discord, où vous pouvez aussi demander de l'aide.",
       welcome1: "Vous êtes sur le point d'installer le jeu ...",
       welcome2:
         "Si vous avez des problèmes, n'hésitez pas à nous joindre sur notre serveur Discord.",
     },
     debug: {
     launchCommand: "Commande exécutée par « Jouer »",
-      text: "Vous pouvez ouvrir la console du launcher (outils web du navigateur). ⚠️ À utiliser uniquement avec des personnes qualifiées. Le diagnostic d'une installation est dans l'onglet Debug du jeu.",
+      text: "Ouvre la console du launcher. ⚠️ Réservé au dépannage avec le support.",
       button: "Ouvrir la console",
       opened: "Console ouverte !",
       notOpened: "Console non ouverte !",
     },
     appdata: {
-      text: "Vous pouvez ouvrir le dossier AppData de Valkream.",
+      text: "Ouvre le dossier où le launcher garde ses données.",
       opened: "AppData ouvert !",
       notOpened: "AppData non ouvert !",
       button: "Ouvrir le dossier AppData",
     },
     theme: {
       changed: "Vous avez changé le thème du launcher !",
-      text: "Vous voulez changer le thème du launcher ? Faites-le ici.",
+      text: "Apparence du launcher.",
     },
     background: {
       changed: "Vous avez changé le fond d'écran du launcher !",
-      text: "Vous voulez changer le fond d'écran du launcher ? C'est ici !",
+      text: "Fond d'écran du launcher.",
       video: "Vidéo",
       image: "Image",
-      threeD: "3D (PC performant nécessaire)",
+      threeD: "3D (PC puissant conseillé)",
     },
     uninstallLauncher: {
       done: "Launcher désinstallé !",
       failed: "Launcher non désinstallé !",
-      text: "Vous voulez désinstaller le launcher et les jeux ? Faites-le ici. Mais attention, vous perdrez tous les paramètres de jeux, mais vous conserverez vos personnages.",
+      text: "Supprime le launcher et les jeux installés. Vos réglages de jeu sont perdus, vos personnages sont conservés.",
       button: "Désinstaller",
     },
     nexusKey: {
-      text: "Clé API personnelle Nexus Mods (nexusmods.com → Paramètres → API). Nécessaire pour les mods Nexus ; le téléchargement automatique exige un compte Premium. Elle reste sur votre ordinateur.",
+      text: "Votre clé API Nexus Mods (nexusmods.com → Paramètres → API), nécessaire pour les mods Nexus (compte Premium pour le téléchargement automatique). Elle reste sur votre ordinateur.",
       label: "Clé API Nexus Mods",
       save: "Enregistrer",
       saved: "Clé Nexus enregistrée",
@@ -176,7 +176,7 @@ const fr: Messages = {
     gamesRoot: {
       progress:
         "Déplacement : {{done}} / {{total}} ({{percent}} %). Ne lancez pas de jeu avant la fin.",
-      text: "Dossier d'installation des jeux. Changer le dossier déplace les jeux déjà installés (peut durer plusieurs minutes sur un autre disque).",
+      text: "Dossier où les jeux sont installés. Le changer déplace les jeux déjà installés (plusieurs minutes si c'est un autre disque).",
       change: "Changer",
       moving: "Déplacement…",
       reset: "Dossier par défaut",
@@ -206,12 +206,12 @@ const fr: Messages = {
     steam: {
       on: "Steam sera démarré avant le jeu.",
       off: "Steam ne sera plus démarré par le launcher.",
-      text: "Démarrer Steam avant le jeu (nécessaire à la vérification de possession du jeu) ?",
+      text: "Démarre Steam avant le jeu (nécessaire pour vérifier que vous le possédez).",
       label: "Lancer Steam avec le jeu",
     },
     saveFailed: "Réglage non enregistré !",
     openGame: {
-      text: "Vous pouvez ouvrir le dossier de ce jeu.",
+      text: "Ouvre le dossier d'installation de ce jeu.",
       opened: "Dossier du jeu ouvert !",
       notOpened: "Dossier du jeu non ouvert !",
       button: "Ouvrir le dossier du jeu",
@@ -219,12 +219,12 @@ const fr: Messages = {
     uninstall: {
       done: "Jeu désinstallé !",
       failed: "Jeu non désinstallé !",
-      text: "Vous pouvez supprimer les fichiers de ce jeux.",
+      text: "Supprime les fichiers de ce jeu.",
       button: "Désinstaller le jeu",
     },
     behavior: {
       saved: "Comportement du launcher sauvegardé !",
-      text: "Comportement du launcher au lancement du jeu :",
+      text: "Que fait le launcher quand le jeu démarre ?",
       hide: "Masquer le launcher",
       close: "Fermer le launcher",
       nothing: "Ne rien faire",
