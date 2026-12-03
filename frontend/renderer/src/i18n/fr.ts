@@ -110,12 +110,6 @@ const fr: Messages = {
       text: "Musique de fond du launcher.",
       label: "Activer la musique de la vidéo",
     },
-    depotCache: {
-      label: "Mises à jour Steam plus rapides",
-      text: "Garde une copie du jeu téléchargé avec DepotDownloader : à la version suivante, seuls les fichiers modifiés sont retéléchargés. Utilise de l'espace disque en plus (la taille du jeu).",
-      on: "Copie conservée : mises à jour plus rapides.",
-      off: "Copie supprimée après chaque installation.",
-    },
     downloadLimit: {
       text: "Vitesse maximale des téléchargements. Une limite garde votre connexion libre pour autre chose.",
       unlimited: "Illimité",

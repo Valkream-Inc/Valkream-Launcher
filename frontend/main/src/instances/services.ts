@@ -71,7 +71,6 @@ export const getInstanceInstaller = (): InstanceInstaller => {
     platform: platform(),
     io: realInstallIO,
     nexusApiKey: () => SettingsManager.getSetting("nexusApiKey"),
-    keepDepotCache: () => SettingsManager.getSetting("keepDepotCache"),
     language: async () => ((await SettingsManager.getSetting("language")) === "en" ? "en" : "fr"),
   });
   return installer;

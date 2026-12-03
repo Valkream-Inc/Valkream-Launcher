@@ -13,8 +13,6 @@ export interface Settings {
   musicEnabled: boolean;
   /** Notifications système (serveur de retour, maintenance, téléchargements, outils…). Activées par défaut. */
   notificationsEnabled: boolean;
-  /** Garder la copie DepotDownloader pour des mises à jour par différence (une seconde copie du jeu sur le disque). */
-  keepDepotCache: boolean;
   /** Limite de débit des téléchargements en Ko/s (0 = illimité). */
   downloadLimitKbps: number;
   betaEnabled: boolean;

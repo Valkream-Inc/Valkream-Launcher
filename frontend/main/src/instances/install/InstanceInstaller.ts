@@ -94,12 +94,6 @@ export interface InstallerOptions {
   steamLocator?: (appId: number) => Promise<SteamGame | null>;
   /** Octets libres du disque contenant ce dossier (injectable pour les tests). */
   freeSpace?: (directory: string) => number;
-  /**
-   * Garder `.depot` (jeu + `.DepotDownloader`) après une installation réussie : à la version suivante,
-   * DepotDownloader compare avec le manifeste précédent et ne retélécharge que ce qui change.
-   * Coûte une seconde copie du jeu sur le disque. Défaut : oui.
-   */
-  keepDepotCache?: () => Promise<boolean> | boolean;
 }
 
 export interface SyncOptions {
@@ -531,12 +525,9 @@ export class InstanceInstaller {
         // Le jeu téléchargé par DepotDownloader a été copié et vérifié : il ne sert plus (plusieurs Go).
         const depot = path.join(installDir, DEPOT_DIR);
         const source = readGameSourceDir(installDir);
-        // Le dossier source n'est plus utilisé tel quel : à la prochaine version DepotDownloader repasse d'abord
-        // (mise à jour par différence), les fichiers ne sont jamais copiés depuis un cache périmé.
         if (source && isPathInside(depot, source))
           clearGameSourceDir(installDir);
-        if (!((await this.options.keepDepotCache?.()) ?? true))
-          fs.rmSync(depot, { recursive: true, force: true });
+        fs.rmSync(depot, { recursive: true, force: true });
       } else cleanTempDir(tempDir);
       this.running.delete(lockKey);
       transfers.setPaused(false);
