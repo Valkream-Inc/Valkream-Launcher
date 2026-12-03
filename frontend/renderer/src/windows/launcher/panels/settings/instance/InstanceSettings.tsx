@@ -42,6 +42,7 @@ import { useRepair } from "./use-repair";
 import ToggleOld from "../settings-list/global/toggle-old";
 import ToggleDev from "../settings-list/global/toggle-dev";
 import ToggleMusic from "../settings-list/global/toggle-music";
+import ToggleDepotCache from "../settings-list/global/toggle-depot-cache";
 import SelectDownloadLimit from "../settings-list/global/select-download-limit";
 import ToggleNotifications from "../settings-list/global/toggle-notifications";
 import Instance_ButtonOpenGame from "../settings-list/instance/instance-button-open-game";
@@ -270,6 +271,7 @@ export default function InstanceSettings({
         <ToggleMusic />
         <ToggleNotifications />
         <SelectDownloadLimit />
+        <ToggleDepotCache />
         <SelectLanguage />
         <SelectLauncherTheme />
         <SelectLauncherBackgroundType />

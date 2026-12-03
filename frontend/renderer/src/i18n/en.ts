@@ -107,6 +107,12 @@ const en: Messages = {
       text: "Launcher background music.",
       label: "Enable the video music",
     },
+    depotCache: {
+      label: "Faster Steam updates",
+      text: "Keeps a copy of the game downloaded with DepotDownloader: at the next version only the changed files are downloaded again. Uses extra disk space (the size of the game).",
+      on: "Copy kept: faster updates.",
+      off: "Copy deleted after each installation.",
+    },
     downloadLimit: {
       text: "Maximum download speed. A limit keeps your connection free for other things.",
       unlimited: "Unlimited",

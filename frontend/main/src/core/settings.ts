@@ -32,6 +32,7 @@ export const isValidSetting = (key: SettingKey, value: unknown): boolean => {
     case "downloadLimitKbps":
       return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 10_000_000;
     case "musicEnabled":
+    case "keepDepotCache":
     case "notificationsEnabled":
     case "betaEnabled":
     case "oldEnabled":
@@ -48,6 +49,7 @@ class SettingsManager {
     // general
     musicEnabled: true,
     notificationsEnabled: true,
+    keepDepotCache: true,
     downloadLimitKbps: 0,
     betaEnabled: false,
     oldEnabled: true,

@@ -7,9 +7,9 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 
 import type { InstanceMainConfig } from "../instances.types.js";
 import { InstanceInspector } from "../local/InstanceInspector.js";
-import { InstanceInstaller } from "./InstanceInstaller.js";
+import { InstanceInstaller, type InstallerOptions } from "./InstanceInstaller.js";
 import { readInstallState, readInstanceSettings, writeInstallState, writeInstanceSetting } from "./state/install-store.js";
-import { writeGameSourceDir } from "./game-source.js";
+import { readGameSourceDir, writeGameSourceDir } from "./game-source.js";
 import { manifestHash } from "./state/manifest.js";
 import { instanceRootPath } from "../../lib/fs/paths.js";
 import type { ParamResolver } from "../remote/ParamResolver.js";
@@ -564,7 +564,7 @@ describe("InstanceInstaller", () => {
       },
       "/manifest.json": gameManifest,
     });
-    const run = async (steamFiles: Record<string, string> | null, remote: Record<string, unknown> = steamRemote()) => {
+    const run = async (steamFiles: Record<string, string> | null, remote: Record<string, unknown> = steamRemote(), extra: Partial<InstallerOptions> = {}) => {
       const steamDir = path.join(root, "steam-game");
       fs.rmSync(steamDir, { recursive: true, force: true });
       for (const [file, content] of Object.entries(steamFiles ?? {})) {
@@ -578,6 +578,7 @@ describe("InstanceInstaller", () => {
       const installer = new InstanceInstaller({
         inspector, resolver: world.resolver, platform: "win32", io: world.io,
         steamLocator: async () => (steamFiles ? { dir: steamDir, buildId: "222" } : null),
+        ...extra,
       });
       return { ...world, steamDir, result: await installer.sync("g", "stable") };
     };
@@ -661,10 +662,24 @@ describe("InstanceInstaller", () => {
           fs.writeFileSync(path.join(depotGame, file), content);
         }
         writeGameSourceDir(dir("stable"), depotGame);
-        const { result } = await run(null, depotRemote());
+        const { result } = await run(null, depotRemote(), { keepDepotCache: () => false });
         assert.deepEqual(result.failed, []);
         assert.equal(read("stable", "game/valheim.exe"), "EXE-v1");
-        assert.ok(!fs.existsSync(path.join(dir("stable"), ".depot")), "le téléchargement est supprimé après la copie");
+        assert.ok(!fs.existsSync(path.join(dir("stable"), ".depot")), "cache désactivé : le téléchargement est supprimé après la copie");
+      });
+
+      it("cache DepotDownloader gardé par défaut (mise à jour par différence), sans servir de source périmée", async () => {
+        const depotGame = path.join(dir("stable"), ".depot", "game");
+        fs.rmSync(path.join(dir("stable"), ".depot"), { recursive: true, force: true });
+        for (const [file, content] of Object.entries({ "valheim.exe": "EXE-v1", "data/a.dat": "A", "mod.cfg": "OURS", ".DepotDownloader/depot.config": "{}" })) {
+          fs.mkdirSync(path.dirname(path.join(depotGame, file)), { recursive: true });
+          fs.writeFileSync(path.join(depotGame, file), content);
+        }
+        writeGameSourceDir(dir("stable"), depotGame);
+        const { result } = await run(null, depotRemote());
+        assert.deepEqual(result.failed, []);
+        assert.ok(fs.existsSync(path.join(depotGame, ".DepotDownloader", "depot.config")), ".DepotDownloader conservé");
+        assert.equal(readGameSourceDir(dir("stable")), undefined, "le dossier source est oublié : DepotDownloader repasse avant toute copie");
       });
     });
 
