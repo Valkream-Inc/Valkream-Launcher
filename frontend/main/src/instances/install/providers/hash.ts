@@ -85,11 +85,6 @@ const createHashProvider = (source: "remote" | "steam" | "depot"): Provider => a
   const folderLink = entry["hash-folder"];
   const baseUrl = folderLink !== undefined ? String(folderLink).replace(/\/*$/, "/") : undefined;
   const steamGame = source !== "remote" ? await context.steam() : null;
-  if (source !== "remote" && !steamGame) {
-    throw new GameSourceError(source === "depot" ? "err.depotRequired" : "err.steamMissing", { name }, "missing", {
-      expectedBuild: entry.buildid,
-    });
-  }
   const mismatched: string[] = [];
   fs.mkdirSync(entryDir, { recursive: true });
 
@@ -121,6 +116,18 @@ const createHashProvider = (source: "remote" | "steam" | "depot"): Provider => a
     }
     verified += existing[index];
     if (shouldWriteFile(file, plan, exists)) toFetch.push(item);
+  }
+
+  // Source de jeu absente alors qu'il reste des fichiers à fournir : on dit lesquels (mise à jour par différence :
+  // DepotDownloader ne téléchargera que ceux-là, les fichiers déjà identiques au hash en ligne ne bougent pas).
+  if (source !== "remote" && !steamGame && toFetch.length > 0) {
+    context.onSourceNeeded?.(
+      toFetch.map(([file]) => file),
+      wanted.length,
+    );
+    throw new GameSourceError(source === "depot" ? "err.depotRequired" : "err.steamMissing", { name }, "missing", {
+      expectedBuild: entry.buildid,
+    });
   }
 
   // Un fichier vérifié rejoint le dossier de préparation ; la bascule dans l'entrée se fait à la fin.

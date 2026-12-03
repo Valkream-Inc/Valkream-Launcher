@@ -38,6 +38,7 @@ import {
   readGameSourceDir,
   toSteamSourceIssue,
 } from "./game-source.js";
+import { clearDepotFileList, listedFiles, writeDepotFileList } from "./depot/depot-filelist.js";
 import { HashCache } from "./files/hash-cache.js";
 import { transfers } from "../../lib/net/transfer-control.js";
 import { resumeInterruptedCommits } from "./files/staging.js";
@@ -424,7 +425,15 @@ export class InstanceInstaller {
             steam: async () => {
               // Dossier indiqué par le joueur (ou téléchargé par DepotDownloader) : prioritaire.
               const chosen = readGameSourceDir(installDir);
-              if (chosen) return { dir: chosen, buildId: "", chosen: true };
+              if (chosen) {
+                // Téléchargement par différence : si un fichier listé manque, le dossier est incomplet (coupure…),
+                // on l'oublie et DepotDownloader repasse au lieu d'annoncer une « mauvaise version ».
+                const incomplete =
+                  isPathInside(path.join(installDir, DEPOT_DIR), chosen) &&
+                  listedFiles(installDir).some((file) => !fs.existsSync(path.join(chosen, ...file.split("/"))));
+                if (!incomplete) return { dir: chosen, buildId: "", chosen: true };
+                clearGameSourceDir(installDir);
+              }
               // depot_steam : jamais la bibliothèque Steam, seulement le jeu téléchargé par DepotDownloader.
               if (item.entry.type === "depot_steam") return null;
               return loaded.config.steamAppId === undefined
@@ -440,6 +449,11 @@ export class InstanceInstaller {
                 installDir,
                 loaded.release,
               ),
+            onSourceNeeded: (files, total) => {
+              // Seulement pour un jeu Steam qui peut passer par DepotDownloader
+              if (item.entry.depot !== undefined) writeDepotFileList(installDir, files, total);
+              else clearDepotFileList(installDir);
+            },
             beforeCommit,
             t,
             report: (step, message, transfer) =>

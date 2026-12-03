@@ -9,7 +9,7 @@ import type { InstanceMainConfig } from "../instances.types.js";
 import { InstanceInspector } from "../local/InstanceInspector.js";
 import { InstanceInstaller } from "./InstanceInstaller.js";
 import { readInstallState, readInstanceSettings, writeInstallState, writeInstanceSetting } from "./state/install-store.js";
-import { writeGameSourceDir } from "./game-source.js";
+import { readGameSourceDir, writeGameSourceDir } from "./game-source.js";
 import { manifestHash } from "./state/manifest.js";
 import { instanceRootPath } from "../../lib/fs/paths.js";
 import type { ParamResolver } from "../remote/ParamResolver.js";
@@ -665,6 +665,63 @@ describe("InstanceInstaller", () => {
         assert.deepEqual(result.failed, []);
         assert.equal(read("stable", "game/valheim.exe"), "EXE-v1");
         assert.ok(!fs.existsSync(path.join(dir("stable"), ".depot")), "le téléchargement est supprimé après la copie");
+      });
+    });
+
+    describe("depot_steam : mise à jour par différence (hash installé / hash en ligne)", () => {
+      const depotRemote = () => {
+        const remote = steamRemote(false);
+        const base = remote["/stable.yml"]["game-base"].base;
+        base.type = "depot_steam";
+        (base as Record<string, unknown>).depot = { id: 7, manifest: "123456789" };
+        return remote;
+      };
+      const installed = () => {
+        // valheim.exe déjà à jour ; data/a.dat d'une ancienne version ; mod.cfg absent
+        fs.rmSync(dir("stable"), { recursive: true, force: true });
+        for (const [file, content] of Object.entries({ "valheim.exe": "EXE-v1", "data/a.dat": "A-OLD" })) {
+          fs.mkdirSync(path.dirname(path.join(dir("stable"), "game", file)), { recursive: true });
+          fs.writeFileSync(path.join(dir("stable"), "game", file), content);
+        }
+      };
+      const listPath = () => path.join(dir("stable"), ".depot", "filelist.txt");
+      const writeDepotGame = (files: Record<string, string>) => {
+        const depotGame = path.join(dir("stable"), ".depot", "game");
+        fs.rmSync(depotGame, { recursive: true, force: true });
+        for (const [file, content] of Object.entries(files)) {
+          fs.mkdirSync(path.dirname(path.join(depotGame, file)), { recursive: true });
+          fs.writeFileSync(path.join(depotGame, file), content);
+        }
+        writeGameSourceDir(dir("stable"), depotGame);
+      };
+
+      it("sans source : liste uniquement les fichiers différents ou absents (pas valheim.exe)", async () => {
+        installed();
+        const { result } = await run(null, depotRemote());
+        assert.equal(result.failed[0]?.steamIssue?.depotOnly, true);
+        assert.deepEqual(fs.readFileSync(listPath(), "utf8").split("\n").filter(Boolean).sort(), ["data/a.dat", "mod.cfg"]);
+      });
+
+      it("le dossier téléchargé ne contient que les fichiers changés : copiés, le reste n'est pas touché", async () => {
+        installed();
+        await run(null, depotRemote()); // écrit la liste
+        writeDepotGame({ "data/a.dat": "A", "mod.cfg": "OURS" }); // pas de valheim.exe : déjà à jour
+        const { result } = await run(null, depotRemote());
+        assert.deepEqual(result.failed, []);
+        assert.equal(read("stable", "game/valheim.exe"), "EXE-v1");
+        assert.equal(read("stable", "game/data/a.dat"), "A");
+        assert.equal(read("stable", "game/mod.cfg"), "OURS");
+        assert.ok(!fs.existsSync(path.join(dir("stable"), ".depot")), "nettoyé après la copie");
+      });
+
+      it("dossier téléchargé incomplet (fichier listé absent) : oublié, DepotDownloader est redemandé", async () => {
+        installed();
+        await run(null, depotRemote());
+        writeDepotGame({ "data/a.dat": "A" }); // mod.cfg listé mais absent
+        const { result } = await run(null, depotRemote());
+        assert.equal(result.failed[0]?.steamIssue?.depotOnly, true);
+        assert.equal(readGameSourceDir(dir("stable")), undefined);
+        assert.equal(read("stable", "game/data/a.dat"), "A-OLD", "installation inchangée");
       });
     });
 

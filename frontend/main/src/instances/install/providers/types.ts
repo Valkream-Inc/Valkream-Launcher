@@ -87,6 +87,11 @@ export interface ProviderContext {
   signal?: AbortSignal;
   /** Octets libres du disque de l'installation (`undefined` : inconnu, aucune vérification). */
   freeSpace?: (directory: string) => number | undefined;
+  /**
+   * Source de jeu (Steam / DepotDownloader) absente : liste des fichiers que le hash en ligne montre absents ou
+   * différents de ceux installés (et le total du manifeste). Permet de ne télécharger que ceux-là.
+   */
+  onSourceNeeded?: (files: string[], total: number) => void;
   /** Jeu installé par le joueur dans sa bibliothèque Steam (`steamAppId` de l'instance), ou `null`. */
   steam: () => Promise<SteamGame | null>;
   /** Clé API Nexus Mods du joueur (réglage local ; chaîne vide si absente). Jamais journalisée. */

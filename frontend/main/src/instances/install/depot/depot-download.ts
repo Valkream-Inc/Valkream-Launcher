@@ -27,6 +27,8 @@ export interface DepotDownloadInput {
   installDir: string;
   /** `windows` | `linux` | `macos` */
   os?: "windows" | "linux" | "macos";
+  /** Fichier listant les seuls fichiers à télécharger (mise à jour par différence) ; absent : tout le depot. */
+  fileList?: string;
   signal?: AbortSignal;
   onLine?: (line: string) => void;
   onPercent?: (percent: number) => void;
@@ -60,7 +62,7 @@ export const depotOsOf = (platform: string): "windows" | "linux" | "macos" =>
   platform === "win32" ? "windows" : platform === "darwin" ? "macos" : "linux";
 
 /** Arguments validés ; lève si une valeur n'est pas numérique. */
-export const buildDepotArgs = (appId: number, depot: DepotOptions, outDir: string, os?: string, account?: string): string[] => {
+export const buildDepotArgs = (appId: number, depot: DepotOptions, outDir: string, os?: string, account?: string, fileList?: string): string[] => {
   if (!Number.isInteger(appId) || appId <= 0) throw new LocalizedError("err.depotAppId");
   if (!DIGITS.test(String(depot.id))) throw new LocalizedError("err.depotId");
   if (!DIGITS.test(String(depot.manifest))) throw new LocalizedError("err.depotManifest");
@@ -70,6 +72,7 @@ export const buildDepotArgs = (appId: number, depot: DepotOptions, outDir: strin
     "-manifest", String(depot.manifest),
     ...(os ? ["-os", os] : []), // inutile quand le depot est précisé (outil admin)
     "-dir", outDir,
+    ...(fileList ? ["-filelist", fileList] : []),
     // Compte déjà connu : session mémorisée réutilisée (pas de QR). Sinon : connexion par QR code
     // (application mobile Steam), aucun mot de passe saisi ici.
     ...(account && ACCOUNT_NAME.test(account) ? ["-username", account] : ["-qr"]),
@@ -87,7 +90,7 @@ export const downloadWithDepot = async (input: DepotDownloadInput): Promise<stri
   let step: DepotStepName | undefined;
 
   const run = async (account: string | undefined): Promise<number> => {
-    const args = buildDepotArgs(input.appId, input.depot, outDir, input.os, account);
+    const args = buildDepotArgs(input.appId, input.depot, outDir, input.os, account, input.fileList);
     recent.length = 0;
     step = undefined;
     try {

@@ -12,6 +12,7 @@ import type { Channel, DepotStepName } from "@shared/types";
 import { getInstanceInspector } from "../instances/services.js";
 import DirsManager from "../core/dirs.js";
 import { cancelSync, runSync } from "./sync-registry.js";
+import { readDepotFileList } from "../instances/install/depot/depot-filelist.js";
 import { writeGameSourceDir } from "../instances/install/game-source.js";
 import { DEPOT_DOWNLOADER_ASSETS, DEPOT_DOWNLOADER_VERSION } from "../instances/install/depot/depot-config.js";
 import { depotAssetFor, ensureDepotDownloader } from "../instances/install/depot/depot-tool.js";
@@ -62,6 +63,8 @@ export default function registerInstanceDepotIpc(): void {
         depot: entry.depot as NonNullable<typeof entry.depot>,
         installDir: locations.installDir,
         os: depotOsOf(process.platform),
+        // Mise à jour par différence : seuls les fichiers dont le hash en ligne diffère de l'installé
+        fileList: readDepotFileList(locations.installDir),
         signal,
         onLine: (line) => send({ line }),
         onPercent: (percent) => send({ percent }),
