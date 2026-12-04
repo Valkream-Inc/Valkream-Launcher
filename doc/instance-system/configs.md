@@ -152,7 +152,7 @@ Les fichiers doivent être réparables un par un ? → hash_url
 Sinon                                        → zip_url
 ```
 
-## 5. Les canaux : stable, beta, alpha
+## 5. Les canaux : stable, beta, alpha, old
 
 `index.config.json` (fichier 3) pointe un `latest*.yml` **par canal** :
 
@@ -160,12 +160,14 @@ Sinon                                        → zip_url
 "channels": {
   "stable": "/games/Valheim-Valkream-v2/latest.yml",
   "beta":   "/games/Valheim-Valkream-v2/latest.beta.yml",
-  "alpha":  "/games/Valheim-Valkream-v2/latest.alpha.yml"
+  "alpha":  "/games/Valheim-Valkream-v2/latest.alpha.yml",
+  "old":    "/games/Valheim-Valkream-v2/latest.old.yml"
 }
 ```
 
 - Chaque canal a **sa propre installation** sur le disque : tester la beta ne touche jamais le jeu stable.
 - `stable` est toujours proposé ; `beta` et `alpha` seulement si le joueur active « Afficher les canaux de test ».
+- `old` (anciennes versions archivées) est présenté à part, sous les jeux actuels, et affiché par défaut ; le joueur peut le masquer (« Afficher les anciennes versions », onglet Launcher). Il ne dépend pas des canaux de test.
 - Un canal absent d'`index.config.json` n'existe pas. Un jeu **sans `stable`** n'apparaît que si les tests sont activés.
 - Workflow type : modifier `latest.beta.yml` → tester → copier dans `latest.yml`.
 

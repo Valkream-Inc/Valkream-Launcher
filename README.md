@@ -76,6 +76,7 @@ Un jeu = une **instance**, décrite par trois couches : config **main** (chemins
 | `stable` | toujours | version publique |
 | `beta` | si « Afficher les canaux de test » est actif (onglet Dev) | tests publics |
 | `alpha` | si « Afficher les canaux de test » est actif | tests internes |
+| `old` | par défaut (réglage « Afficher les anciennes versions », onglet Launcher) | anciennes versions archivées, présentées à part sous les jeux actuels |
 
 - **Déclaration** : l'`index.config.json` de chaque jeu liste ses canaux, un `latest` par canal :
   ```json
@@ -84,9 +85,9 @@ Un jeu = une **instance**, décrite par trois couches : config **main** (chemins
     "beta": "/games/MonJeu/latest.beta.yml"
   }
   ```
-  Un canal absent n'est pas proposé pour ce jeu. Toute autre clé du remote peut aussi varier par canal (`{ stable: …, beta: … }`).
+  Un canal absent n'est pas proposé pour ce jeu. `old` se déclare comme les autres (`"old": "/games/MonJeu/latest.old.yml"`) ; il est indépendant des canaux de test. Toute autre clé du remote peut aussi varier par canal (`{ stable: …, beta: … }`).
 - **Installations indépendantes** : `instances/<jeu>/<canal>/` ; réglages, état, mods, sauvegarde de retour en arrière et désinstallation sont propres à chaque canal. Passer de `stable` à `beta` ne touche pas à l'autre installation.
-- **Changer de canal** : sélecteur sur la page du jeu (visible si plusieurs canaux sont disponibles). Sans `stable` pour aucun jeu, les `beta` sont proposées d'office (sinon la première page serait vide).
+- **Changer de canal** : le choix du jeu affiche une carte par canal proposé (les cartes beta / alpha ont un contour pointillé et une pastille) ; changer de canal ne recharge jamais le jeu stable. Sans `stable` pour aucun jeu, les `beta` sont proposées d'office (sinon la première page serait vide).
 - **Publier** : onglet Tools → **Publier** prépare un `latest.<canal>.yml` (hash, version, liens vérifiés) ; on valide d'abord sur `beta`, puis on reporte sur `stable`.
 - **Canal retiré** : une installation existante devient « obsolète » (listée, lançable, désinstallable).
 
