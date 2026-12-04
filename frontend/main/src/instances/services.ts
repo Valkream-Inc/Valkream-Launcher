@@ -60,6 +60,7 @@ export const getInstanceInspector = (): InstanceInspector => {
     resolver: getResolver(),
     platform: platform(),
     rootPath: () => DirsManager.gamesRoot(),
+    reportTtlMs: 10_000,
   });
   return inspector;
 };

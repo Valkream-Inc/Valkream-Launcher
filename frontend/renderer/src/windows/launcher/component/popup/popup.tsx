@@ -27,10 +27,14 @@ const releaseFocus = (opening: boolean): void => {
 const Popup = (props: PopupProps) => {
   const { theme } = useTheme();
   const wasOpen = useRef(false);
+  // Jamais ouvert : rien à monter (les popups de l'accueil se re-rendent à chaque progression de téléchargement)
+  const everOpened = useRef(false);
+  if (props.open) everOpened.current = true;
   if (props.open !== wasOpen.current) {
     releaseFocus(props.open);
     wasOpen.current = props.open;
   }
+  if (!everOpened.current) return null;
   if (theme === "futuristic") return <FuturisticPopup {...props} />;
   if (theme === "old") return <OldPopup {...props} />;
   return <ModernPopup {...props} />;

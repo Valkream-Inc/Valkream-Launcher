@@ -154,6 +154,7 @@ export class InstanceInstaller {
     { onProgress, signal, repair = false }: SyncOptions = {},
   ): Promise<InstanceSyncResult> {
     const { inspector, resolver, platform, io } = this.options;
+    inspector.invalidate(id);
     const providers = this.options.providers ?? DEFAULT_PROVIDERS;
 
     const loaded = await inspector.load(id, channel);
@@ -585,6 +586,7 @@ export class InstanceInstaller {
       transfers.setPaused(false);
     }
 
+    inspector.invalidate(id);
     result.works = (await inspector.report(id, channel)).summary.works;
     return result;
   }

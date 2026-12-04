@@ -8,6 +8,7 @@
  */
 
 import fs from "fs";
+import path from "path";
 
 import type {
   ChangelogIndex,
@@ -28,7 +29,7 @@ import type { VariantContext } from "../remote/variants.js";
 import type { InstanceMainConfig } from "../instances.types.js";
 import { entryDirectory, installLocations, type InstallLocations } from "./instance-paths.js";
 import { loadRemoteIndex } from "../remote/InstanceRegistry.js";
-import { readInstallState, readInstanceSettings } from "../install/state/install-store.js";
+import { readInstallState, readInstanceSettings, SETTINGS_FILE, STATE_FILE } from "../install/state/install-store.js";
 import { HashCache } from "../install/files/hash-cache.js";
 import { verifyManifest, type Manifest } from "../install/state/manifest.js";
 import type { ParamResolver } from "../remote/ParamResolver.js";
@@ -45,6 +46,8 @@ export interface InspectorOptions {
   platform: GamePlatform;
   /** Racine des données du launcher (`<racine>/instances/<id>/<canal>`). */
   rootPath: () => string;
+  /** Durée de réutilisation d'un rapport (ms, 0 = désactivé) tant que l'état et les réglages n'ont pas changé. */
+  reportTtlMs?: number;
 }
 
 /** Ce que le remote déclare pour une installation, avant comparaison au disque. */
@@ -66,8 +69,30 @@ export interface LoadedInstance {
 
 export const TIERS: readonly ReleaseTier[] = RELEASE_TIERS;
 
+/** Fichiers dont un changement invalide un rapport gardé en cache (état d'installation et réglages). */
+const fingerprintOf = (installDir: string): string =>
+  [STATE_FILE, SETTINGS_FILE]
+    .map((name) => {
+      const stat = fs.statSync(path.join(installDir, name), { throwIfNoEntry: false });
+      return stat ? `${stat.size}:${stat.mtimeMs}` : "-";
+    })
+    .join("|");
+
+interface CachedReport {
+  at: number;
+  fingerprint: string;
+  value: Promise<InstanceReport>;
+}
+
 export class InstanceInspector {
+  private readonly reports = new Map<string, CachedReport>();
+
   constructor(private readonly options: InspectorOptions) {}
+
+  /** Oublie les rapports gardés (tous, ou ceux d'une instance) : à appeler après une opération sur l'installation. */
+  invalidate(id?: string): void {
+    for (const key of [...this.reports.keys()]) if (id === undefined || key.startsWith(`${id}|`)) this.reports.delete(key);
+  }
 
   /** Charge ce que le remote déclare pour un canal (index, latest.yml, mods, contributeurs). */
   async load(id: string, channel: Channel): Promise<LoadedInstance> {
@@ -131,10 +156,35 @@ export class InstanceInspector {
     return loaded;
   }
 
+  /**
+   * Rapport d'une instance. Avec `reportTtlMs` (> 0), un rapport récent est réutilisé tant que l'état d'installation
+   * et les réglages n'ont pas changé (et partagé entre appels simultanés) ; `verify` / `fresh` relisent toujours le disque.
+   */
   async report(
     id: string,
     channel: Channel,
     { verify = false, fresh = false }: { verify?: boolean; fresh?: boolean } = {},
+  ): Promise<InstanceReport> {
+    const ttl = this.options.reportTtlMs ?? 0;
+    if (ttl <= 0 || verify || fresh) return this.buildReport(id, channel, { verify, fresh });
+    const key = `${id}|${channel}`;
+    const config = this.options.configs.find((item) => item.id === id);
+    const installDir = config ? installLocations(this.options.rootPath(), config, channel, this.options.platform).installDir : "";
+    const fingerprint = fingerprintOf(installDir);
+    const cached = this.reports.get(key);
+    if (cached && cached.fingerprint === fingerprint && Date.now() - cached.at < ttl) return structuredClone(await cached.value);
+    const value = this.buildReport(id, channel, {});
+    const entry: CachedReport = { at: Date.now(), fingerprint, value };
+    this.reports.set(key, entry);
+    // Une erreur n'est pas gardée ; le rapport rendu est une copie (les appelants peuvent le modifier)
+    value.catch(() => this.reports.get(key) === entry && this.reports.delete(key));
+    return structuredClone(await value);
+  }
+
+  private async buildReport(
+    id: string,
+    channel: Channel,
+    { verify = false, fresh = false }: { verify?: boolean; fresh?: boolean },
   ): Promise<InstanceReport> {
     const loaded = await this.load(id, channel);
     const { config, locations, release, releaseErrors } = loaded;

@@ -227,6 +227,27 @@ describe("InstanceInstaller", () => {
     assert.equal(read("stable", "game/config/new.cfg"), "n");
   });
 
+  it("cache du rapport : réutilisé tant que l'état est inchangé, invalidé par invalidate()", async () => {
+    const remote = baseRemote() as Record<string, any>;
+    const world = makeWorld(remote, files);
+    let reads = 0;
+    const getYaml = world.resolver.getYaml.bind(world.resolver);
+    world.resolver.getYaml = (async (...args: Parameters<typeof getYaml>) => (reads++, getYaml(...args))) as typeof getYaml;
+    const inspector = new InstanceInspector({ configs: [config], resolver: world.resolver, platform: "win32", rootPath: () => root, reportTtlMs: 60_000 });
+
+    const first = await inspector.report("g", "stable");
+    first.errors.push("modifié par l'appelant");
+    const afterFirst = reads;
+    assert.ok(afterFirst > 0);
+    const second = await inspector.report("g", "stable");
+    assert.equal(reads, afterFirst, "aucune relecture du remote");
+    assert.ok(!second.errors.includes("modifié par l'appelant"), "le rapport rendu est une copie");
+
+    inspector.invalidate("g");
+    await inspector.report("g", "stable");
+    assert.ok(reads > afterFirst, "après invalidate : recalculé");
+  });
+
   it("launch only : rien n'est téléchargé, jeu toujours installé, à jour et jouable", async () => {
     const launchOnly = { ...config, launchOnly: true, steamAppId: 5 };
     const world = makeWorld({ "/index.json": index({}) }, {});

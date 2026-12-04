@@ -8,7 +8,8 @@
 import { spawn } from "child_process";
 import fs from "fs";
 import { BrowserWindow, dialog, ipcMain, shell } from "electron";
-import type { Channel, InstanceSettingValue } from "@shared/types";
+import type { Channel, InstanceSettingValue, InstanceSyncProgress } from "@shared/types";
+import { throttleProgress } from "../lib/async/throttle-progress.js";
 import { readInstallLog } from "../instances/install/state/install-log.js";
 import { readInstanceSettings, writeInstanceSetting } from "../instances/install/state/install-store.js";
 import { describeLaunchPlan, planLaunch } from "../instances/local/launch/launch.js";
@@ -68,15 +69,24 @@ const InstanceIpcHandlers = (): void => {
   ipcMain.handle("instances:sync", (event, id: string, channel: Channel, options?: { repair?: boolean }) => {
     assertNotMoving();
     const { locations } = resolve(id, channel);
+    // ≈ 5 événements par seconde : un changement d'étape / d'entrée / de message passe tout de suite
+    const progress = throttleProgress<InstanceSyncProgress>(
+      (item) => {
+        if (!event.sender.isDestroyed()) event.sender.send("instances:progress", item);
+      },
+      (item) => `${item.entry ?? ""}|${item.step}|${item.messageKey ?? item.message ?? ""}`,
+    );
     return runSync(locations.installDir, (signal) =>
       getInstanceInstaller().sync(id, channel, {
         repair: options?.repair === true,
         signal,
-        onProgress: (progress) => {
-          if (!event.sender.isDestroyed()) event.sender.send("instances:progress", progress);
-        },
+        onProgress: progress.push,
       })
-    ).finally(() => getInstanceInfos().invalidate());
+    ).finally(() => {
+      progress.flush();
+      getInstanceInfos().invalidate();
+      getInstanceInspector().invalidate();
+    });
   });
 
   // Journal d'installation du canal (texte), pour le support.

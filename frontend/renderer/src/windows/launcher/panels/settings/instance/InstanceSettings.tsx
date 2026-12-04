@@ -8,7 +8,7 @@
  */
 
 import { Button, Typography } from "@mui/material";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, lazy, Suspense, useEffect, useState } from "react";
 
 import type { InstanceId } from "@shared/types";
 
@@ -54,16 +54,18 @@ import type { InstanceSettingValues } from "../settings-list/instance/instance-s
 import Instance_ToggleLaunchSteam from "../settings-list/instance/instance-toggle-launch-steam";
 import type { GameSettingsProps } from "../settings.types";
 import InstanceContributorsTab from "./InstanceContributorsTab";
-import InstanceDebugTab from "./InstanceDebugTab";
 import InstanceHelpTab from "./InstanceHelpTab";
 import InstanceModsTab from "./InstanceModsTab";
-import InstanceToolsTab from "./InstanceToolsTab";
 import RollbackSection from "./RollbackSection";
 import { useInstanceReport } from "./use-instance-report";
 
 interface Props extends GameSettingsProps {
   instanceId: InstanceId;
 }
+
+// Onglets réservés aux admins : chargés à la demande (allège le démarrage du launcher)
+const InstanceDebugTab = lazy(() => import("./InstanceDebugTab"));
+const InstanceToolsTab = lazy(() => import("./InstanceToolsTab"));
 
 export default function InstanceSettings({
   instanceId,
@@ -403,20 +405,26 @@ export default function InstanceSettings({
       </SettingsTab>
 
       <SettingsTab id="tools" activeTab={activeTab}>
-        <InstanceToolsTab />
+        {activeTab === "tools" && (
+          <Suspense fallback={<Typography>{t("common.loading")}</Typography>}>
+            <InstanceToolsTab />
+          </Suspense>
+        )}
       </SettingsTab>
 
       {/* Debug : diagnostic de l'installation (rapport, tableaux, journal) */}
       <SettingsTab id="debug" activeTab={activeTab}>
         {!report && loading && <Typography>{t("common.loading")}</Typography>}
-        {report && (
-          <InstanceDebugTab
-            report={report}
-            debugContent={renderConfig.debugContent}
-            loading={loading}
-            onReload={reload}
-            changeTab={changeTab}
-          />
+        {report && activeTab === "debug" && (
+          <Suspense fallback={<Typography>{t("common.loading")}</Typography>}>
+            <InstanceDebugTab
+              report={report}
+              debugContent={renderConfig.debugContent}
+              loading={loading}
+              onReload={reload}
+              changeTab={changeTab}
+            />
+          </Suspense>
         )}
       </SettingsTab>
     </>

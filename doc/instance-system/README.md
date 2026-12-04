@@ -156,6 +156,13 @@ Ce document n'est pas un avis juridique : le contrat d'abonné Steam et les cond
 - **Atomique par entrée** : chaque provider (`zip_url`, `hash_url`, Thunderstore) télécharge, vérifie et extrait d'abord dans `.tmp/<entrée>.stage`. Ce n'est qu'une fois tout prêt que `gameFolderToRemove` est appliqué et que les fichiers sont basculés dans le dossier du jeu par renommages (`install/files/staging.ts`). Une erreur, une annulation ou un hash invalide pendant la préparation laisse l'installation exactement dans son état précédent. La bascule elle-même (quelques renommages) écrit un journal (`<entrée>.stage.commit.json` dans `.tmp`) : après une coupure à cet instant, le démarrage de la synchronisation suivante termine la bascule avant de nettoyer `.tmp` (`resumeInterruptedCommits`). L'espace disque temporaire nécessaire est celui des fichiers à mettre à jour (ou de l'archive et de son extraction).
 - **Reprise HTTP** : un téléchargement interrompu (annulation, coupure, fermeture du launcher) est repris à la synchronisation suivante (`Range` + `If-Range`), à condition que l'URL soit la même et que le serveur annonce un `ETag` ou `Last-Modified` inchangé ; sinon il repart de zéro. Les partiels sont gardés 7 jours dans `.tmp` (`*.zip`, `*.part`, `*.meta`) et supprimés dès qu'une synchronisation réussit.
 
+## Performances
+
+- **Hash** : `verifyManifest` / `scanManifest` hashent 2 à 4 fichiers en parallèle (`lib/async/map-limit.ts`, résultat dans l'ordre du manifeste) ; `HashCache` saute les fichiers dont taille et date n'ont pas changé.
+- **Rapport** : `InstanceInspector` réutilise un rapport 10 s (`reportTtlMs`) tant que `instance.state.json` et `instance.settings.json` n'ont pas changé ; `invalidate(id)` après synchronisation, désinstallation, retour en arrière. `verify` / `fresh` relisent toujours le disque.
+- **Progression** : `instances:progress` est limité à ≈ 5 événements/s (`lib/async/throttle-progress.ts`) ; un changement d'étape, d'entrée ou de message passe tout de suite.
+- **Interface** : onglets Debug et Tools chargés à la demande (`React.lazy`) ; les popups jamais ouverts ne sont pas montés.
+
 ## Jeu « launch only »
 
 Config main avec `launchOnly: true` et `steamAppId` : rien n'est téléchargé en local, le launcher ne fait que lancer le jeu Steam (`steam://rungameid/<appId>`) et l'afficher dans la palette de jeux Valkream (serveur, événement, maintenance, mods et contributeurs de l'`index.config.json`, qui n'a besoin que de `enabled`). Pas de `latest.yml` ni d'`entryPaths`, jeu toujours « installé » et à jour, synchronisation sans effet, pas de réglages propres (ni réparation, ni désinstallation, ni retour en arrière).

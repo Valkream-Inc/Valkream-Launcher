@@ -9,7 +9,7 @@ import fs from "fs";
 import path from "path";
 import { ipcMain } from "electron";
 import type { Channel } from "@shared/types";
-import { getInstanceInfos } from "../instances/services.js";
+import { getInstanceInfos, getInstanceInspector } from "../instances/services.js";
 import { instanceRootPath } from "../lib/fs/paths.js";
 import { removeTreeWithProgress } from "../lib/fs/remove-progress.js";
 import DirsManager from "../core/dirs.js";
@@ -46,6 +46,7 @@ export default function registerInstanceUninstallIpc(): void {
     if (!fs.existsSync(installDir)) throw new Error("err.notInstalled");
     await removeWithProgress(event.sender, id, channel, installDir);
     getInstanceInfos().invalidate();
+    getInstanceInspector().invalidate();
     // Dossier du jeu vidé : retiré aussi (jamais s'il reste un autre canal)
     const gameDir = path.dirname(installDir);
     try {
@@ -63,5 +64,6 @@ export default function registerInstanceUninstallIpc(): void {
     // Un seul canal est supprimé : l'autre (stable/beta) n'est jamais touché.
     await removeWithProgress(event.sender, id, channel, locations.installDir);
     getInstanceInfos().invalidate();
+    getInstanceInspector().invalidate();
   });
 }

@@ -10,7 +10,7 @@ import type { Channel, RollbackState } from "@shared/types";
 
 import { readInstallState } from "../instances/install/state/install-store.js";
 import { listRollbacks, restoreEntry, unpinEntry } from "../instances/install/files/rollback.js";
-import { getInstanceInfos } from "../instances/services.js";
+import { getInstanceInfos, getInstanceInspector } from "../instances/services.js";
 import { LocalizedError } from "../lib/errors/localized-error.js";
 import { assertIdle, assertNotMoving, resolve } from "./instance-ipc-common.js";
 
@@ -49,6 +49,7 @@ export default function registerInstanceRollbackIpc(): void {
     assertIdle(locations.installDir); // jamais pendant une installation ou une vérification
     restoreEntry(locations.installDir, entryName(entry));
     getInstanceInfos().invalidate();
+    getInstanceInspector().invalidate();
   });
 
   ipcMain.handle("instances:rollback-unpin", (_event, id: string, channel: Channel, entry: unknown) => {
@@ -57,5 +58,6 @@ export default function registerInstanceRollbackIpc(): void {
     assertIdle(locations.installDir);
     unpinEntry(locations.installDir, entryName(entry));
     getInstanceInfos().invalidate();
+    getInstanceInspector().invalidate();
   });
 }
