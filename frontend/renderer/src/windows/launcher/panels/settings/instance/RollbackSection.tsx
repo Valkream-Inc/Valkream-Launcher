@@ -6,7 +6,7 @@
  * liste les mises à jour annulables, puis les entrées remises en arrière (« Mettre à jour quand même »).
  */
 
-import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Stack, Typography } from "@mui/material";
+import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from "@mui/material";
 import { enqueueSnackbar } from "notistack";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -81,11 +81,7 @@ export default function RollbackSection({ id, channel, onChanged }: Props) {
       <Dialog open={confirm !== null} onClose={() => setConfirm(null)}>
         <DialogTitle>{t("rollback.confirmTitle")}</DialogTitle>
         <DialogContent>
-          <DialogContentText component="div">
-            <Stack gap={1}>
-              <Typography>{t("rollback.confirmText", { entry: confirm ?? "" })}</Typography>
-            </Stack>
-          </DialogContentText>
+          <DialogContentText>{t("rollback.confirmText", { entry: confirm ?? "" })}</DialogContentText>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setConfirm(null)}>{t("rollback.cancel")}</Button>
