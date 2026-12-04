@@ -28,18 +28,42 @@ describe("dev-tools", () => {
   it("prend la version la plus récente (tri numérique)", () => {
     install("abc", "6.9.0_0");
     const latest = install("abc", "6.10.1_0");
-    assert.equal(findExtensionDir([root], "abc"), latest);
+    assert.equal(findExtensionDir([root], ["abc"]), latest);
   });
-  it("cherche dans plusieurs navigateurs et renvoie undefined si absente", () => {
+
+  it("cherche dans plusieurs navigateurs et plusieurs IDs, renvoie undefined si absente", () => {
     const other = path.join(root, "autre");
-    assert.equal(findExtensionDir([other, root], "abc"), undefined);
-    const dir = install("abc", "1.0.0_0");
-    assert.equal(findExtensionDir([other, root], "abc"), dir);
+    assert.equal(findExtensionDir([other, root], ["abc", "def"]), undefined);
+    const dir = install("def", "1.0.0_0");
+    assert.equal(findExtensionDir([other, root], ["abc", "def"]), dir);
   });
-  it("liste les dossiers d'extensions selon la plateforme", () => {
-    const win = extensionRoots("win32", { LOCALAPPDATA: "C:\\L" }, "C:\\U");
-    assert.ok(win[0].includes("Chrome") && win[0].endsWith("Extensions"));
-    assert.ok(extensionRoots("linux", {}, "/home/x")[0].includes(".config"));
-    assert.ok(extensionRoots("darwin", {}, "/Users/x")[0].includes("Application Support"));
+
+  it("liste les dossiers d'extensions selon la plateforme (incluant Opera)", () => {
+    const win = extensionRoots(
+      "win32",
+      { LOCALAPPDATA: "C:\\L", APPDATA: "C:\\R" },
+      "C:\\U",
+    );
+    assert.ok(
+      win.some((p) => p.includes("Chrome") && p.endsWith("Extensions")),
+    );
+    assert.ok(
+      win.some((p) => p.includes("Opera Stable") && p.startsWith("C:\\R")),
+    );
+    assert.ok(
+      win.some((p) => p.includes("Opera GX Stable") && p.startsWith("C:\\R")),
+    );
+
+    const linux = extensionRoots("linux", {}, "/home/x");
+    assert.ok(linux.some((p) => p.includes(".config") && p.includes("opera")));
+
+    const mac = extensionRoots("darwin", {}, "/Users/x");
+    assert.ok(
+      mac.some(
+        (p) =>
+          p.includes("Application Support") &&
+          p.includes("com.operasoftware.Opera"),
+      ),
+    );
   });
 });
