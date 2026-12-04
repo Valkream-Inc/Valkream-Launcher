@@ -1,0 +1,152 @@
+/**
+ * @author Valkream Team
+ * @license MIT-NC
+ *
+ * Assistant de mise à jour (onglet Tools) : édition d'un latest.yml, lecture des fichiers du jeu en ligne,
+ * archive zip d'un dossier et enregistrement de toute l'arborescence modifiée dans un dossier choisi.
+ */
+
+import { dialog, ipcMain } from "electron";
+import fs from "fs";
+import os from "os";
+import path from "path";
+
+import type {
+  Channel,
+  EditOp,
+  LatestEditRequest,
+  LatestEditResult,
+  OutputFile,
+  RemoteGameFiles,
+  RemoteTextFile,
+  ZipSummary,
+} from "@shared/types";
+
+import { LocalizedError } from "../lib/errors/localized-error.js";
+import { zipFolder } from "../lib/archive/zip-writer.js";
+import { matchesAny } from "../lib/format/patterns.js";
+import { isObject } from "../lib/format/guards.js";
+import { resolveInside } from "../lib/fs/paths.js";
+import { noCache } from "../core/constants.js";
+import { httpGetText } from "../lib/net/http.js";
+import instancesConfig from "../instances/instances.config.js";
+import { loadRemoteIndex } from "../instances/remote/InstanceRegistry.js";
+import { isFetchableLink } from "../instances/remote/link.js";
+import { resolveVariants } from "../instances/remote/variants.js";
+import { getParamResolver } from "../instances/services.js";
+import { applyOps, inspectLatest } from "../instances/tools/latest-editor.js";
+import { patterns, window } from "./tools-common.js";
+
+const CHANNELS: readonly string[] = ["stable", "beta", "alpha", "old"];
+const OP_KINDS = ["set", "add", "remove", "comment", "bump"];
+const MAX_TEXT_BYTES = 2 * 1024 * 1024;
+
+const isEditOp = (value: unknown): value is EditOp =>
+  isObject(value) && OP_KINDS.includes(String((value as { op?: unknown }).op));
+
+/** Texte d'un fichier du serveur, toujours relu en ligne (un admin veut l'état réel, pas le cache). */
+const fetchOnline = (link: string): Promise<string> => httpGetText(getParamResolver().urlOf(link), { noCache, timeout: 8000 });
+
+/** Valeur d'une option de l'index : lien (fichier à lire) ou donnée écrite dans l'index. */
+const readIndexFile = async (value: unknown, name: string, errors: string[]): Promise<RemoteTextFile | undefined> => {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value === "string" && isFetchableLink(value)) {
+    try {
+      return { link: value, text: await fetchOnline(value) };
+    } catch (error) {
+      errors.push(`${name} : ${error instanceof Error ? error.message : String(error)}`);
+      return undefined;
+    }
+  }
+  return { text: JSON.stringify(value, null, 2) };
+};
+
+const copyFolder = (from: string, to: string, ignore: readonly string[], prefix = ""): void => {
+  fs.mkdirSync(to, { recursive: true });
+  for (const item of fs.readdirSync(from, { withFileTypes: true })) {
+    const relative = prefix ? `${prefix}/${item.name}` : item.name;
+    if (matchesAny(relative, ignore)) continue;
+    if (item.isDirectory()) copyFolder(path.join(from, item.name), path.join(to, item.name), ignore, relative);
+    else if (item.isFile()) fs.copyFileSync(path.join(from, item.name), path.join(to, item.name));
+  }
+};
+
+export default function registerAdminUpdateIpc(): void {
+  let lastOutput: string | undefined;
+
+  // Applique des opérations sur le texte d'un latest.yml et renvoie le texte + le résumé (entrées, changements, alertes)
+  ipcMain.handle("tools:latest-edit", (_event, request: unknown): LatestEditResult => {
+    const { original, text, ops } = (request ?? {}) as Partial<LatestEditRequest>;
+    if (typeof original !== "string" || typeof text !== "string" || !Array.isArray(ops) || !ops.every(isEditOp))
+      throw new LocalizedError("err.invalidRequest", {});
+    if (text.length > MAX_TEXT_BYTES || original.length > MAX_TEXT_BYTES) throw new LocalizedError("err.fileTooLarge", { max: MAX_TEXT_BYTES });
+    const next = ops.length > 0 ? applyOps(original, text, ops) : text;
+    return { text: next, view: inspectLatest(original, next) };
+  });
+
+  // Fichiers en ligne d'un jeu pour un canal : latest, événement, maintenance, notes de version
+  ipcMain.handle("tools:remote-game", async (_event, id: unknown, channel: unknown): Promise<RemoteGameFiles> => {
+    const config = instancesConfig.find((item) => item.id === id);
+    if (!config || typeof channel !== "string" || !CHANNELS.includes(channel)) throw new LocalizedError("err.invalidRequest", {});
+    const load = await loadRemoteIndex(getParamResolver(), config.indexUrl, config.id);
+    if (load.kind !== "ok") throw new Error(load.errors.join(" ; "));
+    const { index } = load;
+    const errors: string[] = [];
+    const context = { channel: channel as Channel };
+    const channels = Object.fromEntries(Object.entries(index.channels ?? {}).filter(([, link]) => typeof link === "string")) as Record<string, string>;
+    const latestLink = channels[channel];
+    const [latest, event, maintenance, changelog] = await Promise.all([
+      latestLink ? readIndexFile(latestLink, "latest", errors) : undefined,
+      readIndexFile(resolveVariants(index.event, context), "event", errors),
+      readIndexFile(resolveVariants(index.maintenance, context), "maintenance", errors),
+      readIndexFile(resolveVariants(index.changelog, context), "changelog", errors),
+    ]);
+    return { id: config.id, indexLink: config.indexUrl, channels, latest, event, maintenance, changelog, errors };
+  });
+
+  // Texte d'un fichier du serveur (lien `/games/...` ou URL https)
+  ipcMain.handle("tools:fetch-text", async (_event, link: unknown): Promise<string> => {
+    if (typeof link !== "string" || !isFetchableLink(link)) throw new LocalizedError("err.invalidRequest", {});
+    return fetchOnline(link);
+  });
+
+  // Archive zip d'un dossier choisi (le `to_ignore` de l'entrée exclut des fichiers) : taille, nombre de fichiers, sha256
+  ipcMain.handle("tools:build-zip", async (_event, ignore: unknown): Promise<ZipSummary | null> => {
+    const picked = await dialog.showOpenDialog(window(), { properties: ["openDirectory"], title: "Dossier à mettre en archive" });
+    if (picked.canceled || !picked.filePaths[0]) return null;
+    const folder = picked.filePaths[0];
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "valkream-zip-")), `${path.basename(folder) || "archive"}.zip`);
+    return { folder, file, ...zipFolder(folder, file, patterns(ignore)) };
+  });
+
+  // Écrit les fichiers modifiés dans un dossier choisi, à leur place dans l'arborescence du serveur (`games/<id>/…`)
+  ipcMain.handle("tools:save-files", async (_event, files: unknown): Promise<{ directory: string; written: string[] } | null> => {
+    if (!Array.isArray(files) || files.length === 0) return null;
+    const picked = await dialog.showOpenDialog(window(), {
+      properties: ["openDirectory", "createDirectory"],
+      title: "Dossier de destination (ex : backend/public)",
+      defaultPath: lastOutput,
+    });
+    if (picked.canceled || !picked.filePaths[0]) return null;
+    const directory = picked.filePaths[0];
+    lastOutput = directory;
+    const written: string[] = [];
+    for (const raw of files as OutputFile[]) {
+      if (!isObject(raw) || typeof raw.path !== "string" || /(^|[\\/])\.\.([\\/]|$)/.test(raw.path))
+        throw new LocalizedError("err.saveUnsafePath", { path: String((raw as { path?: unknown })?.path) });
+      const destination = resolveInside(directory, raw.path);
+      if ("text" in raw && typeof raw.text === "string") {
+        fs.mkdirSync(path.dirname(destination), { recursive: true });
+        fs.writeFileSync(destination, raw.text);
+      } else if ("fromFile" in raw && typeof raw.fromFile === "string") {
+        fs.mkdirSync(path.dirname(destination), { recursive: true });
+        fs.copyFileSync(raw.fromFile, destination);
+      } else if ("fromFolder" in raw && typeof raw.fromFolder === "string") {
+        fs.rmSync(destination, { recursive: true, force: true });
+        copyFolder(raw.fromFolder, destination, patterns(raw.ignore));
+      } else continue;
+      written.push(raw.path);
+    }
+    return { directory, written };
+  });
+}

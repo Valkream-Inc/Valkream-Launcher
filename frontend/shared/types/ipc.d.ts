@@ -9,6 +9,11 @@
 import type { ActionResult } from "./common.js";
 import type {
   Channel,
+  LatestEditRequest,
+  LatestEditResult,
+  OutputFile,
+  RemoteGameFiles,
+  ZipSummary,
   InstanceId,
   InstanceInfos,
   InstanceReport,
@@ -107,6 +112,16 @@ export interface ElectronAPI {
   toolsSettingsImport(): Promise<{ applied: number; ignored: string[] } | null>;
   /** Compare deux `latest.yml` (texte + nom de fichier) : entrées ajoutées, retirées et champs modifiés. */
   toolsCompareReleases(a: { name: string; text: string }, b: { name: string; text: string }): Promise<ReleaseComparison>;
+  /** Assistant de mise à jour : applique des opérations sur un latest.yml (commentaires conservés) et résume les changements. */
+  toolsLatestEdit(request: LatestEditRequest): Promise<LatestEditResult>;
+  /** Fichiers en ligne d'un jeu pour un canal (latest, événement, maintenance, notes de version). */
+  toolsRemoteGame(id: InstanceId, channel: Channel): Promise<RemoteGameFiles>;
+  /** Texte d'un fichier du serveur (lien `/games/...` ou URL https). */
+  toolsFetchText(link: string): Promise<string>;
+  /** Archive zip d'un dossier choisi (`ignore` = motifs du `to_ignore`) : taille et sha256 ; `null` si annulé. */
+  toolsBuildZip(ignore: string[]): Promise<ZipSummary | null>;
+  /** Écrit les fichiers dans un dossier choisi, à leur place dans l'arborescence du serveur. */
+  toolsSaveFiles(files: OutputFile[]): Promise<{ directory: string; written: string[] } | null>;
   /** Vérifie que les liens de téléchargement d'un `latest.yml` (texte + nom de fichier) répondent. */
   toolsCheckLinks(file: { name: string; text: string }): Promise<ToolsLinkCheck[]>;
   /** Vérifie les versions d'une liste `Auteur-Nom-Version` (texte, JSON ou lien) contre Thunderstore / Hexium. */

@@ -1,0 +1,109 @@
+/**
+ * @author Valkream Team
+ * @license MIT-NC
+ *
+ * Assistant de mise à jour (onglet Tools) : types échangés entre le renderer et le main.
+ */
+
+export type BumpPart = "major" | "minor" | "patch";
+
+export type EditOp =
+  /** `yaml` = nouvelle valeur écrite en YAML ; absent = l'option est retirée. */
+  | { op: "set"; tier: string; entry: string; key: string; yaml?: string }
+  | { op: "add"; tier: string; entry: string; type: string; yaml?: string }
+  | { op: "remove"; tier: string; entry: string }
+  | { op: "comment"; tier: string; entry: string; commented: boolean }
+  /** Version racine + `buildDate` ; les entrées modifiées (et elles seules) montent d'un cran si leur version est en x.y.z ou un entier. */
+  | { op: "bump"; part: BumpPart; now: string };
+
+export interface EntryView {
+  tier: string;
+  entry: string;
+  type: string;
+  version: string;
+  hash?: string;
+  /** Modifiée, ajoutée par rapport au fichier d'origine. */
+  state: "same" | "changed" | "added";
+  /** Valeur de chaque option présente, écrite en YAML (prête à être éditée). */
+  yaml: Record<string, string>;
+}
+
+export interface CommentedEntry {
+  tier: string;
+  entry: string;
+  type?: string;
+}
+
+export interface LatestChange {
+  tier: string;
+  entry: string;
+  kind: "added" | "removed" | "changed";
+  /** Options modifiées (hors `version`). */
+  fields: string[];
+}
+
+export type LatestWarning =
+  | { code: "noChanges" }
+  | { code: "versionNotBumped" }
+  | { code: "entryVersionNotBumped"; entry: string }
+  | { code: "hashStale"; entry: string }
+  | { code: "hashMissing"; entry: string }
+  | { code: "commentedEntries"; count: number };
+
+export interface LatestView {
+  version: string;
+  buildDate?: string;
+  entries: EntryView[];
+  commented: CommentedEntry[];
+  changes: LatestChange[];
+  warnings: LatestWarning[];
+}
+
+/** Demande d'édition : le texte courant et l'original (pour le résumé), puis les opérations à appliquer. */
+export interface LatestEditRequest {
+  original: string;
+  text: string;
+  ops: EditOp[];
+}
+
+export interface LatestEditResult {
+  text: string;
+  view: LatestView;
+}
+
+/** Un fichier de l'arborescence du serveur (`games/<id>/…`), lu en ligne. */
+export interface RemoteTextFile {
+  /** Lien tel que déclaré dans l'index (`/games/<id>/config/event.json`), absent si la valeur est écrite dans l'index. */
+  link?: string;
+  text: string;
+}
+
+export interface RemoteGameFiles {
+  id: string;
+  /** Lien de l'index lui-même. */
+  indexLink: string;
+  /** Lien du `latest` de chaque canal déclaré. */
+  channels: Record<string, string>;
+  /** Fichiers du canal demandé (absents si non déclarés). */
+  latest?: RemoteTextFile;
+  event?: RemoteTextFile;
+  maintenance?: RemoteTextFile;
+  changelog?: RemoteTextFile;
+  /** Fichiers indiqués dans l'index mais illisibles : `nom : raison`. */
+  errors: string[];
+}
+
+/** Fichier à écrire dans l'arborescence choisie (`path` relatif, séparateur `/`, sans `..`). */
+export type OutputFile =
+  | { path: string; text: string }
+  | { path: string; fromFile: string }
+  | { path: string; fromFolder: string; ignore?: string[] };
+
+export interface ZipSummary {
+  folder: string;
+  /** Archive temporaire, à copier avec `fromFile`. */
+  file: string;
+  fileCount: number;
+  size: number;
+  sha256: string;
+}
