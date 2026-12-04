@@ -5,6 +5,7 @@
  * Onglet Tools (admin) : outils de préparation du remote, rangés par catégorie (un onglet chacune)
  * et présentés en étapes simples (1. source, 2. lancer avec une barre de progression, 3. résultat).
  * Un fichier par outil dans `tools/` :
+ * - Publier : assistant (hash, version, vérification des liens, enregistrement) ;
  * - Hash : dossier (`hash` du latest.yml + `hash.json`, export backend), fichier (manifeste ou archive) ;
  * - Publication : version Steam (DepotDownloader), incrémenter, comparer deux latest.yml ;
  * - Mods : liste Thunderstore (images, descriptions, liens), mises à jour d'un modpack ;
@@ -22,9 +23,11 @@ import HashFileTool from "./tools/HashFileTool";
 import HashFolderTool from "./tools/HashFolderTool";
 import ModsListTool from "./tools/ModsListTool";
 import ModUpdatesTool from "./tools/ModUpdatesTool";
+import PublishTool from "./tools/PublishTool";
 import SettingsTransferTool from "./tools/SettingsTransferTool";
 
 const CATEGORIES: { id: string; content: ReactNode }[] = [
+  { id: "publish", content: <PublishTool /> },
   {
     id: "hash",
     content: (

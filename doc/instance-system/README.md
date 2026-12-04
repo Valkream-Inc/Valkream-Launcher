@@ -287,6 +287,7 @@ La résolution des dépendances **transitives** Thunderstore reste désactivée 
 
 ## Onglet Tools (admin)
 
+- **Publier** (premier onglet) : assistant en 5 étapes sur un latest (ex : `latest.beta.yml`) : choix du fichier → hash d'un dossier écrit dans une entrée (répétable) → incrément de version (`bump-latest`) → vérification des liens (`tools:check-links` : HEAD sur chaque `content` du latest, relatifs résolus sur le serveur de fichiers ; `instances/tools/check-links.ts`) → enregistrement, avec l'ancien fichier daté en option. Rien n'est écrit avant la dernière étape ; enregistrer sans version incrémentée ou liens vérifiés reste possible mais signalé. Les fichiers listés par un `hash-folder` ne sont pas sondés un par un.
 - **Hash d'un dossier** : choix du dossier par dialogue, motifs `to_ignore` optionnels → `hash` du latest.yml, `hash.json` (copier / enregistrer), export `hash.json` + `hash/` prêt pour le backend. Même algorithme que `scripts/build-manifest.ts` (`instances/tools/hash-folder.ts`).
 - **Liste de mods depuis un manifest** : dépendances Thunderstore (une par ligne, tableau JSON ou lien) → `ModDisplay[]` avec image, description et lien (API Thunderstore), aperçu, copie / enregistrement pour `mods.config.json` (`instances/tools/mods-list.ts`).
 

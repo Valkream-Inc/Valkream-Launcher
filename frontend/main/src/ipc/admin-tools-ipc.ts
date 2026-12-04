@@ -20,6 +20,7 @@ import type {
   Settings,
   ToolsHashFileSummary,
   ToolsHashSummary,
+  ToolsLinkCheck,
 } from "@shared/types";
 
 import { baseUrl } from "../core/constants.js";
@@ -44,6 +45,7 @@ import {
 } from "../instances/tools/mods-list.js";
 import { checkModUpdates } from "../instances/tools/mod-updates.js";
 import { compareReleases } from "../instances/tools/compare-releases.js";
+import { checkLinks, collectLinks, httpProbe } from "../instances/tools/check-links.js";
 import { parseData } from "../lib/format/parse-data.js";
 import { httpGetText } from "../lib/net/http.js";
 import { patterns, window } from "./tools-common.js";
@@ -251,6 +253,14 @@ export default function registerAdminToolsIpc(): void {
       return compareReleases(await read(a), await read(b));
     },
   );
+
+  // Outil Publier : les liens de téléchargement d'un latest.yml répondent-ils ? (HEAD, quelques requêtes à la fois)
+  ipcMain.handle("tools:check-links", async (_event, file: unknown): Promise<ToolsLinkCheck[]> => {
+    const { name, text } = (file ?? {}) as { name?: unknown; text?: unknown };
+    if (typeof name !== "string" || typeof text !== "string" || text.length > MAX_TEXT_FILE_BYTES)
+      throw new LocalizedError("err.fileTooLarge", { max: MAX_TEXT_FILE_BYTES });
+    return checkLinks(collectLinks(await parseData(text, name)), baseUrl, httpProbe);
+  });
 
   // Export / import des réglages du launcher (sans la clé API) : toujours via une boîte de dialogue
   ipcMain.handle("tools:settings-export", async (): Promise<string | null> => {

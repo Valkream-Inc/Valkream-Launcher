@@ -576,6 +576,17 @@ export interface ToolsHashFileSummary {
   fileCount?: number;
 }
 
+/** Résultat de la vérification d'un lien d'un latest.yml (outil Publier). */
+export interface ToolsLinkCheck {
+  /** `palier.entrée` */
+  entry: string;
+  link: string;
+  url: string;
+  ok: boolean;
+  status?: number;
+  error?: string;
+}
+
 export interface ToolsHashSummary {
   folder: string;
   /** Hash d'entrée (`hash` du latest.yml). */

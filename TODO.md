@@ -25,4 +25,3 @@ Seules les tâches **ouvertes et réalisables en code** sont listées (tout ce q
 
 ### Pour les admins
 
-- [ ] (++) Onglet « Publier » : assistant qui calcule le hash, met à jour `latest.beta.yml`, incrémente la version et vérifie les liens avant publication.
