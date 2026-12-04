@@ -156,6 +156,14 @@ Ce document n'est pas un avis juridique : le contrat d'abonné Steam et les cond
 - **Atomique par entrée** : chaque provider (`zip_url`, `hash_url`, Thunderstore) télécharge, vérifie et extrait d'abord dans `.tmp/<entrée>.stage`. Ce n'est qu'une fois tout prêt que `gameFolderToRemove` est appliqué et que les fichiers sont basculés dans le dossier du jeu par renommages (`install/files/staging.ts`). Une erreur, une annulation ou un hash invalide pendant la préparation laisse l'installation exactement dans son état précédent. La bascule elle-même (quelques renommages) écrit un journal (`<entrée>.stage.commit.json` dans `.tmp`) : après une coupure à cet instant, le démarrage de la synchronisation suivante termine la bascule avant de nettoyer `.tmp` (`resumeInterruptedCommits`). L'espace disque temporaire nécessaire est celui des fichiers à mettre à jour (ou de l'archive et de son extraction).
 - **Reprise HTTP** : un téléchargement interrompu (annulation, coupure, fermeture du launcher) est repris à la synchronisation suivante (`Range` + `If-Range`), à condition que l'URL soit la même et que le serveur annonce un `ETag` ou `Last-Modified` inchangé ; sinon il repart de zéro. Les partiels sont gardés 7 jours dans `.tmp` (`*.zip`, `*.part`, `*.meta`) et supprimés dès qu'une synchronisation réussit.
 
+## Retour à la version précédente (rollback local)
+
+Quand une entrée est mise à jour (version ou hash différent, même dossier), les fichiers remplacés ou retirés sont déplacés (pas copiés) dans `<install>/.rollback/<entrée>/files`, avec un `rollback.json` (versions, fichiers remplacés / ajoutés). Seule la dernière mise à jour de chaque entrée est gardée. Aucune sauvegarde pour une première installation, une réparation ou un changement de dossier ; un échec ou une annulation remet les fichiers en place.
+
+- **Revenir en arrière** (Réglages → Jeu) : supprime les fichiers ajoutés, remet les fichiers remplacés, rétablit l'état installé, puis épingle l'entrée (`rolledBack`) : le remote propose encore la version quittée, mais l'entrée reste « à jour » tant qu'on ne change rien.
+- **Mettre à jour quand même** : retire l'épingle, l'entrée redevient « à mettre à jour ».
+- Code : `main/src/instances/install/files/rollback.ts`, IPC `getRollbackState` / `rollbackEntry` / `unpinEntry`, interface `RollbackSection.tsx`.
+
 ## Annulation, espace disque, journal
 
 - **Annulation** : le bouton « Annuler » de l'accueil interrompt la synchronisation du canal en cours (`cancelInstanceSync`). Une annulation n'est pas un échec : `InstanceSyncResult.cancelled` vaut `true` et l'entrée interrompue reprendra à la prochaine synchronisation.

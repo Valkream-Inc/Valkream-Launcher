@@ -19,7 +19,6 @@ import path from "path";
 import { HttpError, httpGetText } from "../../../lib/net/http.js";
 import { LocalizedError } from "../../../lib/errors/localized-error.js";
 import { resolveInside } from "../../../lib/fs/paths.js";
-import { commitStaged } from "../files/staging.js";
 import { createGlobalProgress } from "./global-progress.js";
 import type { Provider, Uninstaller } from "./types.js";
 
@@ -114,11 +113,9 @@ export const nexusProvider: Provider = async (context) => {
 
   beforeCommit();
   const owned = refs.map((ref) => ref.folder);
-  for (const folder of owned) fs.rmSync(resolveInside(entryDir, folder), { recursive: true, force: true });
-  commitStaged(stage, entryDir);
-  for (const folder of previousOwned.filter((item) => !owned.includes(item))) {
-    fs.rmSync(resolveInside(entryDir, folder), { recursive: true, force: true });
-  }
+  for (const folder of owned) context.discard(resolveInside(entryDir, folder));
+  context.commit(stage);
+  for (const folder of previousOwned.filter((item) => !owned.includes(item))) context.discard(resolveInside(entryDir, folder));
 
   const hash = createHash("sha256").update([...list].sort().join("\n")).digest("hex");
   return { hash: entry.hash ?? hash, owned };

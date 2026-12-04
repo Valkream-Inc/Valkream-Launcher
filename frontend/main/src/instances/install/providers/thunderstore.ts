@@ -16,7 +16,6 @@ import fs from "fs";
 import path from "path";
 
 import { resolveInside } from "../../../lib/fs/paths.js";
-import { commitStaged } from "../files/staging.js";
 import { createGlobalProgress } from "./global-progress.js";
 import type { Provider, ProviderContext, Uninstaller } from "./types.js";
 import { LocalizedError } from "../../../lib/errors/localized-error.js";
@@ -192,11 +191,9 @@ export const thunderstoreProvider: Provider = async (context) => {
   // Tout est prêt : bascule. Dossier du mod remplacé en entier (version propre, pas de résidus),
   // puis retrait des mods disparus depuis la dernière installation de CETTE entrée.
   beforeCommit();
-  for (const folder of owned) fs.rmSync(resolveInside(entryDir, folder), { recursive: true, force: true });
-  commitStaged(stage, entryDir);
-  for (const folder of previousOwned.filter((item) => !owned.includes(item))) {
-    fs.rmSync(resolveInside(entryDir, folder), { recursive: true, force: true });
-  }
+  for (const folder of owned) context.discard(resolveInside(entryDir, folder));
+  context.commit(stage);
+  for (const folder of previousOwned.filter((item) => !owned.includes(item))) context.discard(resolveInside(entryDir, folder));
 
   const hash = createHash("sha256").update([...list].sort().join("\n")).digest("hex");
   return { hash: entry.hash ?? hash, owned };

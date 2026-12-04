@@ -15,7 +15,8 @@
 import fs from "fs";
 import path from "path";
 
-const moveFile = (source: string, destination: string): void => {
+/** Déplace un fichier ou un dossier (écrase la destination) ; renommage, ou copie + suppression sur un autre disque. */
+export const moveFile = (source: string, destination: string): void => {
   fs.mkdirSync(path.dirname(destination), { recursive: true });
   fs.rmSync(destination, { recursive: true, force: true });
   try {
@@ -23,8 +24,8 @@ const moveFile = (source: string, destination: string): void => {
   } catch (error) {
     // Autre disque (EXDEV) ou fichier verrouillé : copie puis suppression de la source
     if ((error as NodeJS.ErrnoException).code === "ENOENT") throw error;
-    fs.copyFileSync(source, destination);
-    fs.rmSync(source, { force: true });
+    fs.cpSync(source, destination, { recursive: true });
+    fs.rmSync(source, { recursive: true, force: true });
   }
 };
 
@@ -39,17 +40,24 @@ const listFiles = (directory: string, prefix = ""): string[] =>
 export const COMMIT_JOURNAL_SUFFIX = ".commit.json";
 const journalOf = (stageDir: string): string => `${stageDir}${COMMIT_JOURNAL_SUFFIX}`;
 
+/** Sauvegarde de ce que la bascule remplace (voir `rollback.ts`) : appelé AVANT d'écrire chaque fichier. */
+export interface CommitBackup {
+  before(relative: string, destination: string): void;
+}
+
 /** Déplace tous les fichiers de `stageDir` vers `destDir` (écrase) puis supprime `stageDir`. */
 export const commitStaged = (
   stageDir: string,
   destDir: string,
   onFile?: (relative: string, destination: string) => void,
+  backup?: CommitBackup,
 ): void => {
   if (!fs.existsSync(stageDir)) return;
   const journal = journalOf(stageDir);
   fs.writeFileSync(journal, JSON.stringify({ destDir }));
   for (const relative of listFiles(stageDir)) {
     const destination = path.join(destDir, ...relative.split("/"));
+    backup?.before(relative, destination);
     moveFile(path.join(stageDir, ...relative.split("/")), destination);
     onFile?.(relative, destination);
   }

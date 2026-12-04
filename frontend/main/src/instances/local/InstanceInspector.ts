@@ -188,7 +188,7 @@ export class InstanceInspector {
 
         const row = buildRow(name, tier, entry, entryErrors, state.entries[name], settings);
 
-        if (verify && row.status === "up-to-date" && (entry?.type === "hash_url" || entry?.type === "steam_library" || entry?.type === "depot_steam")) {
+        if (verify && row.status === "up-to-date" && !row.rolledBack && (entry?.type === "hash_url" || entry?.type === "steam_library" || entry?.type === "depot_steam")) {
           await this.verifyEntry(row, entry, locations.installDir, hashes!, fresh, release);
         }
         report.entries.push(row);
@@ -263,12 +263,19 @@ export class InstanceInspector {
   }
 }
 
+/** L'entrée a été remise à sa version précédente et le remote propose toujours la version quittée. */
+const isRolledBack = (
+  installed: { rolledBack?: { version: string; hash?: string } },
+  declaredVersion: string,
+  declaredHash: string | undefined,
+): boolean => installed.rolledBack !== undefined && installed.rolledBack.version === declaredVersion && installed.rolledBack.hash === declaredHash;
+
 export const buildRow = (
   name: string,
   tier: ReleaseTier,
   entry: ReleaseEntry,
   entryErrors: string[],
-  installed: { version: string; hash?: string; path?: string } | undefined,
+  installed: { version: string; hash?: string; path?: string; rolledBack?: { version: string; hash?: string } } | undefined,
   settings: Record<string, InstanceSettingValue>,
 ): EntryReport => {
   const optionalSetting = entry?.optional?.setting;
@@ -280,6 +287,7 @@ export const buildRow = (
   else if (skipped && installed) status = "outdated"; // désactivée mais encore installée : à retirer
   else if (skipped) status = "skipped";
   else if (!installed) status = "not-installed";
+  else if (isRolledBack(installed, declaredVersion, entry?.hash)) status = "up-to-date"; // retour en arrière : version du remote non reproposée
   else if (
     installed.version !== declaredVersion ||
     // Dossier de l'entrée changé depuis l'installation : réinstallation (sinon rien ne bouge)
@@ -301,6 +309,7 @@ export const buildRow = (
     status,
     optionalSetting,
     pendingRemoval: skipped && installed ? true : undefined,
+    rolledBack: installed && isRolledBack(installed, declaredVersion, entry?.hash) ? true : undefined,
     preserved: resolvePreserved(
       Array.isArray(entry?.gameFolderToPreserve) ? entry.gameFolderToPreserve : undefined,
       installed?.version,

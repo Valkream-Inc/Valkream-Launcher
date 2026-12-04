@@ -9,6 +9,7 @@ import type { InstanceMainConfig } from "../instances.types.js";
 import { InstanceInspector } from "../local/InstanceInspector.js";
 import { InstanceInstaller } from "./InstanceInstaller.js";
 import { readInstallState, readInstanceSettings, writeInstallState, writeInstanceSetting } from "./state/install-store.js";
+import { listRollbacks, restoreEntry, unpinEntry } from "./files/rollback.js";
 import { readGameSourceDir, writeGameSourceDir } from "./game-source.js";
 import { manifestHash } from "./state/manifest.js";
 import { instanceRootPath } from "../../lib/fs/paths.js";
@@ -223,6 +224,74 @@ describe("InstanceInstaller", () => {
     assert.equal(read("stable", "game/config/client.cfg"), "perso-client"); // toujours conservé
     assert.equal(read("stable", "game/config/graphics.cfg"), "perso-gfx"); // installé en 1.0.0 : >=1.0.0
     assert.equal(read("stable", "game/config/new.cfg"), "n");
+  });
+
+  describe("retour à la version précédente (rollback local)", () => {
+    const v2Files = {
+      ...files,
+      "/cfg.zip": JSON.stringify({ "config/client.cfg": "client-v2", "config/new.cfg": "n-v2", "config/only-v2.cfg": "v2" }),
+    };
+    const remoteV2 = () => {
+      const remote = baseRemote() as Record<string, any>;
+      remote["/stable.yml"]["game-details"].cfg.version = "2.0.0";
+      return remote;
+    };
+    const updateToV2 = async () => {
+      await build(baseRemote(), files).installer.sync("g", "stable");
+      const updated = build(remoteV2(), v2Files);
+      await updated.installer.sync("g", "stable");
+      return updated;
+    };
+
+    it("une mise à jour garde de quoi revenir : fichiers remplacés et ajoutés notés", async () => {
+      await updateToV2();
+      const [record] = listRollbacks(dir("stable"));
+      assert.equal(record.entry, "cfg");
+      assert.equal(record.fromVersion, "1.0.0");
+      assert.equal(record.toVersion, "2.0.0");
+      assert.ok(record.added.includes("only-v2.cfg"));
+      assert.ok(record.replaced.includes("new.cfg"));
+    });
+
+    it("restaure les fichiers, l'état, et n'est pas reproposé (puis « mettre à jour quand même »)", async () => {
+      const { inspector } = await updateToV2();
+      assert.equal(read("stable", "game/config/new.cfg"), "n-v2");
+      assert.ok(fs.existsSync(path.join(dir("stable"), "game/config/only-v2.cfg")));
+
+      restoreEntry(dir("stable"), "cfg");
+      assert.equal(read("stable", "game/config/new.cfg"), "n");
+      assert.ok(!fs.existsSync(path.join(dir("stable"), "game/config/only-v2.cfg")), "fichier ajouté par la v2 supprimé");
+      assert.equal(readInstallState(dir("stable")).entries.cfg.version, "1.0.0");
+      assert.deepEqual(listRollbacks(dir("stable")), [], "sauvegarde consommée");
+
+      let report = await inspector.report("g", "stable");
+      const row = report.entries.find((entry) => entry.name === "cfg")!;
+      assert.equal(row.status, "up-to-date");
+      assert.equal(row.rolledBack, true);
+
+      unpinEntry(dir("stable"), "cfg");
+      report = await inspector.report("g", "stable");
+      assert.equal(report.entries.find((entry) => entry.name === "cfg")!.status, "outdated");
+    });
+
+    it("la mise à jour suivante remplace la sauvegarde ; une réparation n'en crée pas", async () => {
+      const { installer } = await updateToV2();
+      fs.rmSync(path.join(dir("stable"), "game/config/graphics.cfg"));
+      await installer.sync("g", "stable", { repair: true });
+      assert.equal(listRollbacks(dir("stable")).length, 1);
+      assert.equal(listRollbacks(dir("stable"))[0].toVersion, "2.0.0");
+
+      const remote = remoteV2() as Record<string, any>;
+      remote["/stable.yml"]["game-details"].cfg.version = "3.0.0";
+      await build(remote, v2Files).installer.sync("g", "stable");
+      const [record] = listRollbacks(dir("stable"));
+      assert.equal(record.fromVersion, "2.0.0");
+      assert.equal(record.toVersion, "3.0.0");
+    });
+
+    it("sans sauvegarde : message clair, rien n'est modifié", () => {
+      assert.throws(() => restoreEntry(dir("stable"), "cfg"), /aucune version précédente/);
+    });
   });
 
   it("config trop ancienne pour la règle `from` : écrasée par la nouvelle version", async () => {

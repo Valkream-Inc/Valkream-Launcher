@@ -12,7 +12,6 @@ import fs from "fs";
 import path from "path";
 
 import { shouldWriteFile } from "../files/preserve.js";
-import { commitStaged } from "../files/staging.js";
 import { fetchArchive } from "./archive.js";
 import type { Provider } from "./types.js";
 import { LocalizedError } from "../../../lib/errors/localized-error.js";
@@ -39,7 +38,7 @@ export const zipProvider: Provider = async (context) => {
 
   beforeCommit();
   fs.mkdirSync(entryDir, { recursive: true });
-  commitStaged(stage, entryDir);
+  context.commit(stage);
 
   return { hash: entry.hash };
 };

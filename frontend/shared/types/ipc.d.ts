@@ -12,6 +12,7 @@ import type {
   InstanceId,
   InstanceInfos,
   InstanceReport,
+  RollbackState,
   InstanceSettingValue,
   InstanceStatus,
   DeprecatedInstall,
@@ -118,6 +119,12 @@ export interface ElectronAPI {
   cancelInstanceSync(id: InstanceId, channel: Channel): Promise<void>;
   /** Pause / reprise des téléchargements en cours ; renvoie l'état de pause appliqué. */
   setTransfersPaused(paused: boolean): Promise<boolean>;
+  /** Retours en arrière possibles pour cette installation. */
+  getRollbackState(id: InstanceId, channel: Channel): Promise<RollbackState>;
+  /** Remet l'entrée à la version d'avant sa dernière mise à jour. */
+  rollbackEntry(id: InstanceId, channel: Channel, entry: string): Promise<void>;
+  /** « Mettre à jour quand même » : l'entrée redevient proposée en mise à jour. */
+  unpinEntry(id: InstanceId, channel: Channel, entry: string): Promise<void>;
   getTransfersPaused(): Promise<boolean>;
   /** Lit les notes de version publiées par lien (`https://…` ou `/…` du serveur de fichiers). */
   fetchChangelog(link: string): Promise<string>;

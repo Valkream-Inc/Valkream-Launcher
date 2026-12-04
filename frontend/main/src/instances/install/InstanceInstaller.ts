@@ -30,6 +30,8 @@ import {
 import { locateSteamGame, type SteamGame } from "../local/steam/steam-library.js";
 import type { ParamResolver } from "../remote/ParamResolver.js";
 import { removeWithPlan } from "./files/fs-ops.js";
+import { commitStaged } from "./files/staging.js";
+import { abandonEntryBackup, beginEntryBackup, clearRollbacks, type EntryBackup, finishEntryBackup } from "./files/rollback.js";
 import {
   clearGameSourceDir,
   DEPOT_DIR,
@@ -344,6 +346,7 @@ export class InstanceInstaller {
       );
 
       let index = 0;
+      let backup: EntryBackup | undefined;
       for (const item of todo) {
         if (signal?.aborted) {
           result.cancelled = true;
@@ -369,6 +372,7 @@ export class InstanceInstaller {
               previousOwned: state.entries[item.name]?.owned ?? [],
             });
             removeInstalledEntry(installDir, item.name);
+            clearRollbacks(installDir, item.name); // plus rien à restaurer pour une entrée retirée
             result.installed.push(item.name);
             emit({
               ...common,
@@ -393,12 +397,21 @@ export class InstanceInstaller {
             pathChanged ? undefined : previous?.version,
           );
 
+          // Mise à jour d'une entrée déjà installée (version ou hash différent, pas une réparation) : ce que la bascule
+          // remplace ou retire est mis de côté pour permettre le retour à la version précédente (rollback.ts).
+          const isUpdate =
+            previous !== undefined &&
+            !pathChanged &&
+            (previous.version !== String(item.entry.version) || previous.hash !== item.entry.hash);
+          backup = isUpdate ? beginEntryBackup(installDir, item.name, entryDir) : undefined;
+          const discard = (target: string) => (backup ? backup.discard(target) : fs.rmSync(target, { recursive: true, force: true }));
+
           // Rien n'est retiré ni écrit dans l'installation avant que tout soit prêt (voir staging.ts).
           let removed = false;
           const beforeCommit = () => {
             if (removed) return;
             removed = true;
-            removeWithPlan(entryDir, item.entry.gameFolderToRemove ?? [], plan);
+            removeWithPlan(entryDir, item.entry.gameFolderToRemove ?? [], plan, discard);
           };
 
           const provided = await provider({
@@ -455,6 +468,8 @@ export class InstanceInstaller {
               else clearDepotFileList(installDir);
             },
             beforeCommit,
+            commit: (stage, onFile) => commitStaged(stage, entryDir, onFile, backup),
+            discard,
             t,
             report: (step, message, transfer) =>
               emit({ ...common, step, message, transfer }),
@@ -476,9 +491,30 @@ export class InstanceInstaller {
             owned: provided.owned,
             path: item.entry.path,
           });
+          if (backup && previous) {
+            finishEntryBackup(installDir, item.name, backup, {
+              fromVersion: previous.version,
+              fromHash: previous.hash,
+              fromOwned: previous.owned,
+              fromPath: previous.path,
+              toVersion: String(item.entry.version),
+              toHash: item.entry.hash,
+              entryDir: path.relative(installDir, entryDir).split(path.sep).join("/"),
+            });
+            backup = undefined;
+          }
           result.installed.push(item.name);
           emit({ ...common, step: "done" });
         } catch (error) {
+          // Échec ou annulation : ce qui avait été mis de côté est remis, l'installation reste comme avant
+          if (backup) {
+            try {
+              abandonEntryBackup(installDir, item.name, backup, entryDirectory(installDir, item.entry.path));
+            } catch {
+              /* au pire la sauvegarde reste en .rollback, sans effet sur le jeu */
+            }
+            backup = undefined;
+          }
           // Annulation demandée : on s'arrête sans compter d'échec (l'entrée reprendra à la prochaine synchro).
           if (signal?.aborted) {
             result.cancelled = true;

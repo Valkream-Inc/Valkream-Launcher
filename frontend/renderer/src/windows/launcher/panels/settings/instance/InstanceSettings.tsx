@@ -58,6 +58,7 @@ import InstanceDebugTab from "./InstanceDebugTab";
 import InstanceHelpTab from "./InstanceHelpTab";
 import InstanceModsTab from "./InstanceModsTab";
 import InstanceToolsTab from "./InstanceToolsTab";
+import RollbackSection from "./RollbackSection";
 import { useInstanceReport } from "./use-instance-report";
 
 interface Props extends GameSettingsProps {
@@ -299,6 +300,7 @@ export default function InstanceSettings({
             </Button>
           </SettingsBox>
         )}
+        {!busy && <RollbackSection id={instanceId} channel={channel} onChanged={reload} />}
         <Instance_ToggleLaunchSteam
           {...settingProps}
           steamAppId={report?.steamAppId}

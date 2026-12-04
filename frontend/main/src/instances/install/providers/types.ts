@@ -105,6 +105,10 @@ export interface ProviderContext {
    * retire les dossiers `gameFolderToRemove`. Jusque-là, l'installation n'est pas touchée.
    */
   beforeCommit: () => void;
+  /** Bascule le dossier de préparation dans `entryDir` en gardant de quoi revenir en arrière (voir `rollback.ts`). */
+  commit: (stage: string, onFile?: (relative: string, destination: string) => void) => void;
+  /** Retire un fichier ou dossier de l'entrée en le gardant de côté (retour en arrière) ; chemin absolu dans `entryDir`. */
+  discard: (target: string) => void;
   report: (step: "download" | "extract" | "verify", message: string, transfer?: TransferProgress) => void;
 }
 

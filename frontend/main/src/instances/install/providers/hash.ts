@@ -35,7 +35,7 @@ import { copyFileWithProgress } from "../../../lib/fs/copy-progress.js";
 import { resolveInside } from "../../../lib/fs/paths.js";
 import { matchesAny, normalizeRelative } from "../../../lib/format/patterns.js";
 import { shouldWriteFile } from "../files/preserve.js";
-import { commitStaged, stageFile } from "../files/staging.js";
+import { stageFile } from "../files/staging.js";
 import { fetchArchive } from "./archive.js";
 import { createGlobalProgress } from "./global-progress.js";
 import { progressOf } from "../state/progress.js";
@@ -274,7 +274,7 @@ const createHashProvider = (source: "remote" | "steam" | "depot"): Provider => a
 
   // Tout est prêt et vérifié : bascule.
   beforeCommit();
-  commitStaged(stage, entryDir, (relative, destination) => {
+  context.commit(stage, (relative, destination) => {
     const expected = expectedByFile.get(relative);
     if (expected) hashes.remember(destination, expected);
   });

@@ -30,6 +30,7 @@ import { LocalizedError } from "../lib/errors/localized-error.js";
 import { transfers } from "../lib/net/transfer-control.js";
 import { assertNotMoving, resolve, listDeprecated } from "./instance-ipc-common.js";
 import registerInstanceDepotIpc from "./instance-depot-ipc.js";
+import registerInstanceRollbackIpc from "./instance-rollback-ipc.js";
 import registerInstanceUninstallIpc from "./instance-uninstall-ipc.js";
 
 const InstanceIpcHandlers = (): void => {
@@ -193,6 +194,7 @@ const InstanceIpcHandlers = (): void => {
   });
 
   registerInstanceDepotIpc();
+  registerInstanceRollbackIpc();
   registerInstanceUninstallIpc();
 };
 

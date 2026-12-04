@@ -301,6 +301,26 @@ export type EntryStatus =
   | "skipped"
   | "invalid";
 
+/** Retour en arrière possible (ou effectué) pour une entrée. */
+export interface RollbackInfo {
+  entry: string;
+  /** Version qui serait restaurée. */
+  fromVersion: string;
+  /** Version installée par la dernière mise à jour. */
+  toVersion: string;
+  createdAt: string;
+  /** Fichiers remplacés ou retirés / ajoutés par la mise à jour. */
+  replaced: number;
+  added: number;
+}
+
+export interface RollbackState {
+  /** Mises à jour que l'on peut annuler. */
+  available: RollbackInfo[];
+  /** Entrées déjà remises à leur version précédente (le remote propose encore la version quittée). */
+  pinned: { entry: string; version: string; installedVersion: string }[];
+}
+
 export interface EntryReport {
   name: string;
   tier: ReleaseTier;
@@ -315,6 +335,8 @@ export interface EntryReport {
   optionalSetting?: string;
   /** Entrée optionnelle désactivée mais encore installée : la prochaine synchro la retire. */
   pendingRemoval?: boolean;
+  /** Retour à la version précédente effectué : la version du remote n'est pas reproposée (jusqu'à « Mettre à jour »). */
+  rolledBack?: boolean;
   /** Motifs réellement conservés pour une mise à jour depuis la version installée. */
   preserved: string[];
   toIgnore: string[];
