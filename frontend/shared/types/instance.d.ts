@@ -368,6 +368,8 @@ export interface InstanceReport {
   /** Racine locale de cette installation (stable et beta n'en partagent aucune). */
   installDir: string;
   releaseSource: "online" | "cache" | "none";
+  /** Jeu « launch only » : rien à installer ni à mettre à jour, seulement lancé via Steam. */
+  launchOnly?: boolean;
   releaseVersion?: string;
   /** Index des notes de version (`changelog.json` de l'index) : version `X.Y.Z` → markdown, lien vers un .md ou `{ fr, en }`. Vide si non publié. */
   changelog: ChangelogIndex;

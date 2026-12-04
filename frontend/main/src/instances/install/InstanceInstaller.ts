@@ -158,6 +158,8 @@ export class InstanceInstaller {
 
     const loaded = await inspector.load(id, channel);
     const { installDir } = loaded.locations;
+    // « Launch only » : rien à installer
+    if (loaded.config.launchOnly) return { installed: [], failed: [], works: true };
     if (!loaded.release) {
       throw loaded.errors.length > 0 ? new Error(loaded.errors.join(" ; ")) : new LocalizedError("err.latestUnavailable");
     }

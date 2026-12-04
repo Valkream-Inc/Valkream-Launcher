@@ -22,6 +22,11 @@ describe("planLaunch", () => {
     assert.equal(plan.kind === "executable" && plan.ensureSteam, true);
   });
 
+  it("launch only : toujours lancé par Steam, sans exécutable ni réglage ; sans steamAppId : erreur", () => {
+    assert.deepEqual(planLaunch({ steamAppId: 7, launchOnly: true }, { installDir: "/d" }, {}, yes), { kind: "steam", url: "steam://rungameid/7" });
+    assert.throws(() => planLaunch({ launchOnly: true }, { installDir: "/d" }, {}, yes));
+  });
+
   it("launchSteam sans steamAppId : ignoré", () => {
     const plan = planLaunch({}, locations, { launchSteam: true }, yes);
     assert.equal(plan.kind === "executable" && plan.ensureSteam, false);

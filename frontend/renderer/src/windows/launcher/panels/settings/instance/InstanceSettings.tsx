@@ -300,11 +300,13 @@ export default function InstanceSettings({
             </Button>
           </SettingsBox>
         )}
-        {!busy && <RollbackSection id={instanceId} channel={channel} onChanged={reload} />}
-        <Instance_ToggleLaunchSteam
-          {...settingProps}
-          steamAppId={report?.steamAppId}
-        />
+        {!busy && !report?.launchOnly && <RollbackSection id={instanceId} channel={channel} onChanged={reload} />}
+        {!report?.launchOnly && (
+          <Instance_ToggleLaunchSteam
+            {...settingProps}
+            steamAppId={report?.steamAppId}
+          />
+        )}
         <Instance_SelectLauncherBehavior {...settingProps} />
         {!busy && (
           <Instance_CustomSettings
@@ -321,11 +323,13 @@ export default function InstanceSettings({
             <SettingsTitle warn={true} scope="game">
               {t("instance.dangerZone")}
             </SettingsTitle>
-            <Instance_ButtonUninstallGame
-              id={instanceId}
-              channel={channel}
-              onDone={reload}
-            />
+            {!report?.launchOnly && (
+              <Instance_ButtonUninstallGame
+                id={instanceId}
+                channel={channel}
+                onDone={reload}
+              />
+            )}
             <Instance_CustomSettings
               {...settingProps}
               settings={customSettings}

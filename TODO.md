@@ -22,7 +22,6 @@ Seules les tâches **ouvertes et réalisables en code** sont listées (tout ce q
 
 - [ ] (++) Profils de mods : activer / désactiver des groupes (ex : « boost FPS », « graphismes ») avec aperçu de l'espace et du gain, sans réinstaller (base : entrées `optional`).
 - [ ] (++) Sauvegarde et restauration des mondes / configs avant chaque mise à jour du jeu (zip daté, 3 dernières conservées).
-- [ ] (?) Nouveau type de jeu « launch only » : rien n'est téléchargé en local, juste le lien avec la palette de jeux Valkream (pas de paramètres spécifiques).
 
 ### Pour les admins
 

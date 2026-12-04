@@ -20,6 +20,10 @@ export const computeStatus = (
   connectivity: Connectivity,
 ): InstanceStatus => {
   const { summary } = report;
+  if (report.launchOnly) {
+    // Rien à installer : toujours « installé » et à jour, jouable dès que l'index est lisible
+    return { ...connectivity, isInstalled: true, isUpToDate: true, isMajorUpdate: false, gameVersion: null, activeOptionalSettings: [], canPlay: true, errors: report.errors };
+  }
   const isConnected = connectivity.isInternetConnected && connectivity.isServerReachable;
   const bases = report.entries.filter((entry) => isBase(entry) && entry.status !== "skipped");
 

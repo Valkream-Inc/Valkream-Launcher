@@ -108,7 +108,8 @@ export class InstanceInspector {
       loaded.changelog = await this.loadChangelog(index.changelog, context, errors);
     }
 
-    // 2. latest.yml du canal.
+    // 2. latest.yml du canal (jeu « launch only » : aucun, rien n'est installé).
+    if (config.launchOnly) return loaded;
     if (!releaseLink) {
       errors.push(`le canal « ${channel} » n'est pas proposé par le remote`);
       return loaded;
@@ -144,6 +145,7 @@ export class InstanceInspector {
       channel,
       installDir: locations.installDir,
       steamAppId: config.steamAppId,
+      launchOnly: config.launchOnly === true ? true : undefined,
       releaseSource: loaded.releaseSource,
       entries: [],
       summary: {
@@ -167,6 +169,11 @@ export class InstanceInspector {
         : undefined,
       errors: loaded.errors,
     };
+
+    if (config.launchOnly) {
+      report.summary.works = report.errors.length === 0;
+      return report;
+    }
 
     const state = readInstallState(locations.installDir);
     // Les hash déjà calculés sont réutilisés tant que le fichier n'a pas changé (`fresh` : tout relire).

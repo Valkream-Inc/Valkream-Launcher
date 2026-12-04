@@ -40,7 +40,7 @@ export type LaunchPlan =
 export const planLaunch = (
   config: Pick<
     InstanceMainConfig,
-    "steamAppId" | "command" | "launchCwd" | "launchArgs"
+    "steamAppId" | "command" | "launchCwd" | "launchArgs" | "launchOnly"
   > & { server?: { host: string; port: number } },
   locations: InstallLocations,
   settings: Record<string, InstanceSettingValue>,
@@ -52,6 +52,11 @@ export const planLaunch = (
     exists?: (file: string) => boolean;
   } = {},
 ): LaunchPlan => {
+  // « Launch only » : toujours lancé par Steam, rien n'est installé en local
+  if (config.launchOnly) {
+    if (config.steamAppId === undefined) throw new LocalizedError("err.noExecutable");
+    return { kind: "steam", url: `steam://rungameid/${config.steamAppId}` };
+  }
   const ensureSteam =
     settings.launchSteam === true && config.steamAppId !== undefined;
   // Variables du serveur du jeu, utilisables dans `launchArgs` (connexion directe) : {serverHost}, {serverPort}, {serverAddress}
