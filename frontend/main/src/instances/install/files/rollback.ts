@@ -115,7 +115,9 @@ export const finishEntryBackup = (installDir: string, entry: string, backup: Ent
   const next = nextOf(installDir, entry);
   const slot = slotOf(installDir, entry);
   if (backup.isEmpty) {
+    // Rien n'a changé sur le disque : la sauvegarde précédente ne correspond plus à l'état d'avant, on la libère
     fs.rmSync(next, { recursive: true, force: true });
+    fs.rmSync(slot, { recursive: true, force: true });
     return;
   }
   const record: RollbackRecord = { entry, ...meta, createdAt: now().toISOString(), replaced: [...backup.replaced], added: backup.added };

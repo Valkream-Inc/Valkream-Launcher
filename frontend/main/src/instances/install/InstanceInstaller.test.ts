@@ -268,6 +268,13 @@ describe("InstanceInstaller", () => {
       assert.ok(record.replaced.includes("new.cfg"));
     });
 
+    it("un fichier identique n'est ni remplacé ni sauvegardé (données minimales)", async () => {
+      await updateToV2();
+      const [record] = listRollbacks(dir("stable"));
+      assert.ok(!record.replaced.includes("client.cfg"));
+      assert.deepEqual([...record.replaced].sort(), ["new.cfg"]);
+    });
+
     it("restaure les fichiers, l'état, et n'est pas reproposé (puis « mettre à jour quand même »)", async () => {
       const { inspector } = await updateToV2();
       assert.equal(read("stable", "game/config/new.cfg"), "n-v2");
@@ -299,9 +306,8 @@ describe("InstanceInstaller", () => {
       const remote = remoteV2() as Record<string, any>;
       remote["/stable.yml"]["game-details"].cfg.version = "3.0.0";
       await build(remote, v2Files).installer.sync("g", "stable");
-      const [record] = listRollbacks(dir("stable"));
-      assert.equal(record.fromVersion, "2.0.0");
-      assert.equal(record.toVersion, "3.0.0");
+      // Version seule changée, aucun fichier différent : plus rien à garder (pas de sauvegarde périmée)
+      assert.deepEqual(listRollbacks(dir("stable")), []);
     });
 
     it("sans sauvegarde : message clair, rien n'est modifié", () => {

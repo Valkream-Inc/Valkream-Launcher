@@ -29,6 +29,29 @@ export const moveFile = (source: string, destination: string): void => {
   }
 };
 
+/** Deux fichiers au contenu identique (taille d'abord, puis lecture par blocs) : inutile de remplacer ni de sauvegarder. */
+const sameContent = (a: string, b: string): boolean => {
+  try {
+    if (fs.statSync(a).size !== fs.statSync(b).size) return false;
+    const fa = fs.openSync(a, "r");
+    const fb = fs.openSync(b, "r");
+    try {
+      const ba = Buffer.allocUnsafe(1 << 20);
+      const bb = Buffer.allocUnsafe(1 << 20);
+      for (;;) {
+        const n = fs.readSync(fa, ba, 0, ba.length, null);
+        if (n === 0) return true;
+        if (fs.readSync(fb, bb, 0, n, null) !== n || !ba.subarray(0, n).equals(bb.subarray(0, n))) return false;
+      }
+    } finally {
+      fs.closeSync(fa);
+      fs.closeSync(fb);
+    }
+  } catch {
+    return false;
+  }
+};
+
 /** Chemins relatifs (séparateur `/`) de tous les fichiers sous `directory`. */
 const listFiles = (directory: string, prefix = ""): string[] =>
   fs.readdirSync(directory, { withFileTypes: true }).flatMap((item) => {
@@ -57,8 +80,14 @@ export const commitStaged = (
   fs.writeFileSync(journal, JSON.stringify({ destDir }));
   for (const relative of listFiles(stageDir)) {
     const destination = path.join(destDir, ...relative.split("/"));
+    const source = path.join(stageDir, ...relative.split("/"));
+    // Fichier inchangé : on le laisse en place (rien à remplacer, donc rien à garder pour le retour en arrière)
+    if (backup && sameContent(source, destination)) {
+      fs.rmSync(source, { force: true });
+      continue;
+    }
     backup?.before(relative, destination);
-    moveFile(path.join(stageDir, ...relative.split("/")), destination);
+    moveFile(source, destination);
     onFile?.(relative, destination);
   }
   fs.rmSync(stageDir, { recursive: true, force: true });
