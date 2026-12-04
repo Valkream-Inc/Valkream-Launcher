@@ -56,6 +56,21 @@ export const wipeInstallations = (instancesDir: string): string[] => {
   return cleaned;
 };
 
+/**
+ * Dossiers de l'ancienne arborescence (launcher v2 : `<données>/game` posé à la racine, avant `instances/<id>/<canal>`),
+ * qui ne sont plus utilisés et que le nettoyage des installations ne touche pas.
+ */
+export const LEGACY_DIRS = ["game"] as const;
+
+/** Supprime, en tâche de fond, les anciens dossiers présents sous chacune des racines ; retourne ceux qui existaient. */
+export const removeLegacyDirs = async (roots: readonly string[]): Promise<string[]> => {
+  const found = [...new Set(roots.map((root) => path.resolve(root)))]
+    .flatMap((root) => LEGACY_DIRS.map((name) => path.join(root, name)))
+    .filter((dir) => fs.statSync(dir, { throwIfNoEntry: false })?.isDirectory());
+  await Promise.all(found.map((dir) => fs.promises.rm(dir, { recursive: true, force: true })));
+  return found;
+};
+
 /** À appeler une fois au démarrage. Enregistre toujours la version courante. */
 export const applyLauncherVersion = (options: {
   versionFile: string;

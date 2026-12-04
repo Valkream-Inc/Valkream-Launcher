@@ -233,6 +233,17 @@ Type `nexus_modpack_url`, `content` = liste `jeu-idMod-idFichier` (ex : `valheim
 
 **Hexium** (https://hexium.gg, API compatible Thunderstore) : même type `thunderstore_modpack_url`, avec `api-url: https://hexium.gg`. Le lien de téléchargement de chaque mod est lu dans `download_url` de `/api/experimental/package/<Auteur>/<Nom>/<version>/` (repli sur `/package/download/<Auteur>/<Nom>/<version>/` si l'API ne répond pas). Les liens de page `https://hexium.gg/c/<communauté>/p/<Auteur>/<Nom>/` sont acceptés par l'outil Tools ; l'image vient alors uniquement de l'API (pas de CDN de repli).
 
+**API par mod** : `api-urls: { Auteur-Nom: URL }` donne un autre domaine d'API à certains mods seulement (ex : un mod disparu de Thunderstore, présent sur Hexium) ; les autres mods et les dépendances gardent `api-url`. Les clés sont des dossiers `Auteur-Nom` (sans version), changer un domaine relance l'installation de l'entrée. Peut être décliné par canal / plateforme ou lié à un fichier comme les autres options.
+
+```yaml
+mods:
+  type: thunderstore_modpack_url
+  api-url: https://thunderstore.io
+  api-urls:
+    Auteur-ModRetire: https://hexium.gg
+  content: [Auteur-ModA-1.0.0, Auteur-ModRetire-2.1.0]
+```
+
 `dependencies: { skip?: [Auteur-Nom] }` (optionnel) active la résolution des dépendances transitives : après extraction, le `manifest.json` de chaque mod est lu et ses dépendances sont installées à leur tour (une version par mod : la première rencontrée, la liste de l'entrée d'abord ; les cycles sont gérés). `skip` liste les dossiers jamais installés comme dépendance, typiquement le pack BepInEx déjà fourni par le jeu. Sans `dependencies`, la liste de l'entrée doit être complète.
 
 Le contenu d'une entrée Thunderstore (`content`) peut être : une liste inline `[Auteur-Nom-Version, …]`, un lien vers un JSON (avec `key` pour désigner la liste à l'intérieur, ex : `dependencies.mods`) ou `local:<entrée>/<fichier>` (liste livrée dans une autre entrée, voir plus bas). L'API Thunderstore expose aussi, par version de mod, `https://thunderstore.io/api/experimental/package/<Auteur>/<Nom>/<version>/` dont le champ `dependencies` est la liste des dépendances directes : `content: <cette URL>` + `key: dependencies` l'utilise directement (API « experimental » : à vérifier avant usage, il n'existe pas d'URL qui renvoie le `manifest.json` brut seul).

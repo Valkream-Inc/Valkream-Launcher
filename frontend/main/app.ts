@@ -20,7 +20,7 @@ import {
   syncUninstallPaths,
   UNINSTALL_PATHS_FILE,
 } from "./src/lib/fs/uninstall-paths.js";
-import { applyLauncherVersion } from "./src/lib/settings/launcher-version.js";
+import { applyLauncherVersion, removeLegacyDirs } from "./src/lib/settings/launcher-version.js";
 import { loadDevExtensions } from "./src/core/dev-tools.js";
 import * as MainWindow from "./src/windows/mainWindow.js";
 import * as UpdateWindow from "./src/windows/updateWindow.js";
@@ -59,6 +59,11 @@ else {
           console.log(
             `🧹 Nouvelle version majeure : ${cleaned.length} installation(s) nettoyée(s)`,
           );
+        // Ancien dossier `game` du launcher v2 (hors `instances/`) : supprimé à la première ouverture / mise à jour majeure
+        if (change === "major" || change === "first-run")
+          void removeLegacyDirs([DirsManager.rootPath(), DirsManager.gamesRoot()])
+            .then((removed) => removed.length > 0 && console.log(`🧹 Ancien(s) dossier(s) supprimé(s) : ${removed.join(", ")}`))
+            .catch((error) => console.error("Suppression de l'ancien dossier impossible :", error));
       }
     } catch (error) {
       console.error("Nettoyage au démarrage impossible :", error);

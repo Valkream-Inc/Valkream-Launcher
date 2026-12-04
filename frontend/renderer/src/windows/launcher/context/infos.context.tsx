@@ -73,16 +73,24 @@ export const InfosProvider = ({ children }: InfosProviderProps) => {
   const [installationStatut, setInstallationStatut] =
     useState<InstallationStatut | null>(null);
 
-  // Le loader reste affiché au moins MIN_LOADER_MS à chaque changement de jeu, pour laisser le rendu se terminer
-  // (sinon on voit les éléments se placer). Seul le loader est retenu : `isLoading` reste la vraie valeur.
+  // Le loader reste affiché au moins MIN_LOADER_MS à chaque arrivée sur un jeu (changement de jeu OU retour depuis
+  // « choisir un jeu »), pour laisser le rendu se terminer (sinon on voit les éléments se placer).
+  // Seul le loader est retenu : `isLoading` reste la vraie valeur. Le minuteur vit dans un effet à nettoyage
+  // (relancé par StrictMode ou un changement de clé) : il ne peut pas rester bloqué.
   const [loaderHeld, setLoaderHeld] = useState(true);
-  const loaderTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(
-    () => () => {
-      if (loaderTimerRef.current) clearTimeout(loaderTimerRef.current);
-    },
-    []
-  );
+  const onGamePanel = activePanel === "home" || activePanel === "settings";
+  const [visit, setVisit] = useState(0);
+  const wasOnGamePanel = useRef(false);
+  useEffect(() => {
+    if (onGamePanel && !wasOnGamePanel.current) setVisit((count) => count + 1);
+    wasOnGamePanel.current = onGamePanel;
+  }, [onGamePanel]);
+  const holdKey = `${actualInstanceId}@${actualChannel}#${visit}`;
+  useEffect(() => {
+    setLoaderHeld(true);
+    const timer = setTimeout(() => setLoaderHeld(false), MIN_LOADER_MS);
+    return () => clearTimeout(timer);
+  }, [holdKey]);
 
   const isLoading = !(
     loadingState.infosLoaded && loadingState.installationStatusLoaded
@@ -115,9 +123,6 @@ export const InfosProvider = ({ children }: InfosProviderProps) => {
       actualGameRef.current = gameKey;
 
       // Reset complet
-      setLoaderHeld(true);
-      if (loaderTimerRef.current) clearTimeout(loaderTimerRef.current);
-      loaderTimerRef.current = setTimeout(() => setLoaderHeld(false), MIN_LOADER_MS);
       setEvent(null);
       setMaintenance(null);
       setMaintenanceStatus(null);

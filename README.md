@@ -77,7 +77,18 @@ Un jeu = une **instance**, décrite par trois couches : config **main** (chemins
 | `beta` | si « Afficher les canaux de test » est actif (onglet Dev) | tests publics |
 | `alpha` | si « Afficher les canaux de test » est actif | tests internes |
 
-Chaque canal est une installation indépendante. **Si aucun jeu du catalogue n'a de `stable`**, les `beta` sont proposées d'office (sinon la première page serait vide).
+- **Déclaration** : l'`index.config.json` de chaque jeu liste ses canaux, un `latest` par canal :
+  ```json
+  "channels": {
+    "stable": "/games/MonJeu/latest.stable.yml",
+    "beta": "/games/MonJeu/latest.beta.yml"
+  }
+  ```
+  Un canal absent n'est pas proposé pour ce jeu. Toute autre clé du remote peut aussi varier par canal (`{ stable: …, beta: … }`).
+- **Installations indépendantes** : `instances/<jeu>/<canal>/` ; réglages, état, mods, sauvegarde de retour en arrière et désinstallation sont propres à chaque canal. Passer de `stable` à `beta` ne touche pas à l'autre installation.
+- **Changer de canal** : sélecteur sur la page du jeu (visible si plusieurs canaux sont disponibles). Sans `stable` pour aucun jeu, les `beta` sont proposées d'office (sinon la première page serait vide).
+- **Publier** : onglet Tools → **Publier** prépare un `latest.<canal>.yml` (hash, version, liens vérifiés) ; on valide d'abord sur `beta`, puis on reporte sur `stable`.
+- **Canal retiré** : une installation existante devient « obsolète » (listée, lançable, désinstallable).
 
 ### Types d'entrées du `latest.yml`
 
@@ -105,6 +116,7 @@ Toute option peut être déclinée **par canal, plateforme et langue** (voir le 
 | `zip`, `folder_in_zip` | archive de tous les fichiers d'un manifeste / dossier à extraire d'une archive |
 | `hash-folder` | dossier de fichiers individuels (repli et fichiers hors Steam) |
 | `api-url` | API compatible Thunderstore (ex : `https://hexium.gg`) ou Nexus |
+| `api-urls` | Thunderstore : API propre à certains mods, `{ Auteur-Nom: URL }` (ex : un mod retiré de Thunderstore et disponible sur Hexium) ; les autres mods gardent `api-url` |
 | `dependencies` | active la résolution des dépendances Thunderstore ; `skip` : dossiers jamais installés. **Sans cette option, seule la liste fournie est installée** |
 | `to_ignore` | motifs exclus du hash, de la vérification et du nettoyage |
 | `gameFolderToRemove`, `gameFolderToPreserve` | dossiers supprimés / conservés lors d'une mise à jour |

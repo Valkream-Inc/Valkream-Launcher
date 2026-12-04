@@ -183,6 +183,11 @@ export interface RawReleaseEntry {
   depot?: RawOption<DepotOptions>;
   /** `thunderstore_modpack_url` et `nexus_modpack_url` : domaine de l'API. */
   "api-url"?: RawOption<string>;
+  /**
+   * `thunderstore_modpack_url` : domaine d'API propre à certains mods, par dossier `Auteur-Nom` (ex : un mod retiré
+   * de Thunderstore, disponible sur Hexium). Les autres mods (et les dépendances) gardent `api-url`.
+   */
+  "api-urls"?: RawOption<Record<string, string>>;
   /** Relatifs à `path`. Supprimés à la mise à jour de l'entrée. */
   gameFolderToRemove?: RawOption<string[]>;
   /**
@@ -227,6 +232,7 @@ export interface ReleaseEntry {
   "steam-beta"?: string;
   depot?: DepotOptions;
   "api-url"?: string;
+  "api-urls"?: Record<string, string>;
   gameFolderToRemove?: string[];
   gameFolderToPreserve?: PreserveItem[];
   to_ignore?: string[];

@@ -153,6 +153,14 @@
             "format": "uri",
             "description": "Thunderstore / Nexus"
           },
+          "api-urls": {
+            "type": "object",
+            "description": "Thunderstore : domaine d'API propre à certains mods, par dossier Auteur-Nom",
+            "additionalProperties": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
           "gameFolderToRemove": {
             "type": "array",
             "items": {
@@ -352,6 +360,14 @@
             "type": "string",
             "format": "uri",
             "description": "Thunderstore / Nexus"
+          },
+          "api-urls": {
+            "type": "object",
+            "description": "Thunderstore : domaine d'API propre à certains mods, par dossier Auteur-Nom",
+            "additionalProperties": {
+              "type": "string",
+              "format": "uri"
+            }
           },
           "gameFolderToRemove": {
             "type": "array",

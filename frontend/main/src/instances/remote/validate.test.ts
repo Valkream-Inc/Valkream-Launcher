@@ -202,6 +202,17 @@ describe("validateReleaseConfig", () => {
     assert.match(errorsOf(validateReleaseConfig({ version: "0.0.0", "game-base": { v: badHash } })), /sha256 attendu/);
   });
 
+  it("thunderstore : api-urls par mod (Auteur-Nom → URL http(s)), réservé à thunderstore", () => {
+    const base = { ...validEntry(), type: "thunderstore_modpack_url", content: ["Au-ModA-1.0.0"] };
+    const ok = errorsOf(validateReleaseConfig({ version: "0.0.0", "game-details": { mods: { ...base, "api-urls": { "Au-ModA": "https://hexium.gg" } } } }));
+    assert.doesNotMatch(ok, /api-urls/);
+    const bad = errorsOf(validateReleaseConfig({ version: "0.0.0", "game-details": { mods: { ...base, "api-urls": { "Au-ModA-1.0.0": "https://hexium.gg", "Au-ModB": "ftp://x" } } } }));
+    assert.match(bad, /api-urls\.Au-ModA-1\.0\.0 : « Auteur-Nom » attendu/);
+    assert.match(bad, /api-urls\.Au-ModB : URL http\(s\) attendue/);
+    const wrongType = errorsOf(validateReleaseConfig({ version: "0.0.0", "game-details": { mods: { ...validEntry(), "api-urls": { "Au-ModA": "https://hexium.gg" } } } }));
+    assert.match(wrongType, /api-urls : réservé à thunderstore_modpack_url/);
+  });
+
   it("thunderstore : liste Auteur-Nom-Version et api-url https", () => {
     const entry = {
       ...validEntry(),

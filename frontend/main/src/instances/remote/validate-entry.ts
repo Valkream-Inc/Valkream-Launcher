@@ -218,6 +218,19 @@ export const checkEntry = (entry: unknown, where: string): string[] => {
     }
   }
 
+  if (entry["api-urls"] !== undefined && !isDataLink(entry["api-urls"])) {
+    const urls = entry["api-urls"];
+    if (type !== "thunderstore_modpack_url") errors.push(`${where}.api-urls : réservé à thunderstore_modpack_url`);
+    else if (urls === null || typeof urls !== "object" || Array.isArray(urls)) {
+      errors.push(`${where}.api-urls : objet { Auteur-Nom: URL } attendu`);
+    } else {
+      for (const [mod, url] of Object.entries(urls)) {
+        if (!/^[^-\s]+-[^-\s]+$/.test(mod)) errors.push(`${where}.api-urls.${mod} : « Auteur-Nom » attendu`);
+        else if (typeof url !== "string" || classifyLink(url) !== "url") errors.push(`${where}.api-urls.${mod} : URL http(s) attendue`);
+      }
+    }
+  }
+
   for (const key of ["gameFolderToRemove", "to_ignore"] as const) {
     if (entry[key] !== undefined && !isDataLink(entry[key])) errors.push(...checkPathList(entry[key], `${where}.${key}`));
   }

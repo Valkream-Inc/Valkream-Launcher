@@ -578,6 +578,36 @@ describe("InstanceInstaller", () => {
     assert.deepEqual([...urls].sort(), ["https://cdn.hexium.gg/a.zip", "https://hexium.gg/package/download/Au/ModB/2.0.0/"]);
   });
 
+  it("api-urls : un mod seulement passe par un autre domaine, les autres gardent api-url", async () => {
+    const remote: Record<string, any> = {
+      "/index.json": index({ stable: "/stable.yml" }),
+      "/stable.yml": {
+        version: "1.0.0",
+        "game-details": {
+          mods: {
+            version: "1",
+            type: "thunderstore_modpack_url",
+            "api-url": "https://thunderstore.io",
+            "api-urls": { "Au-ModB": "https://hexium.gg/" },
+            content: ["Au-ModA-1.0.0", "Au-ModB-2.0.0"],
+          },
+        },
+      },
+    };
+    const urls: string[] = [];
+    const w = makeWorld(remote, {});
+    w.io.download = async (url, dest) => {
+      urls.push(url);
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.writeFileSync(dest, JSON.stringify({ "plugin.dll": "x" }));
+    };
+    const inspector = new InstanceInspector({ configs: [config], resolver: w.resolver, platform: "win32", rootPath: () => root });
+    const installer = new InstanceInstaller({ inspector, resolver: w.resolver, platform: "win32", io: w.io });
+    const result = await installer.sync("g", "stable");
+    assert.deepEqual(result.failed, []);
+    assert.deepEqual([...urls].sort(), ["https://hexium.gg/package/download/Au/ModB/2.0.0/", "https://thunderstore.io/package/download/Au/ModA/1.0.0/"]);
+  });
+
   it("nexus : lien direct via la clé du joueur, un dossier par mod ; sans clé ou hors zip : échec explicite", async () => {
     const mk = (content: string[], version = "1") => ({
       "/index.json": index({ stable: "/stable.yml" }),
