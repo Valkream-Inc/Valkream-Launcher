@@ -11,7 +11,7 @@ import { Alert, Box, Button, Checkbox, Chip, Stack, TextField, Typography } from
 import { enqueueSnackbar } from "notistack";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { EditOp, EntryView, ModScanResult, ModSource } from "@shared/types";
+import type { EditOp, EntryView, ModScanItem, ModScanResult, ModSource } from "@shared/types";
 
 import { fail } from "../tool-helpers";
 import { isServerLink, scalarString, simpleList } from "./entry-helpers";
@@ -79,7 +79,7 @@ export default function ModpackBuilder({ api }: { api: UpdateApi }) {
       const result = await window.electron_API.toolsScanMods();
       if (!result) return;
       const known = await loadExisting();
-      const ids = result.items.map((item) => item.id ?? item.name);
+      const ids = result.items.map((item: ModScanItem) => item.id ?? item.name);
       const verdicts = await window.electron_API.toolsClassifyMods(ids);
       setExisting(known);
       setScan(result);

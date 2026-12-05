@@ -26,7 +26,6 @@ import type {
 
 import { LocalizedError } from "../lib/errors/localized-error.js";
 import { zipFolder } from "../lib/archive/zip-writer.js";
-import { httpGetText } from "../lib/net/http.js";
 import { classifyMods, scanModsFolder } from "../instances/tools/mods-scan.js";
 import { matchesAny } from "../lib/format/patterns.js";
 import { isObject } from "../lib/format/guards.js";
