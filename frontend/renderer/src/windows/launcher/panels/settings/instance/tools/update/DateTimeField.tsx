@@ -7,10 +7,11 @@
  * dans les autres fuseaux pour éviter les erreurs de décalage.
  */
 
-import { Button, Chip, MenuItem, Stack, TextField, Typography } from "@mui/material";
+import { Button, Chip, Stack, TextField, Typography } from "@mui/material";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import ThemedSelect, { Option } from "./ThemedSelect";
 import { addMinutes, fromInputValue, nowIso, TIME_ZONES, toInputValue, type TimeZoneChoice } from "./dates";
 
 const STORAGE_KEY = "valkream.admin.timezone";
@@ -80,11 +81,11 @@ export default function DateTimeField({
           slotProps={{ inputLabel: { shrink: true } }}
           sx={{ flex: 1, colorScheme: "dark" }}
         />
-        <TextField select size="small" label={t("assistant.date.zoneLabel")} value={zone} onChange={(event) => setZone(event.target.value as TimeZoneChoice)} sx={{ minWidth: 150 }}>
+        <ThemedSelect size="small" label={t("assistant.date.zoneLabel")} value={zone} onChange={(event) => setZone(event.target.value as TimeZoneChoice)} sx={{ minWidth: 150 }}>
           {TIME_ZONES.map((item) => (
-            <MenuItem key={item} value={item}>{label_(item)}</MenuItem>
+            <Option key={item} value={item}>{label_(item)}</Option>
           ))}
-        </TextField>
+        </ThemedSelect>
       </Stack>
       <Stack direction="row" spacing={0.5} sx={{ flexWrap: "wrap", rowGap: 0.5, alignItems: "center" }}>
         <Chip size="small" clickable label={t("assistant.date.now")} onClick={() => onCommit(nowIso())} />

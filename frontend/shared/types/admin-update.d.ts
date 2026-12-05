@@ -107,6 +107,8 @@ export interface RemoteGameFiles {
   indexLink: string;
   /** Lien du `latest` de chaque canal déclaré. */
   channels: Record<string, string>;
+  /** Entrées que le launcher sait installer (clés de `entryPaths` de la config du jeu). */
+  entryNames: string[];
   /** Fichiers du canal demandé (absents si non déclarés). */
   latest?: RemoteTextFile;
   event?: RemoteTextFile;
@@ -130,4 +132,37 @@ export interface ZipSummary {
   fileCount: number;
   size: number;
   sha256: string;
+}
+
+/* ------------------------------------------------------------------ */
+/* Génération des modpacks (Thunderstore / Hexium / mods personnalisés) */
+/* ------------------------------------------------------------------ */
+
+export type ModSource = "thunderstore" | "hexium" | "custom";
+
+/** Élément d'un dossier `plugins` : un mod (`Auteur-Nom`) ou un dossier / fichier isolé. */
+export interface ModScanItem {
+  name: string;
+  kind: "dir" | "file";
+  /** `Auteur-Nom` quand le nom du dossier suit la convention Thunderstore. */
+  id?: string;
+  /** Version lue dans `manifest.json`. */
+  version?: string;
+  files: number;
+}
+
+export interface ModScanResult {
+  /** Dossier lu (nom seulement : le renderer ne manipule jamais de chemin). */
+  folder: string;
+  items: ModScanItem[];
+}
+
+/** Résultat de la recherche d'un mod sur les API : où il existe et sa dernière version. */
+export interface ModVerdict {
+  id: string;
+  source: ModSource;
+  thunderstore: string | null;
+  hexium: string | null;
+  /** Erreur réseau (≠ « introuvable ») : le classement « personnalisé » est alors incertain. */
+  error?: string;
 }

@@ -6,22 +6,23 @@
  * à partir d'un dossier, et édition libre en YAML (contenu par plateforme / langue / canal…).
  */
 
-import { Accordion, AccordionDetails, AccordionSummary, Box, Button, Checkbox, Chip, FormControlLabel, MenuItem, Stack, TextField, Typography } from "@mui/material";
+import { Accordion, AccordionDetails, AccordionSummary, Box, Button, Checkbox, Chip, FormControlLabel, Stack, TextField, Typography } from "@mui/material";
 import { enqueueSnackbar } from "notistack";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { EntryView } from "@shared/types";
 
 import { fail } from "../tool-helpers";
+import ThemedSelect, { Option } from "./ThemedSelect";
 import { ENTRY_TYPES, isServerLink, scalarString, simpleList, suggestLink } from "./entry-helpers";
 import OptionsSection, { useOptionCatalog } from "./OptionsSection";
-import ModUpdatesPanel from "./ModUpdatesPanel";
+import ModListPanel from "./ModListPanel";
 import SteamVersionPanel from "./SteamVersionPanel";
 import { treePath, type UpdateApi } from "./use-update-session";
 
 const mono = { htmlInput: { spellCheck: false, style: { fontFamily: "monospace", fontSize: 12 } } } as const;
 
-export default function EntryCard({ entry, api, onOpenSmallTool }: { entry: EntryView; api: UpdateApi; onOpenSmallTool?: (tool: string) => void }) {
+export default function EntryCard({ entry, api }: { entry: EntryView; api: UpdateApi }) {
   const { t } = useTranslation();
   const { session, busy, apply, addExtra } = api;
   const ref = { tier: entry.tier, entry: entry.entry };
@@ -88,11 +89,11 @@ export default function EntryCard({ entry, api, onOpenSmallTool }: { entry: Entr
       <AccordionDetails>
         <Stack spacing={2}>
           <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", rowGap: 1 }}>
-            <TextField select size="small" sx={{ minWidth: 230 }} label={t("assistant.entries.type")} value={ENTRY_TYPES.includes(entry.type as never) ? entry.type : ""} onChange={(event) => set("type", JSON.stringify(event.target.value))} disabled={busy}>
+            <ThemedSelect size="small" sx={{ minWidth: 230 }} label={t("assistant.entries.type")} value={ENTRY_TYPES.includes(entry.type as never) ? entry.type : ""} onChange={(event) => set("type", JSON.stringify(event.target.value))} disabled={busy}>
               {ENTRY_TYPES.map((type) => (
-                <MenuItem key={type} value={type}>{type}</MenuItem>
+                <Option key={type} value={type}>{type}</Option>
               ))}
-            </TextField>
+            </ThemedSelect>
             <TextField key={`version:${entry.version}`} size="small" label={t("assistant.entries.version")} defaultValue={entry.version} onBlur={(event) => event.target.value.trim() && event.target.value !== entry.version && void set("version", JSON.stringify(event.target.value.trim()))} disabled={busy} sx={{ width: 150 }} />
           </Stack>
 
@@ -100,11 +101,10 @@ export default function EntryCard({ entry, api, onOpenSmallTool }: { entry: Entr
           {(entry.type === "steam_library" || entry.type === "depot_steam") && (
             <>
               <SteamVersionPanel entry={entry} api={api} />
-              {onOpenSmallTool && <Button variant="outlined" size="small" sx={{ alignSelf: "flex-start" }} onClick={() => onOpenSmallTool("depot")}>{t("assistant.entries.steamTool")}</Button>}
             </>
           )}
 
-          {entry.type === "thunderstore_modpack_url" && <ModUpdatesPanel entry={entry} api={api} />}
+          {entry.type === "thunderstore_modpack_url" && <ModListPanel entry={entry} api={api} />}
 
           {(entry.type === "zip_url" || entry.type === "hash_url") && (
             <Box className="ua-card">

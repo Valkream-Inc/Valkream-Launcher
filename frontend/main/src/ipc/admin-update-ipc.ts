@@ -19,11 +19,15 @@ import type {
   OutputFile,
   RemoteGameFiles,
   RemoteTextFile,
+  ModScanResult,
+  ModVerdict,
   ZipSummary,
 } from "@shared/types";
 
 import { LocalizedError } from "../lib/errors/localized-error.js";
 import { zipFolder } from "../lib/archive/zip-writer.js";
+import { httpGetText } from "../lib/net/http.js";
+import { classifyMods, scanModsFolder } from "../instances/tools/mods-scan.js";
 import { matchesAny } from "../lib/format/patterns.js";
 import { isObject } from "../lib/format/guards.js";
 import { resolveInside } from "../lib/fs/paths.js";
@@ -74,6 +78,8 @@ const copyFolder = (from: string, to: string, ignore: readonly string[], prefix 
 
 export default function registerAdminUpdateIpc(): void {
   let lastOutput: string | undefined;
+  // Dossier `plugins` lu par le dernier scan : le renderer ne fournit jamais de chemin, seulement des noms d'éléments
+  let lastScan: { dir: string; names: Set<string> } | null = null;
 
   // Applique des opérations sur le texte d'un latest.yml et renvoie le texte + le résumé (entrées, changements, alertes)
   ipcMain.handle("tools:latest-edit", (_event, request: unknown): LatestEditResult => {
@@ -87,6 +93,33 @@ export default function registerAdminUpdateIpc(): void {
 
   // Catalogue des options d'entrée connues (formulaire de l'assistant)
   ipcMain.handle("tools:entry-options", () => ENTRY_OPTIONS);
+
+  // Dossier `plugins` choisi par boîte de dialogue : mods présents (un dossier `Auteur-Nom` par mod)
+  ipcMain.handle("tools:scan-mods", async (): Promise<ModScanResult | null> => {
+    const picked = await dialog.showOpenDialog(window(), { properties: ["openDirectory"], title: "Dossier du profil ou « plugins »" });
+    if (picked.canceled || !picked.filePaths[0]) return null;
+    const { dir, items } = scanModsFolder(picked.filePaths[0]);
+    lastScan = { dir, names: new Set(items.map((item) => item.name)) };
+    return { folder: path.basename(dir), items };
+  });
+
+  // Où chaque mod existe (Thunderstore, puis Hexium) ; sans réponse des deux API, il est « personnalisé »
+  ipcMain.handle("tools:classify-mods", async (_event, ids: unknown): Promise<ModVerdict[]> => {
+    if (!Array.isArray(ids) || ids.length > 1000 || !ids.every((id) => typeof id === "string" && id.length < 200)) throw new LocalizedError("err.invalidRequest", {});
+    return classifyMods(ids as string[], async (url) => JSON.parse(await httpGetText(url, { timeout: 10_000 })) as unknown);
+  });
+
+  // Archive des éléments choisis du dernier scan (mods personnalisés) : chacun à la racine de l'archive
+  ipcMain.handle("tools:zip-mods", async (_event, names: unknown): Promise<ZipSummary | null> => {
+    if (!lastScan || !Array.isArray(names) || names.length === 0 || !names.every((name) => typeof name === "string" && lastScan!.names.has(name)))
+      throw new LocalizedError("err.invalidRequest", {});
+    const staging = fs.mkdtempSync(path.join(os.tmpdir(), "valkream-custom-"));
+    for (const name of names as string[]) fs.cpSync(path.join(lastScan.dir, name), path.join(staging, name), { recursive: true });
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "valkream-zip-")), "mods-custom.zip");
+    const result = { folder: path.basename(lastScan.dir), file, ...zipFolder(staging, file, []) };
+    fs.rmSync(staging, { recursive: true, force: true });
+    return result;
+  });
 
   // Fichiers en ligne d'un jeu pour un canal : latest, événement, maintenance, notes de version
   ipcMain.handle("tools:remote-game", async (_event, id: unknown, channel: unknown): Promise<RemoteGameFiles> => {
@@ -106,7 +139,7 @@ export default function registerAdminUpdateIpc(): void {
       readIndexFile(resolveVariants(index.changelog, context), "changelog", errors),
       readIndexFile(resolveVariants(index.contributors, context), "contributors", errors),
     ]);
-    return { id: config.id, indexLink: config.indexUrl, channels, latest, event, maintenance, changelog, contributors, errors };
+    return { id: config.id, indexLink: config.indexUrl, channels, entryNames: Object.keys(config.entryPaths ?? {}), latest, event, maintenance, changelog, contributors, errors };
   });
 
   // Texte d'un fichier du serveur (lien `/games/...` ou URL https)

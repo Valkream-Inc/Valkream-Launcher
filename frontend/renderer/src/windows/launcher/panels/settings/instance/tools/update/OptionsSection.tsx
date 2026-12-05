@@ -8,12 +8,13 @@
  * apparaît ici sans toucher à ce fichier.
  */
 
-import { Alert, Box, Button, Chip, MenuItem, Stack, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, Chip, Stack, TextField, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { EntryOptionSpec, EntryView } from "@shared/types";
 
 import { fail } from "../tool-helpers";
+import ThemedSelect, { Option } from "./ThemedSelect";
 import { listToYaml, optionShape, PLATFORM_KEYS, platformTableToYaml, readPlatformTable, scalarString, simpleList } from "./entry-helpers";
 import type { UpdateApi } from "./use-update-session";
 
@@ -156,11 +157,11 @@ export default function OptionsSection({ entry, api, specs }: { entry: EntryView
         <OptionRow key={key} spec={catalog.get(key) ?? { key, ...FALLBACK }} known={catalog.has(key)} entry={entry} value={entry.yaml[key]} api={api} />
       ))}
       <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", rowGap: 1, alignItems: "flex-start" }}>
-        <TextField select size="small" sx={{ minWidth: 240 }} label={t("assistant.options.add")} value={choice} onChange={(event) => setChoice(event.target.value)} disabled={busy}>
+        <ThemedSelect size="small" sx={{ minWidth: 240 }} label={t("assistant.options.add")} value={choice} onChange={(event) => setChoice(event.target.value)} disabled={busy}>
           {addable.map((spec) => (
-            <MenuItem key={spec.key} value={spec.key}>{spec.key}{appliesTo(spec, entry.type) ? "" : ` (${t("assistant.options.otherType")})`}</MenuItem>
+            <Option key={spec.key} value={spec.key}>{spec.key}{appliesTo(spec, entry.type) ? "" : ` (${t("assistant.options.otherType")})`}</Option>
           ))}
-        </TextField>
+        </ThemedSelect>
         <Button variant="outlined" size="small" sx={{ mt: 0.5 }} disabled={busy || !choice} onClick={() => void add(choice, catalog.get(choice)?.example ?? "")}>{t("assistant.entries.add")}</Button>
         <TextField size="small" label={t("assistant.options.custom")} value={custom} onChange={(event) => setCustom(event.target.value)} disabled={busy} helperText={custom && !customValid ? t("assistant.options.customInvalid") : t("assistant.options.customHelp")} error={Boolean(custom) && !customValid} slotProps={mono} />
         <Button variant="outlined" size="small" sx={{ mt: 0.5 }} disabled={busy || !customValid} onClick={() => void add(custom, '""')}>{t("assistant.entries.add")}</Button>

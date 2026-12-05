@@ -6,7 +6,7 @@
  * et enregistrement de toute l'arborescence modifiée dans un dossier choisi.
  */
 
-import { Alert, Button, Checkbox, Chip, FormControlLabel, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
+import { Alert, Button, Checkbox, Chip, FormControlLabel, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import { enqueueSnackbar } from "notistack";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -14,6 +14,7 @@ import type { BumpPart, Channel, LatestWarning, OutputFile, ToolsLinkCheck } fro
 
 import { archiveName } from "../../../../../../../instances/bump-latest";
 import { fail } from "../tool-helpers";
+import ThemedSelect, { Option } from "./ThemedSelect";
 import { notesOf } from "./linked-json";
 import { ALL_CHANNELS } from "./SourceStep";
 import { defaultLatestLink, treePath, type UpdateApi } from "./use-update-session";
@@ -128,11 +129,11 @@ export default function SummaryStep({ api }: { api: UpdateApi }) {
 
       <Stack spacing={1}>
         <Typography variant="subtitle2">{t("assistant.summary.destination")}</Typography>
-        <TextField select size="small" sx={{ maxWidth: 220 }} label={t("assistant.summary.targetChannel")} value={session.target} onChange={(event) => { patch({ target: event.target.value as Channel }); setLinks(null); }}>
+        <ThemedSelect size="small" sx={{ maxWidth: 220 }} label={t("assistant.summary.targetChannel")} value={session.target} onChange={(event) => { patch({ target: event.target.value as Channel }); setLinks(null); }}>
           {ALL_CHANNELS.map((item) => (
-            <MenuItem key={item} value={item}>{item}{item === session.channel ? ` (${t("assistant.summary.sameChannel")})` : ""}</MenuItem>
+            <Option key={item} value={item}>{item}{item === session.channel ? ` (${t("assistant.summary.sameChannel")})` : ""}</Option>
           ))}
-        </TextField>
+        </ThemedSelect>
         {promoting && <Alert severity="info">{t("assistant.summary.promote", { from: session.channel, to: session.target })}</Alert>}
         {!session.remote?.channels[session.target] && <Alert severity="warning">{t("assistant.summary.channelUndeclared", { channel: session.target, link: defaultLatestLink(session.gameId, session.target) })}</Alert>}
         <FormControlLabel control={<Checkbox checked={archive} onChange={(event) => setArchive(event.target.checked)} />} label={t("assistant.summary.archive")} />

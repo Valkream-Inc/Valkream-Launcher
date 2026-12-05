@@ -39,6 +39,8 @@ import type {
   ToolsHashSummary,
   ToolsLinkCheck,
   EntryOptionSpec,
+  ModScanResult,
+  ModVerdict,
   ToolsProgress,
 } from "./instance.js";
 import type { SettingKey, Settings } from "./settings.js";
@@ -120,6 +122,9 @@ export interface ElectronAPI {
   /** Texte d'un fichier du serveur (lien `/games/...` ou URL https). */
   toolsFetchText(link: string): Promise<string>;
   toolsEntryOptions(): Promise<EntryOptionSpec[]>;
+  toolsScanMods(): Promise<ModScanResult | null>;
+  toolsClassifyMods(ids: string[]): Promise<ModVerdict[]>;
+  toolsZipMods(names: string[]): Promise<ZipSummary | null>;
   /** Archive zip d'un dossier choisi (`ignore` = motifs du `to_ignore`) : taille et sha256 ; `null` si annulé. */
   toolsBuildZip(ignore: string[]): Promise<ZipSummary | null>;
   /** Écrit les fichiers dans un dossier choisi, à leur place dans l'arborescence du serveur. */

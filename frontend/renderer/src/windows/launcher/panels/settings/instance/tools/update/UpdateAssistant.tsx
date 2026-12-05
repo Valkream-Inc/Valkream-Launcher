@@ -21,7 +21,7 @@ import "./update-assistant.css";
 
 const STEPS = ["source", "entries", "notes", "summary"] as const;
 
-export default function UpdateAssistant({ onOpenSmallTool }: { onOpenSmallTool?: (tool: string) => void }) {
+export default function UpdateAssistant() {
   const { t } = useTranslation();
   const api = useUpdateSession();
   const [step, setStep] = useState(0);
@@ -29,7 +29,7 @@ export default function UpdateAssistant({ onOpenSmallTool }: { onOpenSmallTool?:
 
   const pages: Record<(typeof STEPS)[number], ReactNode> = {
     source: <SourceStep api={api} />,
-    entries: <EntriesStep api={api} onOpenSmallTool={onOpenSmallTool} />,
+    entries: <EntriesStep api={api} />,
     notes: <NotesStep api={api} />,
     summary: <SummaryStep api={api} />,
   };

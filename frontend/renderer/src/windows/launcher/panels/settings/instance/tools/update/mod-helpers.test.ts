@@ -26,3 +26,22 @@ describe("mod-helpers", () => {
     assert.equal(nextEntryVersion("beta"), "beta");
   });
 });
+
+import { parseModInput, withDependencyList } from "./mod-helpers";
+
+describe("mods : saisie et liste complète", () => {
+  it("parseModInput", () => {
+    assert.deepEqual(parseModInput("Au-Mod-1.2.3"), { id: "Au-Mod", version: "1.2.3" });
+    assert.deepEqual(parseModInput("Au-Mod"), { id: "Au-Mod", version: undefined });
+    assert.deepEqual(parseModInput("https://thunderstore.io/c/valheim/p/Au/Mod/"), { id: "Au-Mod", version: undefined });
+    assert.deepEqual(parseModInput("https://thunderstore.io/package/Au/Mod/1.0.0/"), { id: "Au-Mod", version: "1.0.0" });
+    assert.equal(parseModInput("n'importe quoi"), null);
+  });
+  it("withDependencyList : remplace la liste, chemin imbriqué, manifeste minimal", () => {
+    const out = JSON.parse(withDependencyList('{"version_number":"1","dependencies":["A-B-1"],"x":1}', "dependencies", ["C-D-2.0.0"], "3", "n")!);
+    assert.deepEqual(out, { version_number: "3", dependencies: ["C-D-2.0.0"], x: 1 });
+    assert.deepEqual(JSON.parse(withDependencyList('{"packs":{}}', "packs.mods", ["C-D-2"], "")!).packs.mods, ["C-D-2"]);
+    assert.equal(JSON.parse(withDependencyList(null, "dependencies", [], "1", "nom")!).name, "nom");
+    assert.equal(withDependencyList("pas json", "dependencies", [], "1", "n"), null);
+  });
+});

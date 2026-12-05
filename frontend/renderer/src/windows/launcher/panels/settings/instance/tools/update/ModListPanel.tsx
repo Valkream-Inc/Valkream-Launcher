@@ -1,0 +1,186 @@
+/**
+ * @author Valkream Team
+ * @license MIT-NC
+ *
+ * Liste de mods d'une entrée `thunderstore_modpack_url` : lecture (dans l'entrée ou dans le JSON du serveur), ajout,
+ * retrait, version de chaque mod, recherche des mises à jour (Thunderstore / Hexium) et publication sous une nouvelle
+ * version. Le fichier JSON n'est jamais modifié sur place : une copie portant la nouvelle version est préparée.
+ */
+
+import { Alert, Box, Button, Chip, IconButton, Stack, TextField, Typography } from "@mui/material";
+import { enqueueSnackbar } from "notistack";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import type { EntryView } from "@shared/types";
+
+import { fail } from "../tool-helpers";
+import { isServerLink, scalarString, simpleList } from "./entry-helpers";
+import { dependenciesOf, modId, nextEntryVersion, parseModInput, withDependencyList } from "./mod-helpers";
+import { nextContentLink } from "./steam-version";
+import { treePath, type UpdateApi } from "./use-update-session";
+
+interface Row {
+  id: string;
+  version: string;
+  latest?: string;
+  added?: boolean;
+}
+
+const toRows = (lines: readonly string[]): Row[] => lines.map((line) => ({ id: modId(line.trim()), version: line.trim().slice(modId(line.trim()).length + 1) }));
+const toLines = (rows: readonly Row[]): string[] => rows.map((row) => (row.version ? `${row.id}-${row.version}` : row.id));
+
+export default function ModListPanel({ entry, api }: { entry: EntryView; api: UpdateApi }) {
+  const { t } = useTranslation();
+  const { session, busy: editing, apply, addExtra } = api;
+  const link = scalarString(entry.yaml.content);
+  const inline = link === null ? simpleList(entry.yaml.content) : null;
+  const key = scalarString(entry.yaml.key) ?? "dependencies";
+  const hexium = (scalarString(entry.yaml["api-url"]) ?? "").includes("hexium");
+  const apiName = hexium ? "hexium" : "thunderstore";
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const [template, setTemplate] = useState<string | null>(null);
+  const [version, setVersion] = useState(() => nextEntryVersion(entry.version));
+  const [input, setInput] = useState("");
+  const [working, setWorking] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  const supported = (link !== null && isServerLink(link)) || inline !== null;
+  const where = inline ? t("assistant.mods.whereInline") : link && isServerLink(link) ? t("assistant.mods.whereFile", { link }) : t("assistant.mods.whereOther");
+
+  const load = async () => {
+    setWorking(true);
+    try {
+      if (inline) {
+        setRows(toRows(inline));
+      } else {
+        // Une copie déjà préparée dans cette session prime sur la version en ligne
+        const text = (session.extra[treePath(link!)] as { text?: string } | undefined)?.text ?? (await window.electron_API.toolsFetchText(link!));
+        setTemplate(text);
+        setRows(toRows(dependenciesOf(text, key)));
+      }
+      setOpen(true);
+    } catch (error) {
+      fail(error);
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const patchRow = (index: number, change: Partial<Row>) => setRows((current) => current?.map((row, position) => (position === index ? { ...row, ...change } : row)) ?? current);
+
+  const check = async () => {
+    if (!rows) return;
+    setWorking(true);
+    try {
+      const result = await window.electron_API.toolsModUpdates(toLines(rows).join("\n"), apiName);
+      const latest = new Map(result.mods.map((mod) => [mod.id, mod.latest]));
+      setRows(rows.map((row) => ({ ...row, latest: latest.get(row.id) })));
+      if (result.failed.length > 0) fail(new Error(result.failed.map((item) => `${item.id} : ${item.error}`).join("\n")));
+    } catch (error) {
+      fail(error);
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const add = async () => {
+    const parsed = parseModInput(input);
+    if (!parsed || !rows) return;
+    if (rows.some((row) => row.id === parsed.id)) {
+      fail(new Error(t("assistant.mods.already", { id: parsed.id })));
+      return;
+    }
+    setWorking(true);
+    try {
+      let found = parsed.version;
+      if (!found) {
+        const [verdict] = await window.electron_API.toolsClassifyMods([parsed.id]);
+        found = (hexium ? verdict.hexium ?? verdict.thunderstore : verdict.thunderstore ?? verdict.hexium) ?? undefined;
+        if (!found) throw new Error(t("assistant.mods.notFound", { id: parsed.id }));
+      }
+      setRows([...rows, { id: parsed.id, version: found, added: true }]);
+      setInput("");
+    } catch (error) {
+      fail(error);
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const original = inline ? toLines(toRows(inline)) : template ? dependenciesOf(template, key) : [];
+  const dirty = rows !== null && JSON.stringify(toLines(rows)) !== JSON.stringify(original);
+  const outdated = rows?.filter((row) => row.latest && row.latest !== row.version) ?? [];
+
+  const save = async () => {
+    if (!rows) return;
+    const ref = { tier: entry.tier, entry: entry.entry };
+    const lines = toLines(rows);
+    const next = version.trim() || entry.version;
+    const ops: Parameters<typeof apply>[0] = [{ op: "set", ...ref, key: "version", yaml: JSON.stringify(next) }];
+    if (inline) {
+      ops.push({ op: "set", ...ref, key: "content", yaml: JSON.stringify(lines) });
+    } else {
+      const json = withDependencyList(template, key, lines, next, entry.entry);
+      if (!json) {
+        fail(new Error(t("assistant.mods.badJson")));
+        return;
+      }
+      const target = nextContentLink(link!, entry.version, next, { gameId: session.gameId, entry: entry.entry, platform: "all" });
+      addExtra({ path: treePath(target), text: json }, t("assistant.mods.file", { entry: entry.entry, count: lines.length }));
+      ops.push({ op: "set", ...ref, key: "content", yaml: JSON.stringify(target) });
+    }
+    if (await apply(ops)) {
+      enqueueSnackbar(t("assistant.mods.done", { count: lines.length }), { variant: "success" });
+      setRows(null);
+      setTemplate(null);
+    }
+  };
+
+  return (
+    <Box className="ua-card">
+      <Stack spacing={1.25}>
+        <Typography variant="subtitle2">{t("assistant.mods.title")}</Typography>
+        <Typography variant="caption" sx={{ wordBreak: "break-all" }}>{where} · {t("assistant.mods.api", { api: apiName })}</Typography>
+        {!supported && <Alert severity="info">{t("assistant.mods.unsupported")}</Alert>}
+        {supported && !rows && (
+          <Box>
+            <Button variant="contained" size="small" disabled={working} onClick={load}>{working ? t("assistant.working") : t("assistant.mods.load")}</Button>
+          </Box>
+        )}
+        {rows && (
+          <>
+            <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 1 }}>
+              <Chip size="small" label={t("assistant.mods.count", { count: rows.length })} />
+              {outdated.length > 0 && <Chip size="small" color="warning" label={t("assistant.mods.outdated", { count: outdated.length })} />}
+              <Button size="small" disabled={working} onClick={check}>{t("assistant.mods.check")}</Button>
+              {outdated.length > 0 && <Button size="small" onClick={() => setRows(rows.map((row) => (row.latest ? { ...row, version: row.latest } : row)))}>{t("assistant.mods.updateAll")}</Button>}
+              <Button size="small" onClick={() => setOpen(!open)}>{open ? t("assistant.mods.hide") : t("assistant.mods.show")}</Button>
+            </Stack>
+            {open && (
+              <Stack spacing={0.75} sx={{ maxHeight: 360, overflowY: "auto", pr: 0.5 }}>
+                {rows.map((row, index) => (
+                  <Stack key={row.id} direction="row" spacing={1} sx={{ alignItems: "center" }}>
+                    <Typography variant="body2" sx={{ flex: 1, wordBreak: "break-all", color: row.added ? "success.main" : undefined }}>{row.id}</Typography>
+                    <TextField key={`${row.id}:${row.version}`} size="small" defaultValue={row.version} onBlur={(event) => event.target.value.trim() !== row.version && patchRow(index, { version: event.target.value.trim() })} sx={{ width: 110 }} slotProps={{ htmlInput: { spellCheck: false } }} />
+                    {row.latest && row.latest !== row.version ? <Button size="small" onClick={() => patchRow(index, { version: row.latest })}>→ {row.latest}</Button> : <Box sx={{ width: 0 }} />}
+                    <IconButton size="small" aria-label={t("assistant.options.remove")} onClick={() => setRows(rows.filter((_row, position) => position !== index))} sx={{ color: "inherit" }}>✕</IconButton>
+                  </Stack>
+                ))}
+              </Stack>
+            )}
+            <Stack direction="row" spacing={1} sx={{ alignItems: "flex-start", flexWrap: "wrap", rowGap: 1 }}>
+              <TextField size="small" label={t("assistant.mods.addLabel")} value={input} onChange={(event) => setInput(event.target.value)} helperText={t("assistant.mods.addHelp")} sx={{ flex: 1, minWidth: 260 }} slotProps={{ htmlInput: { spellCheck: false } }} />
+              <Button variant="outlined" size="small" sx={{ mt: 0.5 }} disabled={working || !parseModInput(input)} onClick={add}>{t("assistant.entries.add")}</Button>
+            </Stack>
+            {dirty && (
+              <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 1 }}>
+                <TextField size="small" label={t("assistant.mods.newVersion")} value={version} onChange={(event) => setVersion(event.target.value)} sx={{ width: 160 }} />
+                <Button variant="contained" size="small" disabled={editing || !version.trim()} onClick={save}>{t("assistant.mods.apply")}</Button>
+              </Stack>
+            )}
+          </>
+        )}
+      </Stack>
+    </Box>
+  );
+}

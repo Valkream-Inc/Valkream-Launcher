@@ -50,3 +50,27 @@ export const nextEntryVersion = (version: string): string => {
   const match = /^(.*?)(\d+)$/.exec(version.trim());
   return match ? `${match[1]}${Number(match[2]) + 1}` : version;
 };
+
+/** Remplace entièrement le tableau de dépendances au chemin `key` (créé s'il manque) et met `version_number` à jour. */
+export const withDependencyList = (json: string | null, key: string, list: readonly string[], version: string, fallbackName: string): string | null => {
+  const data = json === null ? { name: fallbackName, description: "", version_number: version, website_url: "" } : parseObject(json);
+  if (!data) return null;
+  const path = key.split(".").filter(Boolean);
+  let node: Record<string, unknown> = data;
+  for (const part of path.slice(0, -1)) {
+    if (typeof node[part] !== "object" || node[part] === null || Array.isArray(node[part])) node[part] = {};
+    node = node[part] as Record<string, unknown>;
+  }
+  node[path.at(-1) ?? "dependencies"] = [...list];
+  if (version) data.version_number = version;
+  return stringifyJson(data);
+};
+
+/** `Auteur-Nom`, `Auteur-Nom-1.2.3` ou page Thunderstore / Hexium d'un mod → identifiant (et version si donnée). */
+export const parseModInput = (input: string): { id: string; version?: string } | null => {
+  const text = input.trim().replace(/[",]/g, "");
+  const page = /\/(?:package|p)\/([^/\s]+)\/([^/\s?#]+)(?:\/([\d.]+))?/.exec(text);
+  if (page) return { id: `${page[1]}-${page[2]}`, version: page[3] };
+  const match = /^([^-\s/]+)-([^-\s/]+)(?:-(\d+(?:\.\d+)*))?$/.exec(text);
+  return match ? { id: `${match[1]}-${match[2]}`, version: match[3] } : null;
+};

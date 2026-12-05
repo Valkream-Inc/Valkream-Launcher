@@ -5,12 +5,13 @@
  * Étape 1 de l'assistant : jeu, canal et origine du latest (en ligne, fichier ou texte collé).
  */
 
-import { Button, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
+import { Button, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Channel, InstanceSummary } from "@shared/types";
 
 import { fail } from "../tool-helpers";
+import ThemedSelect, { Option } from "./ThemedSelect";
 import type { UpdateApi } from "./use-update-session";
 
 export const ALL_CHANNELS: Channel[] = ["stable", "beta", "alpha", "old"];
@@ -71,20 +72,20 @@ export default function SourceStep({ api }: { api: UpdateApi }) {
   return (
     <Stack spacing={1.5}>
       <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", rowGap: 1 }}>
-        <TextField select size="small" sx={{ minWidth: 240 }} label={t("assistant.source.game")} value={gameId} onChange={(event) => setGameId(event.target.value)}>
+        <ThemedSelect size="small" sx={{ minWidth: 240 }} label={t("assistant.source.game")} value={gameId} onChange={(event) => setGameId(event.target.value)}>
           {games.map((game) => (
-            <MenuItem key={game.id} value={game.id}>
+            <Option key={game.id} value={game.id}>
               {game.id}
-            </MenuItem>
+            </Option>
           ))}
-        </TextField>
-        <TextField select size="small" sx={{ minWidth: 140 }} label={t("assistant.source.channel")} value={channel} onChange={(event) => setChannel(event.target.value as Channel)}>
+        </ThemedSelect>
+        <ThemedSelect size="small" sx={{ minWidth: 140 }} label={t("assistant.source.channel")} value={channel} onChange={(event) => setChannel(event.target.value as Channel)}>
           {ALL_CHANNELS.map((item) => (
-            <MenuItem key={item} value={item}>
+            <Option key={item} value={item}>
               {item}
-            </MenuItem>
+            </Option>
           ))}
-        </TextField>
+        </ThemedSelect>
       </Stack>
 
       <ToggleButtonGroup exclusive size="small" value={origin} onChange={(_event, next: Origin | null) => next && setOrigin(next)} aria-label={t("assistant.source.origin")}>
