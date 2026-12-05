@@ -13,7 +13,8 @@ import { useTranslation } from "react-i18next";
 import type { EntryView } from "@shared/types";
 
 import { fail } from "../tool-helpers";
-import { EDITABLE_KEYS, ENTRY_TYPES, isServerLink, LIST_KEYS, listToYaml, scalarString, simpleList, suggestLink } from "./entry-helpers";
+import { ENTRY_TYPES, isServerLink, scalarString, simpleList, suggestLink } from "./entry-helpers";
+import OptionsSection, { useOptionCatalog } from "./OptionsSection";
 import SteamVersionPanel from "./SteamVersionPanel";
 import { treePath, type UpdateApi } from "./use-update-session";
 
@@ -23,15 +24,13 @@ export default function EntryCard({ entry, api, onOpenSmallTool }: { entry: Entr
   const { t } = useTranslation();
   const { session, busy, apply, addExtra } = api;
   const ref = { tier: entry.tier, entry: entry.entry };
-  const [key, setKey] = useState<(typeof EDITABLE_KEYS)[number]>("content");
-  const [draft, setDraft] = useState<string | null>(null);
+  const specs = useOptionCatalog();
   const [link, setLink] = useState("");
   const [withFiles, setWithFiles] = useState(false);
   const [info, setInfo] = useState("");
 
   const ignoreLines = simpleList(entry.yaml.to_ignore) ?? [];
   const set = (name: string, yaml?: string) => apply([{ op: "set", ...ref, key: name, yaml }]);
-  const yamlValue = draft ?? entry.yaml[key] ?? "";
 
   const chosenLink = (kind: "zip" | "manifest"): string => {
     const current = scalarString(entry.yaml.content);
@@ -96,27 +95,6 @@ export default function EntryCard({ entry, api, onOpenSmallTool }: { entry: Entr
             <TextField key={`version:${entry.version}`} size="small" label={t("assistant.entries.version")} defaultValue={entry.version} onBlur={(event) => event.target.value.trim() && event.target.value !== entry.version && void set("version", JSON.stringify(event.target.value.trim()))} disabled={busy} sx={{ width: 150 }} />
           </Stack>
 
-          {LIST_KEYS.map((name) => {
-            const lines = simpleList(entry.yaml[name]);
-            return (
-              <TextField
-                key={`${name}:${entry.yaml[name] ?? ""}`}
-                size="small"
-                multiline
-                minRows={1}
-                maxRows={6}
-                label={t(`assistant.entries.list.${name}`)}
-                helperText={lines === null ? t("assistant.entries.listComplex") : t("assistant.entries.listHelp")}
-                disabled={lines === null || busy}
-                defaultValue={(lines ?? []).join("\n")}
-                onBlur={(event) => {
-                  const next = listToYaml(event.target.value.split(/\r?\n/));
-                  if (next !== (lines && lines.length ? listToYaml(lines) : undefined)) void set(name, next);
-                }}
-                slotProps={mono}
-              />
-            );
-          })}
 
           {(entry.type === "steam_library" || entry.type === "depot_steam") && (
             <>
@@ -143,21 +121,7 @@ export default function EntryCard({ entry, api, onOpenSmallTool }: { entry: Entr
             </Box>
           )}
 
-          <Box>
-            <Typography variant="subtitle2" sx={{ mb: 1 }}>{t("assistant.entries.advanced")}</Typography>
-            <Stack spacing={1}>
-              <TextField select size="small" sx={{ maxWidth: 260 }} label={t("assistant.entries.option")} value={key} onChange={(event) => { setKey(event.target.value as typeof key); setDraft(null); }}>
-                {EDITABLE_KEYS.map((name) => (
-                  <MenuItem key={name} value={name}>{name}{entry.yaml[name] !== undefined ? " •" : ""}</MenuItem>
-                ))}
-              </TextField>
-              <TextField multiline minRows={3} maxRows={12} value={yamlValue} onChange={(event) => setDraft(event.target.value)} helperText={t("assistant.entries.yamlHelp")} slotProps={mono} />
-              <Stack direction="row" spacing={1}>
-                <Button size="small" variant="outlined" disabled={busy || draft === null} onClick={async () => { if (await set(key, yamlValue.trim() ? yamlValue : undefined)) setDraft(null); }}>{t("assistant.entries.applyYaml")}</Button>
-                <Button size="small" color="warning" disabled={busy || entry.yaml[key] === undefined} onClick={async () => { if (await set(key)) setDraft(null); }}>{t("assistant.entries.removeOption")}</Button>
-              </Stack>
-            </Stack>
-          </Box>
+          <OptionsSection entry={entry} api={api} specs={specs} />
 
           <Stack direction="row" spacing={1}>
             <Button size="small" disabled={busy} onClick={() => apply([{ op: "comment", ...ref, commented: true }])}>{t("assistant.entries.disable")}</Button>

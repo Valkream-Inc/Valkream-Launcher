@@ -12,6 +12,8 @@ import yaml from "yaml";
 import type { BumpPart, CommentedEntry, EditOp, EntryView, LatestChange, LatestView, LatestWarning } from "@shared/types";
 
 import { isObject } from "../../lib/format/guards.js";
+import { unknownOptions } from "../remote/entry-options.js";
+import { checkEntry } from "../remote/validate-entry.js";
 
 export const TIERS = ["game-base", "game-details"] as const;
 
@@ -247,6 +249,9 @@ export const inspectLatest = (original: string, text: string): LatestView => {
       hash: typeof value.hash === "string" ? value.hash : undefined,
       state: change?.kind === "added" ? "added" : change ? "changed" : "same",
       yaml: flat,
+      // `path` vient de la config main : factice ici pour ne valider que ce que l'admin écrit
+      issues: checkEntry({ path: "entry", ...value }, "").map((message) => message.replace(/^\.?/, "")),
+      unknown: unknownOptions(value),
     };
   });
 
@@ -269,6 +274,11 @@ export const inspectLatest = (original: string, text: string): LatestView => {
     // Seules les entrées touchées sont signalées : un hash absent depuis toujours n'est pas une nouveauté
     if (HASH_TYPES.includes(item.type) && !item.hash && item.state !== "same")
       warnings.push({ code: "hashMissing", entry: `${item.tier}.${item.entry}` });
+  }
+  for (const item of entries) {
+    const name = `${item.tier}.${item.entry}`;
+    for (const message of item.issues) warnings.push({ code: "entryInvalid", entry: name, message });
+    for (const option of item.unknown) warnings.push({ code: "unknownOption", entry: name, option });
   }
   const commented = listCommented(text);
   if (commented.length > 0) warnings.push({ code: "commentedEntries", count: commented.length });

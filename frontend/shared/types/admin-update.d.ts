@@ -26,6 +26,27 @@ export interface EntryView {
   state: "same" | "changed" | "added";
   /** Valeur de chaque option présente, écrite en YAML (prête à être éditée). */
   yaml: Record<string, string>;
+  /** Erreurs du validateur du launcher (les mêmes que celles qui bloqueraient l'installation). */
+  issues: string[];
+  /** Options absentes du catalogue (faute de frappe, ou option récente pas encore connue de l'assistant). */
+  unknown: string[];
+}
+
+/** Forme d'édition d'une option : une chaîne, une liste de lignes, ou du YAML libre. */
+export type EntryOptionKind = "text" | "lines" | "yaml";
+
+/** Une option connue d'une entrée du latest.yml (catalogue unique : formulaire, ajout, détection des inconnues). */
+export interface EntryOptionSpec {
+  key: string;
+  kind: EntryOptionKind;
+  /** Types d'entrée où l'option a un sens (`*` = tous). */
+  types: string[];
+  /** Peut être déclinée par plateforme (`win32`, `linux`, `darwin`, `default`). */
+  perPlatform: boolean;
+  /** Types pour lesquels l'option est obligatoire. */
+  requiredFor: string[];
+  /** Valeur de départ écrite en YAML quand l'option est ajoutée. */
+  example: string;
 }
 
 export interface CommentedEntry {
@@ -48,6 +69,8 @@ export type LatestWarning =
   | { code: "entryVersionNotBumped"; entry: string }
   | { code: "hashStale"; entry: string }
   | { code: "hashMissing"; entry: string }
+  | { code: "entryInvalid"; entry: string; message: string }
+  | { code: "unknownOption"; entry: string; option: string }
   | { code: "commentedEntries"; count: number };
 
 export interface LatestView {

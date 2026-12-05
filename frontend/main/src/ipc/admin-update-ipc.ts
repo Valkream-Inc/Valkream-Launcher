@@ -35,6 +35,7 @@ import { isFetchableLink } from "../instances/remote/link.js";
 import { resolveVariants } from "../instances/remote/variants.js";
 import { getParamResolver } from "../instances/services.js";
 import { applyOps, inspectLatest } from "../instances/tools/latest-editor.js";
+import { ENTRY_OPTIONS } from "../instances/remote/entry-options.js";
 import { patterns, window } from "./tools-common.js";
 
 const CHANNELS: readonly string[] = ["stable", "beta", "alpha", "old"];
@@ -83,6 +84,9 @@ export default function registerAdminUpdateIpc(): void {
     const next = ops.length > 0 ? applyOps(original, text, ops) : text;
     return { text: next, view: inspectLatest(original, next) };
   });
+
+  // Catalogue des options d'entrée connues (formulaire de l'assistant)
+  ipcMain.handle("tools:entry-options", () => ENTRY_OPTIONS);
 
   // Fichiers en ligne d'un jeu pour un canal : latest, événement, maintenance, notes de version
   ipcMain.handle("tools:remote-game", async (_event, id: unknown, channel: unknown): Promise<RemoteGameFiles> => {

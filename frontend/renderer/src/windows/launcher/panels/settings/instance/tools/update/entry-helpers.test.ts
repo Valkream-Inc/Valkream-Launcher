@@ -22,7 +22,7 @@ describe("autres aides", () => {
     assert.equal(listToYaml([" a ", "", "b"]), '["a","b"]');
     assert.equal(listToYaml([" "]), undefined);
     assert.equal(scalarString('"/games/x.zip"'), "/games/x.zip");
-    assert.equal(scalarString("win32: /w.zip"), "win32: /w.zip");
+    assert.equal(scalarString("win32: /w.zip"), null);
     assert.equal(scalarString("[a]"), null);
   });
   it("liens par défaut", () => {
@@ -37,5 +37,26 @@ describe("autres aides", () => {
     assert.equal(isServerLink("/games/../y.zip"), false);
     assert.equal(isServerLink("//evil.test/x"), false);
     assert.equal(isServerLink("games/x"), false);
+  });
+});
+
+import { optionShape, platformTableToYaml, readPlatformTable } from "./entry-helpers";
+
+describe("options par forme", () => {
+  it("table par plateforme", () => {
+    assert.deepEqual(readPlatformTable("win32: /a.json\nlinux: /b.json"), { win32: "/a.json", linux: "/b.json" });
+    assert.equal(readPlatformTable("fr: x"), null);
+    assert.equal(readPlatformTable("/a.json"), null);
+    assert.equal(platformTableToYaml({ win32: " /a ", linux: "", darwin: "" }), '{"win32":"/a"}');
+    assert.equal(platformTableToYaml({ win32: "" }), undefined);
+  });
+  it("forme d'éditeur", () => {
+    const text = { kind: "text", perPlatform: true } as const;
+    assert.equal(optionShape(text, "/a.zip"), "text");
+    assert.equal(optionShape(text, "win32: a\nlinux: b"), "platform");
+    assert.equal(optionShape(text, "[a, b]"), "yaml");
+    assert.equal(optionShape({ kind: "lines", perPlatform: true }, "- a\n- b"), "lines");
+    assert.equal(optionShape({ kind: "lines", perPlatform: true }, "- {path: a}"), "yaml");
+    assert.equal(optionShape({ kind: "yaml", perPlatform: false }, "{ id: 1 }"), "yaml");
   });
 });

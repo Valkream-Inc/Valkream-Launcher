@@ -74,6 +74,7 @@ const electronAPI: ElectronAPI = {
   toolsLatestEdit: (request: unknown) => ipcRenderer.invoke("tools:latest-edit", request),
   toolsRemoteGame: (id: unknown, channel: unknown) => ipcRenderer.invoke("tools:remote-game", id, channel),
   toolsFetchText: (link: unknown) => ipcRenderer.invoke("tools:fetch-text", link),
+  toolsEntryOptions: () => ipcRenderer.invoke("tools:entry-options"),
   toolsBuildZip: (ignore: unknown) => ipcRenderer.invoke("tools:build-zip", ignore),
   toolsSaveFiles: (files: unknown) => ipcRenderer.invoke("tools:save-files", files),
   toolsCheckLinks: (file: unknown) => ipcRenderer.invoke("tools:check-links", file),

@@ -38,6 +38,7 @@ import type {
   ToolsHashFileSummary,
   ToolsHashSummary,
   ToolsLinkCheck,
+  EntryOptionSpec,
   ToolsProgress,
 } from "./instance.js";
 import type { SettingKey, Settings } from "./settings.js";
@@ -118,6 +119,7 @@ export interface ElectronAPI {
   toolsRemoteGame(id: InstanceId, channel: Channel): Promise<RemoteGameFiles>;
   /** Texte d'un fichier du serveur (lien `/games/...` ou URL https). */
   toolsFetchText(link: string): Promise<string>;
+  toolsEntryOptions(): Promise<EntryOptionSpec[]>;
   /** Archive zip d'un dossier choisi (`ignore` = motifs du `to_ignore`) : taille et sha256 ; `null` si annulé. */
   toolsBuildZip(ignore: string[]): Promise<ZipSummary | null>;
   /** Écrit les fichiers dans un dossier choisi, à leur place dans l'arborescence du serveur. */

@@ -5,6 +5,8 @@
  * Aides pures de l'assistant (testées) : listes de motifs, liens par défaut, lecture des chaînes d'une valeur YAML simple.
  */
 
+import { parse as parseYaml } from "yaml";
+
 export const ENTRY_TYPES = ["zip_url", "hash_url", "thunderstore_modpack_url", "nexus_modpack_url", "steam_library", "depot_steam", "empty"] as const;
 
 /** Options modifiables en YAML libre (par plateforme, langue, canal…). */
@@ -64,7 +66,9 @@ export const listToYaml = (lines: string[]): string | undefined => {
 /** Chaîne d'une valeur YAML scalaire (`/games/x.zip`, `"a b"`) ; `null` si ce n'est pas une simple chaîne. */
 export const scalarString = (yamlText: string | undefined): string | null => {
   const text = yamlText?.trim();
-  if (!text || /^[[{]/.test(text) || text.includes("\n")) return null;
+  if (!text || /^[[{]|^-(\s|$)/.test(text) || text.includes("\n")) return null;
+  // `clé: valeur` écrit sans guillemets = table, pas une chaîne
+  if (!/^["']/.test(text) && /:(\s|$)/.test(text)) return null;
   return unquote(text);
 };
 
@@ -81,3 +85,42 @@ export const suggestLink = (gameId: string, entry: string, kind: "zip" | "manife
 
 /** Un lien de fichier du serveur : `/chemin` sans `..`, ou URL https. */
 export const isServerLink = (link: string): boolean => /^\/(?!\/)[^\s]*$/.test(link) && !link.split("/").includes("..");
+
+export const PLATFORM_KEYS = ["win32", "linux", "darwin", "default"] as const;
+
+/** Forme de l'éditeur d'une option : chaîne, table par plateforme, liste de lignes ou YAML libre. */
+export type OptionShape = "text" | "platform" | "lines" | "yaml";
+
+const isPlainObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** Table `{ win32: "…", linux: "…" }` de chaînes ; `null` si la valeur n'est pas une simple table par plateforme. */
+export const readPlatformTable = (yamlText: string | undefined): Record<string, string> | null => {
+  if (!yamlText?.trim()) return null;
+  let value: unknown;
+  try {
+    value = parseYaml(yamlText);
+  } catch {
+    return null;
+  }
+  if (!isPlainObject(value)) return null;
+  const table: Record<string, string> = {};
+  for (const [key, item] of Object.entries(value)) {
+    if (!(PLATFORM_KEYS as readonly string[]).includes(key) || (typeof item !== "string" && typeof item !== "number")) return null;
+    table[key] = String(item);
+  }
+  return Object.keys(table).length > 0 ? table : null;
+};
+
+/** Table → YAML (`undefined` quand toutes les valeurs sont vides : l'option est retirée). */
+export const platformTableToYaml = (table: Record<string, string>): string | undefined => {
+  const entries = PLATFORM_KEYS.flatMap((key) => (table[key]?.trim() ? [[key, table[key].trim()] as const] : []));
+  return entries.length > 0 ? JSON.stringify(Object.fromEntries(entries)) : undefined;
+};
+
+/** Éditeur adapté à la valeur actuelle : une valeur trop complexe pour la forme prévue passe en YAML libre. */
+export const optionShape = (spec: { kind: "text" | "lines" | "yaml"; perPlatform: boolean }, yamlText: string): OptionShape => {
+  if (scalarString(yamlText) !== null) return "text";
+  if (spec.kind === "text" && spec.perPlatform && readPlatformTable(yamlText)) return "platform";
+  if (spec.kind === "lines" && simpleList(yamlText) !== null) return "lines";
+  return "yaml";
+};

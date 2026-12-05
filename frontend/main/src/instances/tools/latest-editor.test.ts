@@ -12,7 +12,7 @@ game-base:
     version: 0.221.12
     type: steam_library
     content: /games/v/hash/game.json
-    hash: aaa
+    hash: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 
 game-details:
   mods:
@@ -23,7 +23,7 @@ game-details:
     version: 1.0.0
     type: zip_url
     content: /games/v/config.zip
-    hash: bbb
+    hash: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
     to_ignore:
       - "*.log"
 #  old-mods:
@@ -146,5 +146,17 @@ describe("entrées désactivées", () => {
     assert.deepEqual(after.commented.map((item) => item.entry), ["mods"]);
     const back = applyOps(LATEST, off, [{ op: "comment", tier: "game-details", entry: "mods", commented: false }]);
     assert.equal(entry(inspectLatest(LATEST, back), "mods").state, "same");
+  });
+});
+
+describe("validation des entrées", () => {
+  it("signale les erreurs du validateur et les options inconnues", () => {
+    const text = LATEST.replace("content: /games/v/config.zip", "content: /games/v/config.zip\n    contnt: oops\n    buildid: 5");
+    const view = inspectLatest(text, text);
+    const config = entry(view, "config");
+    assert.deepEqual(config.unknown, ["contnt"]);
+    assert.ok(config.issues.some((message) => message.includes("buildid")));
+    assert.ok(view.warnings.some((warning) => warning.code === "unknownOption"));
+    assert.deepEqual(entry(view, "valheim").issues, []);
   });
 });

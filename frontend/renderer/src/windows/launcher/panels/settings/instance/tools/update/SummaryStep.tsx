@@ -20,7 +20,7 @@ import { defaultLatestLink, treePath, type UpdateApi } from "./use-update-sessio
 
 type Part = BumpPart | "none";
 
-const warningKey = (warning: LatestWarning): string => `${warning.code}:${"entry" in warning ? warning.entry : ""}`;
+const warningKey = (warning: LatestWarning): string => `${warning.code}:${"entry" in warning ? warning.entry : ""}:${"option" in warning ? warning.option : ""}:${"message" in warning ? warning.message : ""}`;
 
 export default function SummaryStep({ api }: { api: UpdateApi }) {
   const { t } = useTranslation();
@@ -119,8 +119,8 @@ export default function SummaryStep({ api }: { api: UpdateApi }) {
         <Typography variant="subtitle2">{t("assistant.summary.alerts")}</Typography>
         {warnings.length === 0 && !notesMissing && <Alert severity="success">{t("assistant.summary.allGood")}</Alert>}
         {warnings.map((warning) => (
-          <Alert key={warningKey(warning)} severity={warning.code === "noChanges" || warning.code === "commentedEntries" ? "info" : "warning"}>
-            {t(`assistant.warnings.${warning.code}`, { entry: "entry" in warning ? warning.entry : "", count: "count" in warning ? warning.count : 0 })}
+          <Alert key={warningKey(warning)} severity={warning.code === "noChanges" || warning.code === "commentedEntries" ? "info" : warning.code === "entryInvalid" ? "error" : "warning"}>
+            {t(`assistant.warnings.${warning.code}`, { entry: "entry" in warning ? warning.entry : "", count: "count" in warning ? warning.count : 0, message: "message" in warning ? warning.message : "", option: "option" in warning ? warning.option : "" })}
           </Alert>
         ))}
         {notesMissing && <Alert severity="warning">{t("assistant.warnings.notesMissing", { version: view.version })}</Alert>}
