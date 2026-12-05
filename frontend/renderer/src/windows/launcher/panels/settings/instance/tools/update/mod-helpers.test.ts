@@ -40,7 +40,7 @@ describe("mods : saisie et liste complète", () => {
   it("withDependencyList : remplace la liste, chemin imbriqué, manifeste minimal", () => {
     const out = JSON.parse(withDependencyList('{"version_number":"1","dependencies":["A-B-1"],"x":1}', "dependencies", ["C-D-2.0.0"], "3", "n")!);
     assert.deepEqual(out, { version_number: "3", dependencies: ["C-D-2.0.0"], x: 1 });
-    assert.deepEqual(JSON.parse(withDependencyList('{"packs":{}}', "packs.mods", ["C-D-2"], "")!).packs.mods, ["C-D-2"]);
+    assert.deepEqual(JSON.parse(withDependencyList('{"packs":{}}', "packs.mods", ["C-D-2"], "", "n")!).packs.mods, ["C-D-2"]);
     assert.equal(JSON.parse(withDependencyList(null, "dependencies", [], "1", "nom")!).name, "nom");
     assert.equal(withDependencyList("pas json", "dependencies", [], "1", "n"), null);
   });
