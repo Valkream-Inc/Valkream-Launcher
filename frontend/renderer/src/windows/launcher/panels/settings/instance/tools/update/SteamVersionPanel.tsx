@@ -17,8 +17,7 @@ import { notify } from "@/src/utils/notify";
 import { QrCode } from "../../../../home/component/buttons-bar/steam-qr-code";
 import { cleanLines, isAnyQrLine } from "../../../../home/component/buttons-bar/steam-terminal";
 import { fail } from "../tool-helpers";
-import { simpleList } from "./entry-helpers";
-import { buildSteamOps, nextContentLink, readSteam, type SteamUpdate } from "./steam-version";
+import { buildSteamOps, depotOs, ignoreFor, nextContentLink, readSteam, type SteamUpdate } from "./steam-version";
 import { treePath, type UpdateApi } from "./use-update-session";
 
 const DEFAULT_APP_ID = "892970";
@@ -73,7 +72,6 @@ export default function SteamVersionPanel({ entry, api }: { entry: EntryView; ap
   }));
   const selected = rows.filter((row) => row.included);
   const ready = selected.length > 0 && selected.every((row) => /^\d+$/.test(row.depotId) && /^\d{1,20}$/.test(row.manifest.trim())) && /^\d+$/.test(appId) && version.trim() !== "";
-  const ignore = [...(simpleList(entry.yaml.to_ignore) ?? []), ".DepotDownloader/**"];
 
   const run = async () => {
     setRunning(true);
@@ -91,7 +89,8 @@ export default function SteamVersionPanel({ entry, api }: { entry: EntryView; ap
           depotId: row.depotId,
           manifest: row.manifest.trim(),
           buildid: (row.newBuildid.trim() || buildid.trim()),
-          ignore,
+          ignore: [...ignoreFor(entry.yaml.to_ignore, row.platform), ".DepotDownloader/**"],
+          os: depotOs(row.platform),
           entryName: entry.entry,
           contentBase: "/games/x/hash",
         });

@@ -454,7 +454,7 @@ const fr: Messages = {
       title: "Liste des mods", api: "API : {{api}}",
       whereInline: "Liste écrite dans l'entrée", whereFile: "Liste dans le fichier du serveur {{link}}", whereOther: "Contenu : lien externe (page de modpack)",
       unsupported: "Ce contenu n'est pas une liste modifiable ici (lien externe). Remplace-le par un fichier du serveur ou une liste en ligne dans « Options ».",
-      load: "Charger la liste", count: "{{count}} mods", outdated: "{{count}} à mettre à jour", check: "Chercher les mises à jour", updateAll: "Tout mettre à jour",
+      load: "Charger la liste", count: "{{count}} mods", outdated: "{{count}} à mettre à jour", check: "Chercher les mises à jour", updateAll: "Tout mettre à jour", refresh: "Rafraîchir les fichiers de mods", selectOutdated: "Cocher les obsolètes", updateChosen: "Mettre à jour la sélection ({{count}})",
       show: "Afficher la liste", hide: "Masquer", addLabel: "Ajouter un mod", addHelp: "Auteur-Nom, Auteur-Nom-1.2.3 ou lien de la page du mod (dernière version si omise).",
       already: "« {{id}} » est déjà dans la liste.", notFound: "« {{id}} » est introuvable sur Thunderstore et Hexium.",
       newVersion: "Nouvelle version de l'entrée", apply: "Appliquer les changements",

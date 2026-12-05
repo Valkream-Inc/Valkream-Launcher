@@ -551,6 +551,8 @@ export interface DepotVersionsRequest {
   buildid?: string;
   label?: string;
   ignore: string[];
+  /** Système du depot (le hash doit correspondre à celui de la plateforme visée). */
+  os?: "windows" | "linux" | "macos";
   entryName: string;
   contentBase: string;
 }

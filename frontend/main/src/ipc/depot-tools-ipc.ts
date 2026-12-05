@@ -69,6 +69,7 @@ export default function registerDepotToolsIpc(): void {
           depotId,
           versions,
           ignore,
+          os: req.os === "windows" || req.os === "linux" || req.os === "macos" ? req.os : undefined,
           workDir: path.join(DirsManager.rootPath(), "tools", "depot-work"),
           signal,
           onLine: (line) => send({ line }),

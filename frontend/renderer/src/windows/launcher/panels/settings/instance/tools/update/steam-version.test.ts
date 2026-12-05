@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { buildSteamOps, nextContentLink, readSteam } from "./steam-version";
+import { buildSteamOps, depotOs, ignoreFor, nextContentLink, readSteam } from "./steam-version";
 
 const yaml = {
   content: "win32: /games/V/beta/latest/hash/valheim-1.0.30-win32.hash.json\nlinux: /games/V/beta/latest/hash/valheim-1.0.30-linux.hash.json",
@@ -43,5 +43,11 @@ describe("steam-version", () => {
     const ops = buildSteamOps({ tier: "t", entry: "e" }, { ...yaml, buildid: "100" }, state, [{ platform: "win32", depotId: "892972", manifest: "9", content: "/n.json", hash: "c", buildid: "200" }], "", "");
     const build = ops.find((op) => op.op === "set" && op.key === "buildid");
     assert.deepEqual(build && "yaml" in build ? JSON.parse(build.yaml!) : null, { default: "100", win32: "200" });
+  });
+  it("to_ignore par plateforme et OS du depot", () => {
+    assert.deepEqual(ignoreFor("[\"*.log\", \"BepInEx/**\"]", "win32"), ["*.log", "BepInEx/**"]);
+    assert.deepEqual(ignoreFor("{ win32: [a], default: [b] }", "linux"), ["b"]);
+    assert.deepEqual(ignoreFor(undefined, "win32"), []);
+    assert.equal(depotOs("darwin"), "macos");
   });
 });

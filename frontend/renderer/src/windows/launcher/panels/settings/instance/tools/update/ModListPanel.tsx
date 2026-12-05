@@ -7,7 +7,7 @@
  * version. Le fichier JSON n'est jamais modifié sur place : une copie portant la nouvelle version est préparée.
  */
 
-import { Alert, Box, Button, Chip, IconButton, Stack, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, Checkbox, Chip, IconButton, Stack, TextField, Typography } from "@mui/material";
 import { enqueueSnackbar } from "notistack";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -43,21 +43,23 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
   const [input, setInput] = useState("");
   const [working, setWorking] = useState(false);
   const [open, setOpen] = useState(false);
+  const [selected, setSelected] = useState<Record<string, boolean>>({});
 
   const supported = (link !== null && isServerLink(link)) || inline !== null;
   const where = inline ? t("assistant.mods.whereInline") : link && isServerLink(link) ? t("assistant.mods.whereFile", { link }) : t("assistant.mods.whereOther");
 
-  const load = async () => {
+  const load = async (fresh = false) => {
     setWorking(true);
     try {
       if (inline) {
         setRows(toRows(inline));
       } else {
         // Une copie déjà préparée dans cette session prime sur la version en ligne
-        const text = (session.extra[treePath(link!)] as { text?: string } | undefined)?.text ?? (await window.electron_API.toolsFetchText(link!));
+        const text = (fresh ? undefined : (session.extra[treePath(link!)] as { text?: string } | undefined)?.text) ?? (await window.electron_API.toolsFetchText(link!));
         setTemplate(text);
         setRows(toRows(dependenciesOf(text, key)));
       }
+      setSelected({});
       setOpen(true);
     } catch (error) {
       fail(error);
@@ -111,6 +113,12 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
   const dirty = rows !== null && JSON.stringify(toLines(rows)) !== JSON.stringify(original);
   const outdated = rows?.filter((row) => row.latest && row.latest !== row.version) ?? [];
 
+  const chosen = outdated.filter((row) => selected[row.id]);
+  const updateChosen = () => {
+    setRows((current) => current?.map((row) => (selected[row.id] && row.latest ? { ...row, version: row.latest } : row)) ?? current);
+    setSelected({});
+  };
+
   const save = async () => {
     if (!rows) return;
     const ref = { tier: entry.tier, entry: entry.entry };
@@ -144,7 +152,7 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
         {!supported && <Alert severity="info">{t("assistant.mods.unsupported")}</Alert>}
         {supported && !rows && (
           <Box>
-            <Button variant="contained" size="small" disabled={working} onClick={load}>{working ? t("assistant.working") : t("assistant.mods.load")}</Button>
+            <Button variant="contained" size="small" disabled={working} onClick={() => load()}>{working ? t("assistant.working") : t("assistant.mods.load")}</Button>
           </Box>
         )}
         {rows && (
@@ -154,12 +162,16 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
               {outdated.length > 0 && <Chip size="small" color="warning" label={t("assistant.mods.outdated", { count: outdated.length })} />}
               <Button size="small" disabled={working} onClick={check}>{t("assistant.mods.check")}</Button>
               {outdated.length > 0 && <Button size="small" onClick={() => setRows(rows.map((row) => (row.latest ? { ...row, version: row.latest } : row)))}>{t("assistant.mods.updateAll")}</Button>}
+              <Button size="small" disabled={working} onClick={() => load(true)}>{t("assistant.mods.refresh")}</Button>
+              {outdated.length > 0 && <Button size="small" onClick={() => setSelected(Object.fromEntries(outdated.map((row) => [row.id, true])))}>{t("assistant.mods.selectOutdated")}</Button>}
+              {chosen.length > 0 && <Button size="small" variant="contained" onClick={updateChosen}>{t("assistant.mods.updateChosen", { count: chosen.length })}</Button>}
               <Button size="small" onClick={() => setOpen(!open)}>{open ? t("assistant.mods.hide") : t("assistant.mods.show")}</Button>
             </Stack>
             {open && (
               <Stack spacing={0.75} sx={{ maxHeight: 360, overflowY: "auto", pr: 0.5 }}>
                 {rows.map((row, index) => (
                   <Stack key={row.id} direction="row" spacing={1} sx={{ alignItems: "center" }}>
+                    <Checkbox size="small" sx={{ p: 0.5 }} checked={selected[row.id] === true} disabled={!(row.latest && row.latest !== row.version)} onChange={(event) => setSelected({ ...selected, [row.id]: event.target.checked })} />
                     <Typography variant="body2" sx={{ flex: 1, wordBreak: "break-all", color: row.added ? "success.main" : undefined }}>{row.id}</Typography>
                     <TextField key={`${row.id}:${row.version}`} size="small" defaultValue={row.version} onBlur={(event) => event.target.value.trim() !== row.version && patchRow(index, { version: event.target.value.trim() })} sx={{ width: 110 }} slotProps={{ htmlInput: { spellCheck: false } }} />
                     {row.latest && row.latest !== row.version ? <Button size="small" onClick={() => patchRow(index, { version: row.latest })}>→ {row.latest}</Button> : <Box sx={{ width: 0 }} />}

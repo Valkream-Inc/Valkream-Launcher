@@ -140,3 +140,14 @@ export const buildSteamOps = (ref: { tier: string; entry: string }, yaml: Record
     set("depot", table(existing.depot, updates, depotOf)),
   ];
 };
+
+/** Système DepotDownloader d'une plateforme du launcher. */
+export const depotOs = (platform: SteamRow["platform"]): "windows" | "linux" | "macos" | undefined =>
+  platform === "win32" ? "windows" : platform === "linux" ? "linux" : platform === "darwin" ? "macos" : undefined;
+
+/** `to_ignore` applicable à une plateforme : liste simple, ou table par plateforme (`default` en repli). Un lien ou une valeur illisible → liste vide. */
+export const ignoreFor = (yamlText: string | undefined, platform: SteamRow["platform"]): string[] => {
+  const value = readYaml(yamlText);
+  const picked = isObject(value) ? (value[platform] ?? value.default) : value;
+  return Array.isArray(picked) ? picked.map(String) : [];
+};
