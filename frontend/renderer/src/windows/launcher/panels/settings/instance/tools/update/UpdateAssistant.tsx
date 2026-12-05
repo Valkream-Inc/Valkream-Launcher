@@ -23,8 +23,10 @@ const STEPS = ["source", "entries", "notes", "summary"] as const;
 
 export default function UpdateAssistant() {
   const { t } = useTranslation();
-  const api = useUpdateSession();
+  const session = useUpdateSession();
   const [step, setStep] = useState(0);
+  // « Recommencer » vide la session ET revient à la première étape
+  const api = { ...session, reset: () => { session.reset(); setStep(0); } };
   const ready = api.session.view !== null;
 
   const pages: Record<(typeof STEPS)[number], ReactNode> = {

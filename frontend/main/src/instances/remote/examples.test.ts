@@ -36,6 +36,11 @@ describe("exemples d'instances", () => {
   check("valheim-alpha-steam", "latest.alpha.yml", {
     valheim: "game", bepinex: "game", "mods-thunderstore": "game/BepInEx/plugins",
   });
+  check("valheim-valkream-v2", "latest.yml", {
+    valheim: "game", bepinex: "game", configs: "game/BepInEx/config",
+    "mods-thunderstore": "game/BepInEx/plugins", "mods-admin": "game/BepInEx/plugins",
+    "mods-boostfps": "game/BepInEx/plugins", "mods-boostgraphic": "game/BepInEx/plugins",
+  });
   check("minecraft-java", "latest.yml", { java: "java", minecraft: "game", mods: "game/mods" });
 
   check("tout-en-un", "latest.yml", { game: "game", configs: "game/BepInEx/config", mods: "game/BepInEx/plugins" });

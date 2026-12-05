@@ -5,6 +5,8 @@ qui ne peuvent pas être devinées (hash, build Steam, manifeste de dépôt) son
 
 - `valheim-alpha-steam/` : canal **alpha** de `Valheim-Valkream-v2`, jeu copié depuis la bibliothèque Steam du joueur
   (`steam_library`, branche bêta Steam, DepotDownloader en option).
+- `valheim-valkream-v2/` : copie commentée de l'instance **Valheim Valkream v2** en production (tables par plateforme, BepInEx, modpack
+  Thunderstore, mods optionnels).
 - `minecraft-java/` : instance Minecraft avec un **Java (JRE Temurin) installé par le launcher dans `/java`** et utilisé
   pour lancer le jeu (`command: "java/bin/javaw.exe"`), réglage de mémoire en curseur (`-Xmx{ram}M`).
 - `tout-en-un/` : **toutes les fonctions du remote** dans une seule instance : canaux (dont `old`), événement, maintenance

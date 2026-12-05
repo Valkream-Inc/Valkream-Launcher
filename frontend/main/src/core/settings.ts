@@ -35,6 +35,7 @@ export const isValidSetting = (key: SettingKey, value: unknown): boolean => {
     case "notificationsEnabled":
     case "betaEnabled":
     case "oldEnabled":
+    case "rollbackBackups":
       return typeof value === "boolean";
     default:
       return false;
@@ -51,6 +52,7 @@ class SettingsManager {
     downloadLimitKbps: 0,
     betaEnabled: false,
     oldEnabled: true,
+    rollbackBackups: true,
     launcherTheme: "modern",
     backgroundType: "video",
     nexusApiKey: "",

@@ -25,6 +25,8 @@ export interface SteamRow {
   manifest: string;
   content?: string;
   hash?: string;
+  /** `buildid` actuel de la plateforme (table par plateforme, sinon valeur unique). */
+  buildid?: string;
 }
 
 export interface SteamState {
@@ -48,6 +50,7 @@ export const readSteam = (yaml: Record<string, string>, type: string): SteamStat
   const content = readYaml(yaml.content);
   const hash = readYaml(yaml.hash);
   const depot = readYaml(yaml.depot);
+  const buildid = readYaml(yaml.buildid);
   const single = isObject(depot) && "id" in depot;
   const perPlatform = !single && (type === "steam_library" || isObject(content) || isObject(depot) || isObject(hash));
   if (!perPlatform) {
@@ -57,6 +60,7 @@ export const readSteam = (yaml: Record<string, string>, type: string): SteamStat
       manifest: single ? (text(depot.manifest) ?? "") : "",
       content: typeof content === "string" ? content : undefined,
       hash: typeof hash === "string" ? hash : undefined,
+      buildid: isObject(buildid) ? undefined : text(buildid),
     };
     return { perPlatform: false, rows: [row] };
   }
@@ -71,6 +75,7 @@ export const readSteam = (yaml: Record<string, string>, type: string): SteamStat
         manifest: isObject(item) ? (text(item.manifest) ?? "") : "",
         content: text(pick(content, platform)),
         hash: text(pick(hash, platform)),
+        buildid: isObject(buildid) ? text(buildid[platform] ?? buildid.default) : text(buildid),
       };
     }),
   };
@@ -90,6 +95,8 @@ export interface SteamUpdate {
   manifest: string;
   content: string;
   hash: string;
+  /** `buildid` de cette plateforme (facultatif). */
+  buildid?: string;
 }
 
 const table = (existing: unknown, updates: SteamUpdate[], value: (update: SteamUpdate) => unknown): Record<string, unknown> => {
@@ -108,14 +115,24 @@ export const buildSteamOps = (ref: { tier: string; entry: string }, yaml: Record
   const set = (key: string, value: unknown): EditOp => ({ op: "set", ...ref, key, yaml: JSON.stringify(value, replacer) });
   const ops: EditOp[] = [];
   if (version.trim()) ops.push(set("version", version.trim()));
-  if (/^\d{1,20}$/.test(buildid.trim())) ops.push({ op: "set", ...ref, key: "buildid", yaml: buildid.trim() });
+  const valid = (value: string | undefined): value is string => value !== undefined && /^\d{1,20}$/.test(value.trim());
+  const perPlatformBuild = state.perPlatform && updates.some((update) => valid(update.buildid));
+  if (!perPlatformBuild && valid(buildid)) ops.push({ op: "set", ...ref, key: "buildid", yaml: buildid.trim() });
   if (updates.length === 0) return ops;
   if (!state.perPlatform) {
     const [update] = updates;
+    if (valid(update.buildid) && !valid(buildid)) ops.push({ op: "set", ...ref, key: "buildid", yaml: update.buildid.trim() });
     return [...ops, set("content", update.content), set("hash", update.hash), set("depot", depotOf(update))];
   }
   const stringify = (value: unknown) => (isObject(value) ? value : undefined);
   const existing = { content: stringify(readYaml(yaml.content)), hash: stringify(readYaml(yaml.hash)), depot: stringify(readYaml(yaml.depot)) };
+  if (perPlatformBuild) {
+    // Un buildid par plateforme (un scalaire existant devient la valeur `default`) ; les plateformes non refaites le gardent
+    const old = readYaml(yaml.buildid);
+    const base: Record<string, unknown> = isObject(old) ? { ...old } : old === undefined ? {} : { default: String(old) };
+    for (const update of updates) if (valid(update.buildid)) base[update.platform] = update.buildid.trim();
+    ops.push({ op: "set", ...ref, key: "buildid", yaml: JSON.stringify(base, (_k, v) => (typeof v === "bigint" ? String(v) : v)) });
+  }
   return [
     ...ops,
     set("content", table(existing.content, updates, (update) => update.content)),

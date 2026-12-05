@@ -33,6 +33,8 @@ export default function SteamVersionPanel({ entry, api }: { entry: EntryView; ap
   const [picked, setPicked] = useState<Record<string, boolean>>({});
   const [depots, setDepots] = useState<Record<string, string>>({});
   const [manifests, setManifests] = useState<Record<string, string>>({});
+  const [builds, setBuilds] = useState<Record<string, string>>({});
+  const [finished, setFinished] = useState<string[]>([]);
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState<DepotVersionsProgress | null>(null);
   const [current, setCurrent] = useState("");
@@ -66,6 +68,7 @@ export default function SteamVersionPanel({ entry, api }: { entry: EntryView; ap
     ...row,
     depotId: depots[row.platform] ?? row.depotId,
     manifest: manifests[row.platform] ?? "",
+    newBuildid: builds[row.platform] ?? "",
     included: picked[row.platform] ?? false,
   }));
   const selected = rows.filter((row) => row.included);
@@ -75,6 +78,7 @@ export default function SteamVersionPanel({ entry, api }: { entry: EntryView; ap
   const run = async () => {
     setRunning(true);
     setDone("");
+    setFinished([]);
     const updates: SteamUpdate[] = [];
     try {
       for (const row of selected) {
@@ -86,7 +90,7 @@ export default function SteamVersionPanel({ entry, api }: { entry: EntryView; ap
           appId: Number(appId),
           depotId: row.depotId,
           manifest: row.manifest.trim(),
-          buildid: buildid.trim(),
+          buildid: (row.newBuildid.trim() || buildid.trim()),
           ignore,
           entryName: entry.entry,
           contentBase: "/games/x/hash",
@@ -94,7 +98,8 @@ export default function SteamVersionPanel({ entry, api }: { entry: EntryView; ap
         const [result] = output.results;
         const content = nextContentLink(row.content, entry.version, version.trim(), { gameId: session.gameId, entry: entry.entry, platform: row.platform });
         addExtra({ path: treePath(content), text: JSON.stringify(result.files, null, 2) }, t("assistant.steam.manifestFile", { entry: entry.entry, platform: row.platform, count: result.fileCount }));
-        updates.push({ platform: row.platform, depotId: row.depotId, manifest: row.manifest.trim(), content, hash: result.hash });
+        updates.push({ platform: row.platform, depotId: row.depotId, manifest: row.manifest.trim(), content, hash: result.hash, buildid: row.newBuildid.trim() || buildid.trim() || undefined });
+        setFinished((previous) => [...previous, row.platform]);
       }
       if (await apply(buildSteamOps({ tier: entry.tier, entry: entry.entry }, entry.yaml, state, updates, version, buildid))) {
         setDone(t("assistant.steam.done", { count: updates.length, version: version.trim() }));
@@ -125,6 +130,7 @@ export default function SteamVersionPanel({ entry, api }: { entry: EntryView; ap
             <FormControlLabel sx={{ minWidth: 110 }} control={<Checkbox checked={row.included} disabled={block} onChange={(event) => setPicked({ ...picked, [row.platform]: event.target.checked })} />} label={row.platform === "all" ? t("assistant.steam.single") : row.platform} />
             <TextField size="small" label="Depot ID" value={row.depotId} onChange={(event) => setDepots({ ...depots, [row.platform]: event.target.value })} disabled={block || !row.included} sx={{ width: 120 }} />
             <TextField size="small" label={t("assistant.steam.manifest")} value={row.manifest} onChange={(event) => setManifests({ ...manifests, [row.platform]: event.target.value })} disabled={block || !row.included} sx={{ flex: 1, minWidth: 200 }} helperText={row.included ? undefined : t("assistant.steam.kept")} />
+            <TextField size="small" label="Build ID" value={row.newBuildid} onChange={(event) => setBuilds({ ...builds, [row.platform]: event.target.value })} disabled={block || !row.included} sx={{ width: 150 }} placeholder={row.buildid ?? buildid} helperText={row.included && row.buildid ? t("assistant.steam.currentBuild", { build: row.buildid }) : undefined} />
             <Button size="small" disabled={!/^\d+$/.test(row.depotId)} onClick={() => window.open(`https://steamdb.info/depot/${encodeURIComponent(row.depotId)}/manifests/`, "_blank")}>SteamDB</Button>
           </Stack>
         ))}
@@ -136,7 +142,9 @@ export default function SteamVersionPanel({ entry, api }: { entry: EntryView; ap
           <Box role="status" aria-live="polite">
             <LinearProgress variant={progress?.percent === undefined ? "indeterminate" : "determinate"} value={progress?.percent} sx={{ height: 8, borderRadius: 4 }} />
             <Typography variant="caption" sx={{ display: "block", mt: 0.5 }}>
-              {current} · {t(progress?.phase === "hash" ? "tools.depotPhaseHash" : "tools.depotPhaseDownload")}
+              {current} ({finished.length + 1}/{selected.length}) · {t(progress?.phase === "hash" ? "tools.depotPhaseHash" : "tools.depotPhaseDownload")}
+              {progress?.percent !== undefined ? ` · ${Math.round(progress.percent)} %` : ""}
+              {finished.length > 0 ? ` · ✓ ${finished.join(", ")}` : ""}
             </Typography>
             {qrLines.length > 0 && <QrCode lines={qrLines} />}
           </Box>

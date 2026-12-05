@@ -25,6 +25,7 @@ import type {
 } from "@shared/types";
 
 import { LocalizedError } from "../lib/errors/localized-error.js";
+import { tarGzFolder } from "../lib/archive/tar-writer.js";
 import { zipFolder } from "../lib/archive/zip-writer.js";
 import { classifyMods, scanModsFolder } from "../instances/tools/mods-scan.js";
 import { matchesAny } from "../lib/format/patterns.js";
@@ -75,6 +76,11 @@ const copyFolder = (from: string, to: string, ignore: readonly string[], prefix 
   }
 };
 
+/** Format d'archive demandé : `.tar.gz` par défaut (en flux), `.zip` sur demande. */
+const archiveExtension = (format: unknown): string => (format === "zip" ? ".zip" : ".tar.gz");
+const buildArchive = async (directory: string, file: string, ignore: string[], format: unknown) =>
+  format === "zip" ? zipFolder(directory, file, ignore) : tarGzFolder(directory, file, ignore);
+
 export default function registerAdminUpdateIpc(): void {
   let lastOutput: string | undefined;
   // Dossier `plugins` lu par le dernier scan : le renderer ne fournit jamais de chemin, seulement des noms d'éléments
@@ -109,15 +115,17 @@ export default function registerAdminUpdateIpc(): void {
   });
 
   // Archive des éléments choisis du dernier scan (mods personnalisés) : chacun à la racine de l'archive
-  ipcMain.handle("tools:zip-mods", async (_event, names: unknown): Promise<ZipSummary | null> => {
+  ipcMain.handle("tools:zip-mods", async (_event, names: unknown, format?: unknown): Promise<ZipSummary | null> => {
     if (!lastScan || !Array.isArray(names) || names.length === 0 || !names.every((name) => typeof name === "string" && lastScan!.names.has(name)))
       throw new LocalizedError("err.invalidRequest", {});
     const staging = fs.mkdtempSync(path.join(os.tmpdir(), "valkream-custom-"));
     for (const name of names as string[]) fs.cpSync(path.join(lastScan.dir, name), path.join(staging, name), { recursive: true });
-    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "valkream-zip-")), "mods-custom.zip");
-    const result = { folder: path.basename(lastScan.dir), file, ...zipFolder(staging, file, []) };
-    fs.rmSync(staging, { recursive: true, force: true });
-    return result;
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "valkream-zip-")), `mods-custom${archiveExtension(format)}`);
+    try {
+      return { folder: path.basename(lastScan.dir), file, ...(await buildArchive(staging, file, [], format)) };
+    } finally {
+      fs.rmSync(staging, { recursive: true, force: true });
+    }
   });
 
   // Fichiers en ligne d'un jeu pour un canal : latest, événement, maintenance, notes de version
@@ -148,12 +156,12 @@ export default function registerAdminUpdateIpc(): void {
   });
 
   // Archive zip d'un dossier choisi (le `to_ignore` de l'entrée exclut des fichiers) : taille, nombre de fichiers, sha256
-  ipcMain.handle("tools:build-zip", async (_event, ignore: unknown): Promise<ZipSummary | null> => {
+  ipcMain.handle("tools:build-zip", async (_event, ignore: unknown, format?: unknown): Promise<ZipSummary | null> => {
     const picked = await dialog.showOpenDialog(window(), { properties: ["openDirectory"], title: "Dossier à mettre en archive" });
     if (picked.canceled || !picked.filePaths[0]) return null;
     const folder = picked.filePaths[0];
-    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "valkream-zip-")), `${path.basename(folder) || "archive"}.zip`);
-    return { folder, file, ...zipFolder(folder, file, patterns(ignore)) };
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "valkream-zip-")), `${path.basename(folder) || "archive"}${archiveExtension(format)}`);
+    return { folder, file, ...(await buildArchive(folder, file, patterns(ignore), format)) };
   });
 
   // Écrit les fichiers modifiés dans un dossier choisi, à leur place dans l'arborescence du serveur (`games/<id>/…`)

@@ -14,6 +14,7 @@ import type {
   OutputFile,
   RemoteGameFiles,
   ZipSummary,
+  ArchiveFormat,
   InstanceId,
   InstanceInfos,
   InstanceReport,
@@ -124,9 +125,9 @@ export interface ElectronAPI {
   toolsEntryOptions(): Promise<EntryOptionSpec[]>;
   toolsScanMods(): Promise<ModScanResult | null>;
   toolsClassifyMods(ids: string[]): Promise<ModVerdict[]>;
-  toolsZipMods(names: string[]): Promise<ZipSummary | null>;
+  toolsZipMods(names: string[], format?: ArchiveFormat): Promise<ZipSummary | null>;
   /** Archive zip d'un dossier choisi (`ignore` = motifs du `to_ignore`) : taille et sha256 ; `null` si annulé. */
-  toolsBuildZip(ignore: string[]): Promise<ZipSummary | null>;
+  toolsBuildZip(ignore: string[], format?: ArchiveFormat): Promise<ZipSummary | null>;
   /** Écrit les fichiers dans un dossier choisi, à leur place dans l'arborescence du serveur. */
   toolsSaveFiles(files: OutputFile[]): Promise<{ directory: string; written: string[] } | null>;
   /** Vérifie que les liens de téléchargement d'un `latest.yml` (texte + nom de fichier) répondent. */

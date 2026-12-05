@@ -169,6 +169,8 @@ Config main avec `launchOnly: true` et `steamAppId` : rien n'est téléchargé e
 
 ## Retour à la version précédente (rollback local)
 
+Option admin (onglet Dev, réglage `rollbackBackups`, activé par défaut) : désactivée, plus aucune sauvegarde n'est créée lors des mises à jour. Le retour en arrière lui-même est dans l'onglet Dev.
+
 Quand une entrée est mise à jour (version ou hash différent, même dossier), les fichiers remplacés ou retirés sont déplacés (pas copiés) dans `<install>/.rollback/<entrée>/files`, avec un `rollback.json` (versions, fichiers remplacés / ajoutés). Seule la dernière mise à jour de chaque entrée est gardée, et seulement les fichiers réellement différents (un fichier identique n'est ni remplacé ni sauvegardé) ; les fichiers sont déplacés, jamais dupliqués. Aucune sauvegarde pour une première installation, une réparation ou un changement de dossier ; un échec ou une annulation remet les fichiers en place.
 
 - **Revenir en arrière** (Réglages → Jeu) : supprime les fichiers ajoutés, remet les fichiers remplacés, rétablit l'état installé, puis épingle l'entrée (`rolledBack`) : le remote propose encore la version quittée, mais l'entrée reste « à jour » tant qu'on ne change rien.

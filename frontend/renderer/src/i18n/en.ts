@@ -105,6 +105,12 @@ const en: Messages = {
   game: {
     repairText: "Some game files are modified or missing. Repair downloads them again.",
   },
+  rollbackBackups: {
+    label: "Keep the previous version of updated entries (rollback)",
+    text: "On each update, the entry's previous version is set aside so you can roll back. Off: nothing is kept (less disk space); existing backups stay usable.",
+    on: "Rollback backups enabled!",
+    off: "Rollback backups disabled!",
+  },
   beta: {
     panel: "You have beta testing enabled ...",
     disable: "Disable it",
@@ -486,7 +492,7 @@ const en: Messages = {
       build: { zip_url: "Build the zip from a folder", hash_url: "Build the manifest from a folder", steam_library: "Steam version", depot_steam: "Steam version (depot)", thunderstore_modpack_url: "Thunderstore modpack", nexus_modpack_url: "Nexus modpack", empty: "Empty entry" },
       targetLink: "Destination link", badLink: "The link must start with / (server path).",
       withFiles: "Also write the folder as is (hash.json + files)", filesFolder: "Pick the folder of \"{{entry}}\"",
-      makeZip: "Pick the folder and create the zip", makeManifest: "Pick the folder and compute the hash",
+      archiveFormat: "Archive format", makeZip: "Pick the folder and create the archive", makeManifest: "Pick the folder and compute the hash",
       zipFile: "Zip of \"{{entry}}\" ({{count}} files)", zipDone: "Zip created: {{count}} files, {{size}} MB; link and hash updated.",
       manifestFile: "Manifest of \"{{entry}}\" ({{count}} files)", manifestDone: "Hash computed ({{count}} files, {{hash}}…); entry updated.",
       steamTool: "Download the Steam version (small tool)",
@@ -528,7 +534,7 @@ const en: Messages = {
     steam: {
       title: "New Steam version",
       help: "Enter the new game version, the buildid and the manifest (SteamDB) of each platform to update. Each ticked platform is downloaded, hashed then deleted; the others keep their data.",
-      gameVersion: "Game version", buildidHelp: "optional", single: "Single", manifest: "Manifest ID", kept: "Current data kept",
+      gameVersion: "Game version", buildidHelp: "optional", currentBuild: "current: {{build}}", single: "Single", manifest: "Manifest ID", kept: "Current data kept",
       run: "Download, hash and update the entry",
       manifestFile: "hash.json of \"{{entry}}\" ({{platform}}, {{count}} files)",
       done: "{{count}} platform(s) updated to version {{version}}: version, buildid, content, hash and depot written.",

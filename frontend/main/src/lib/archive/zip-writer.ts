@@ -25,7 +25,7 @@ export interface ZipResult {
   sha256: string;
 }
 
-const listFiles = (directory: string, ignore: readonly string[]): string[] => {
+export const listFiles = (directory: string, ignore: readonly string[]): string[] => {
   const files: string[] = [];
   const walk = (current: string, prefix: string): void => {
     for (const item of fs.readdirSync(current, { withFileTypes: true })) {

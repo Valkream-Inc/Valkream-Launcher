@@ -125,6 +125,9 @@ export type OutputFile =
   | { path: string; fromFile: string }
   | { path: string; fromFolder: string; ignore?: string[] };
 
+/** Format des archives créées par l'assistant : `tar.gz` (par défaut, en flux) ou `zip`. */
+export type ArchiveFormat = "tar.gz" | "zip";
+
 export interface ZipSummary {
   folder: string;
   /** Archive temporaire, à copier avec `fromFile`. */

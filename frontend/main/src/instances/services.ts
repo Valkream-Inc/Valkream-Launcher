@@ -72,6 +72,7 @@ export const getInstanceInstaller = (): InstanceInstaller => {
     platform: platform(),
     io: realInstallIO,
     nexusApiKey: () => SettingsManager.getSetting("nexusApiKey"),
+    keepBackups: () => SettingsManager.getSetting("rollbackBackups"),
     language: async () => ((await SettingsManager.getSetting("language")) === "en" ? "en" : "fr"),
   });
   return installer;

@@ -93,6 +93,8 @@ export interface InstallerOptions {
   language?: () => Promise<GuideLanguage> | GuideLanguage;
   /** Clé API Nexus Mods du joueur (réglage local). */
   nexusApiKey?: () => Promise<string> | string;
+  /** Garder la version précédente d'une entrée mise à jour (rollback). Défaut : oui. */
+  keepBackups?: () => Promise<boolean> | boolean;
   /** Retrouve le jeu dans la bibliothèque Steam du joueur (injectable pour les tests). */
   steamLocator?: (appId: number) => Promise<SteamGame | null>;
   /** Octets libres du disque contenant ce dossier (injectable pour les tests). */
@@ -406,7 +408,7 @@ export class InstanceInstaller {
             previous !== undefined &&
             !pathChanged &&
             (previous.version !== String(item.entry.version) || previous.hash !== item.entry.hash);
-          backup = isUpdate ? beginEntryBackup(installDir, item.name, entryDir) : undefined;
+          backup = isUpdate && (await this.options.keepBackups?.()) !== false ? beginEntryBackup(installDir, item.name, entryDir) : undefined;
           const discard = (target: string) => (backup ? backup.discard(target) : fs.rmSync(target, { recursive: true, force: true }));
 
           // Rien n'est retiré ni écrit dans l'installation avant que tout soit prêt (voir staging.ts).

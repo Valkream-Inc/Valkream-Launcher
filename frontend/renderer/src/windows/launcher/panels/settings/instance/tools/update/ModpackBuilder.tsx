@@ -128,9 +128,9 @@ export default function ModpackBuilder({ api }: { api: UpdateApi }) {
       if (counts.custom > 0) {
         const name = targetName("custom");
         const ref = { tier: TIER, entry: name };
-        const zip = await window.electron_API.toolsZipMods(rows.filter((row) => row.included && row.source === "custom").map((row) => row.item));
+        const zip = await window.electron_API.toolsZipMods(rows.filter((row) => row.included && row.source === "custom").map((row) => row.item), "tar.gz");
         if (!zip) return;
-        const link = `${dir}${next}-${name}.zip`;
+        const link = `${dir}${next}-${name}.tar.gz`;
         addExtra({ path: treePath(link), fromFile: zip.file }, t("assistant.builder.zipFile", { entry: name, count: zip.fileCount }));
         if (!view.entries.some((item) => item.tier === TIER && item.entry === name)) ops.push({ op: "add", ...ref, type: "zip_url" });
         ops.push({ op: "set", ...ref, key: "version", yaml: JSON.stringify(next) }, { op: "set", ...ref, key: "content", yaml: JSON.stringify(link) }, { op: "set", ...ref, key: "hash", yaml: JSON.stringify(zip.sha256) });

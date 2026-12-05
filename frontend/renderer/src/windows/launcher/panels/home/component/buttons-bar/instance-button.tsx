@@ -9,8 +9,11 @@
 import { enqueueSnackbar } from "notistack";
 import React, { useEffect, useRef, useState } from "react";
 
+import PauseIcon from "@mui/icons-material/Pause";
+import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import SportsEsportsIcon from "@mui/icons-material/SportsEsports";
-import { Box, Button, ButtonBase, Stack } from "@mui/material";
+import StopIcon from "@mui/icons-material/Stop";
+import { Box, ButtonBase, IconButton, Stack, Tooltip } from "@mui/material";
 import type { InstanceSyncProgress, SteamSourceIssue } from "@shared/types";
 
 import Popup from "../../../../component/popup/popup";
@@ -298,18 +301,23 @@ export default function InstanceButton() {
   };
   const handleStart = () => runAction(start, `${actualInstanceId}-start`);
 
-  // Entrée = Jouer, seulement quand le bouton propose de jouer, sans popup ouvert ni champ / bouton ciblé
+  // Espace = action du bouton (installer / mettre à jour / jouer), Entrée = Jouer, seulement quand le bouton propose de jouer, sans popup ouvert ni champ / bouton ciblé
   // (Entrée sur un bouton le clique déjà). `action` est relu à chaque rendu via la référence.
   const actionRef = useRef(action);
   actionRef.current = action;
+  const syncingRef = useRef(syncing);
+  syncingRef.current = syncing;
   const loadingRef = useRef(actionLoading);
   loadingRef.current = actionLoading;
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Enter" || event.defaultPrevented || event.repeat) return;
+      const isSpace = event.key === " ";
+      if ((event.key !== "Enter" && !isSpace) || event.defaultPrevented || event.repeat) return;
       if ((event.target as HTMLElement | null)?.closest("input, textarea, select, button, a, [contenteditable='true']")) return;
       if (document.querySelector('[role="dialog"]')) return;
-      if (!actionRef.current.playIcon || loadingRef.current) return;
+      // Espace : lance l'action proposée (installer, mettre à jour, jouer) ; Entrée : seulement Jouer
+      if ((!isSpace && !actionRef.current.playIcon) || loadingRef.current || syncingRef.current) return;
+      event.preventDefault();
       actionRef.current.onClick();
     };
     document.addEventListener("keydown", onKeyDown);
@@ -574,14 +582,26 @@ export default function InstanceButton() {
       </ButtonBase>
 
       {syncing && (
-        <>
-          <Button variant="outlined" size="large" onClick={togglePause}>
-            {paused ? t("common.resume") : t("common.pause")}
-          </Button>
-          <Button color="error" variant="contained" size="large" onClick={cancel}>
-            {t("common.cancel")}
-          </Button>
-        </>
+        <Stack direction="column" spacing={0.5}>
+          <Tooltip title={paused ? t("common.resume") : t("common.pause")}>
+            <IconButton
+              onClick={togglePause}
+              aria-label={paused ? t("common.resume") : t("common.pause")}
+              sx={{ color: "var(--color)", border: "2px solid var(--color)", background: "var(--background)", width: 44, height: 44 }}
+            >
+              {paused ? <PlayArrowIcon /> : <PauseIcon />}
+            </IconButton>
+          </Tooltip>
+          <Tooltip title={t("common.cancel")}>
+            <IconButton
+              onClick={cancel}
+              aria-label={t("common.cancel")}
+              sx={{ color: "#fff", background: "#c62828", width: 44, height: 44, "&:hover": { background: "#b71c1c" } }}
+            >
+              <StopIcon />
+            </IconButton>
+          </Tooltip>
+        </Stack>
       )}
     </>
   );

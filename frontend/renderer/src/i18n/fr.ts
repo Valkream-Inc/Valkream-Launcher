@@ -108,6 +108,12 @@ const fr: Messages = {
   game: {
     repairText: "Des fichiers du jeu sont modifiés ou manquants. Réparer les retélécharge.",
   },
+  rollbackBackups: {
+    label: "Garder l'ancienne version des entrées mises à jour (rollback)",
+    text: "À chaque mise à jour, la version précédente de l'entrée est mise de côté pour pouvoir revenir en arrière. Désactivé : rien n'est gardé (moins d'espace disque), les sauvegardes existantes restent utilisables.",
+    on: "Sauvegardes de rollback activées !",
+    off: "Sauvegardes de rollback désactivées !",
+  },
   beta: {
     panel: "Vous avez les tests betas activés ...",
     disable: "Les désactiver",
@@ -489,7 +495,7 @@ const fr: Messages = {
       build: { zip_url: "Générer le zip depuis un dossier", hash_url: "Générer le manifeste depuis un dossier", steam_library: "Version Steam", depot_steam: "Version Steam (depot)", thunderstore_modpack_url: "Modpack Thunderstore", nexus_modpack_url: "Modpack Nexus", empty: "Entrée vide" },
       targetLink: "Lien de destination", badLink: "Le lien doit commencer par / (chemin du serveur).",
       withFiles: "Écrire aussi le dossier tel quel (hash.json + fichiers)", filesFolder: "Choisir le dossier de « {{entry}} »",
-      makeZip: "Choisir le dossier et créer le zip", makeManifest: "Choisir le dossier et calculer le hash",
+      archiveFormat: "Format de l’archive", makeZip: "Choisir le dossier et créer l’archive", makeManifest: "Choisir le dossier et calculer le hash",
       zipFile: "Zip de « {{entry}} » ({{count}} fichiers)", zipDone: "Zip créé : {{count}} fichiers, {{size}} Mo ; lien et hash mis à jour.",
       manifestFile: "Manifeste de « {{entry}} » ({{count}} fichiers)", manifestDone: "Hash calculé ({{count}} fichiers, {{hash}}…) ; entrée mise à jour.",
       steamTool: "Télécharger la version Steam (petit outil)",
@@ -531,7 +537,7 @@ const fr: Messages = {
     steam: {
       title: "Nouvelle version Steam",
       help: "Indique la nouvelle version du jeu, le buildid et le manifeste (SteamDB) de chaque plateforme à mettre à jour. Chaque plateforme cochée est téléchargée, hashée puis supprimée ; les autres gardent leurs données.",
-      gameVersion: "Version du jeu", buildidHelp: "facultatif", single: "Unique", manifest: "Manifest ID", kept: "Données actuelles conservées",
+      gameVersion: "Version du jeu", buildidHelp: "facultatif", currentBuild: "actuel : {{build}}", single: "Unique", manifest: "Manifest ID", kept: "Données actuelles conservées",
       run: "Télécharger, hasher et mettre à jour l'entrée",
       manifestFile: "hash.json de « {{entry}} » ({{platform}}, {{count}} fichiers)",
       done: "{{count}} plateforme(s) mise(s) à jour en version {{version}} : version, buildid, content, hash et depot écrits.",

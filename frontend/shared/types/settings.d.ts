@@ -18,6 +18,8 @@ export interface Settings {
   betaEnabled: boolean;
   /** Afficher les anciennes versions archivées (canal `old`, présentées à part). Activé par défaut. */
   oldEnabled: boolean;
+  /** Option admin : garder la version précédente de chaque entrée mise à jour pour un retour en arrière (rollback). Activé par défaut. */
+  rollbackBackups: boolean;
   launcherTheme: LauncherTheme;
   backgroundType: BackgroundType;
   /** Langue de l'interface. */

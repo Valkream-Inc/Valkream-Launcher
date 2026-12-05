@@ -30,20 +30,24 @@ export default function EntryCard({ entry, api }: { entry: EntryView; api: Updat
   const [link, setLink] = useState("");
   const [withFiles, setWithFiles] = useState(false);
   const [info, setInfo] = useState("");
+  const [format, setFormat] = useState<"tar.gz" | "zip">("tar.gz");
 
   const ignoreLines = simpleList(entry.yaml.to_ignore) ?? [];
   const set = (name: string, yaml?: string) => apply([{ op: "set", ...ref, key: name, yaml }]);
 
   const chosenLink = (kind: "zip" | "manifest"): string => {
     const current = scalarString(entry.yaml.content);
-    return link || (current && isServerLink(current) ? current : suggestLink(session.gameId, entry.entry, kind, entry.version));
+    if (link) return link;
+    if (current && isServerLink(current)) return current;
+    const suggested = suggestLink(session.gameId, entry.entry, kind, entry.version);
+    return kind === "zip" && format === "tar.gz" ? suggested.replace(/\.zip$/, ".tar.gz") : suggested;
   };
 
   const useZip = async () => {
     const target = chosenLink("zip");
     if (!isServerLink(target)) return fail(new Error(t("assistant.entries.badLink")));
     try {
-      const zip = await window.electron_API.toolsBuildZip(ignoreLines);
+      const zip = await window.electron_API.toolsBuildZip(ignoreLines, format);
       if (!zip) return;
       addExtra({ path: treePath(target), fromFile: zip.file }, t("assistant.entries.zipFile", { entry: entry.entry, count: zip.fileCount }));
       if (await apply([{ op: "set", ...ref, key: "content", yaml: JSON.stringify(target) }, { op: "set", ...ref, key: "hash", yaml: zip.sha256 }]))
@@ -110,7 +114,15 @@ export default function EntryCard({ entry, api }: { entry: EntryView; api: Updat
             <Box className="ua-card">
               <Stack spacing={1}>
                 <Typography variant="subtitle2">{t(`assistant.entries.build.${entry.type}`)}</Typography>
-                <TextField size="small" label={t("assistant.entries.targetLink")} value={link} placeholder={suggestLink(session.gameId, entry.entry, entry.type === "zip_url" ? "zip" : "manifest", entry.version)} onChange={(event) => setLink(event.target.value)} slotProps={mono} />
+                <TextField size="small" label={t("assistant.entries.targetLink")} value={link} placeholder={entry.type === "zip_url" ? chosenLink("zip") : suggestLink(session.gameId, entry.entry, "manifest", entry.version)} onChange={(event) => setLink(event.target.value)} slotProps={mono} />
+                {entry.type === "zip_url" && (
+                  <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+                    <Typography variant="caption">{t("assistant.entries.archiveFormat")}</Typography>
+                    {(["tar.gz", "zip"] as const).map((item) => (
+                      <Button key={item} size="small" variant={format === item ? "contained" : "outlined"} onClick={() => setFormat(item)}>{item}</Button>
+                    ))}
+                  </Stack>
+                )}
                 {entry.type === "hash_url" && <FormControlLabel control={<Checkbox checked={withFiles} onChange={(event) => setWithFiles(event.target.checked)} />} label={t("assistant.entries.withFiles")} />}
                 <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", rowGap: 1 }}>
                   {entry.type === "zip_url" ? (

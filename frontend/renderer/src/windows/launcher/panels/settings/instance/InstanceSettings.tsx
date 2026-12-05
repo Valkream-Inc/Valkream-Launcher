@@ -36,6 +36,7 @@ import NexusKeySetting from "../settings-list/global/nexus-key-setting";
 import SelectLanguage from "../settings-list/global/select-language";
 import SelectLauncherBackgroundType from "../settings-list/global/select-launcher-background-type";
 import SelectLauncherTheme from "../settings-list/global/select-launcher-theme";
+import ToggleRollbackBackups from "../settings-list/global/toggle-rollback-backups";
 import ToggleBeta from "../settings-list/global/toggle-beta";
 import InstanceChangelogTab from "./InstanceChangelogTab";
 import { useRepair } from "./use-repair";
@@ -158,6 +159,11 @@ export default function InstanceSettings({
     const empty: Record<string, boolean> = { mods: !hasMods, contributors: !hasContributors, changelog: !hasChangelog };
     if (empty[activeTab]) changeTab("general");
   }, [report, hasMods, hasContributors, hasChangelog, activeTab]);
+
+  // Onglet Debug : rapport remis à jour à chaque ouverture et à la fin d'une action (sans clignotement)
+  useEffect(() => {
+    if (activeTab === "debug" && !busy) void reload({ silent: true });
+  }, [activeTab, busy]);
 
   // Pendant une action (installation…), on ne reste pas sur les onglets qui modifient le jeu
   useEffect(() => {
@@ -302,7 +308,6 @@ export default function InstanceSettings({
             </Button>
           </SettingsBox>
         )}
-        {!busy && !report?.launchOnly && <RollbackSection id={instanceId} channel={channel} onChanged={reload} />}
         {!report?.launchOnly && (
           <Instance_ToggleLaunchSteam
             {...settingProps}
@@ -395,6 +400,8 @@ export default function InstanceSettings({
           <Instance_ButtonOpenGame id={instanceId} channel={channel} />
         )}
         {!busy && <ToggleBeta />}
+        {!busy && isAdminActive && <ToggleRollbackBackups />}
+        {!busy && !report?.launchOnly && <RollbackSection id={instanceId} channel={channel} onChanged={reload} />}
         <ButtonOpenAppData />
         <ButtonDebug />
       </SettingsTab>

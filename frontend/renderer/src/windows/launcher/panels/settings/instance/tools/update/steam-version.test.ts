@@ -38,4 +38,10 @@ describe("steam-version", () => {
     const ops = buildSteamOps({ tier: "t", entry: "e" }, single, state, [{ platform: "all", depotId: "5", manifest: "8", content: "/b.json", hash: "k" }], "", "");
     assert.equal(ops.length, 3);
   });
+  it("buildid par plateforme : table fusionnée, scalaire existant gardé en default", () => {
+    const state = readSteam(yaml, "steam_library");
+    const ops = buildSteamOps({ tier: "t", entry: "e" }, { ...yaml, buildid: "100" }, state, [{ platform: "win32", depotId: "892972", manifest: "9", content: "/n.json", hash: "c", buildid: "200" }], "", "");
+    const build = ops.find((op) => op.op === "set" && op.key === "buildid");
+    assert.deepEqual(build && "yaml" in build ? JSON.parse(build.yaml!) : null, { default: "100", win32: "200" });
+  });
 });
