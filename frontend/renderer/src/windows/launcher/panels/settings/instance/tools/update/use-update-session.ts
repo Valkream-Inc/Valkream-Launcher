@@ -18,6 +18,8 @@ export interface LinkedText {
   text: string;
 }
 
+export type LinkedKey = "event" | "maintenance" | "changelog" | "contributors";
+
 export interface UpdateSession {
   gameId: string;
   channel: Channel;
@@ -30,6 +32,7 @@ export interface UpdateSession {
   event: LinkedText | null;
   maintenance: LinkedText | null;
   changelog: LinkedText | null;
+  contributors: LinkedText | null;
   /** Fichiers à écrire en plus des textes (zip, manifestes, dossiers), par chemin. */
   extra: Record<string, OutputFile & { label: string }>;
 }
@@ -45,6 +48,7 @@ const EMPTY: UpdateSession = {
   event: null,
   maintenance: null,
   changelog: null,
+  contributors: null,
   extra: {},
 };
 
@@ -98,6 +102,7 @@ export const useUpdateSession = () => {
           event: linked(remote?.event),
           maintenance: linked(remote?.maintenance),
           changelog: linked(remote?.changelog),
+          contributors: linked(remote?.contributors),
         });
         return true;
       } catch (error) {
@@ -110,7 +115,7 @@ export const useUpdateSession = () => {
     [],
   );
 
-  const setLinkedText = useCallback((key: "event" | "maintenance" | "changelog", text: string) => {
+  const setLinkedText = useCallback((key: LinkedKey, text: string) => {
     setSession((current) => (current[key] ? { ...current, [key]: { ...current[key], text } } : current));
   }, []);
 

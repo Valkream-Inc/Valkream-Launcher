@@ -6,9 +6,11 @@
  * Les fichiers sont ceux du serveur (`games/<id>/config/…`) : seuls ceux qui changent sont réécrits.
  */
 
-import { Alert, Box, Chip, FormControlLabel, Paper, Stack, Switch, TextField, Typography } from "@mui/material";
+import { Alert, Box, Chip, FormControlLabel, Stack, Switch, TextField, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 
+import ContributorsBlock from "./ContributorsBlock";
+import DateTimeField from "./DateTimeField";
 import { formatDate, localizedPart, maintenancePreview, notesOf, parseObject, withField, withLocalized, withNotes } from "./linked-json";
 import type { LinkedText, UpdateApi } from "./use-update-session";
 
@@ -55,7 +57,7 @@ function EventBlock({ api, file }: { api: UpdateApi; file: LinkedText | null }) 
         <Field label={t("assistant.notes.nameFr")} value={localizedPart(data.name, "fr")} onCommit={(value) => edit(withLocalized(file.text, "name", "fr", value))} />
         <Field label={t("assistant.notes.nameEn")} value={localizedPart(data.name, "en")} onCommit={(value) => edit(withLocalized(file.text, "name", "en", value))} />
       </Stack>
-      <Field label={t("assistant.notes.date")} value={String(data.date ?? "")} placeholder="2026-12-24T18:00:00Z" onCommit={(value) => edit(withField(file.text, "date", value))} />
+      <DateTimeField label={t("assistant.notes.date")} value={String(data.date ?? "")} onCommit={(value) => edit(withField(file.text, "date", value))} durations={[60, 180, 1440]} />
       <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", rowGap: 1 }}>
         <Field label={t("assistant.notes.descFr")} value={localizedPart(data.description, "fr")} multiline onCommit={(value) => edit(withLocalized(file.text, "description", "fr", value))} />
         <Field label={t("assistant.notes.descEn")} value={localizedPart(data.description, "en")} multiline onCommit={(value) => edit(withLocalized(file.text, "description", "en", value))} />
@@ -64,13 +66,13 @@ function EventBlock({ api, file }: { api: UpdateApi; file: LinkedText | null }) 
         <Field label={t("assistant.notes.image")} value={String(data.image ?? "")} onCommit={(value) => edit(withField(file.text, "image", value))} />
         <Field label={t("assistant.notes.link")} value={String(data.link ?? "")} onCommit={(value) => edit(withField(file.text, "link", value))} />
       </Stack>
-      <Paper variant="outlined" sx={{ p: 1.5, opacity: data.enabled === true ? 1 : 0.5 }} aria-label={t("assistant.notes.preview")}>
+      <Box className="ua-card ua-preview" sx={{ opacity: data.enabled === true ? 1 : 0.5 }} aria-label={t("assistant.notes.preview")}>
         <Typography variant="caption" sx={{ opacity: 0.7 }}>{t("assistant.notes.preview")}{data.enabled === true ? "" : ` · ${t("assistant.notes.hidden")}`}</Typography>
         <Typography sx={{ fontWeight: 700 }}>{name || t("assistant.notes.noName")}</Typography>
         {typeof data.date === "string" && data.date && <Typography variant="body2">{formatDate(data.date, lang)}</Typography>}
         <Typography variant="body2" sx={{ whiteSpace: "pre-wrap" }}>{localizedPart(data.description, lang) || localizedPart(data.description, "fr")}</Typography>
         {typeof data.link === "string" && data.link && <Typography variant="caption" sx={{ wordBreak: "break-all" }}>{data.link}</Typography>}
-      </Paper>
+      </Box>
     </Stack>
   );
 }
@@ -89,9 +91,12 @@ function MaintenanceBlock({ api, file }: { api: UpdateApi; file: LinkedText | nu
       <Typography variant="subtitle2">{t("assistant.notes.maintenanceTitle")}</Typography>
       <FormControlLabel control={<Switch checked={data.enabled === true} onChange={(event) => edit(withField(file.text, "enabled", event.target.checked))} />} label={t("assistant.notes.enabled")} />
       <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", rowGap: 1 }}>
-        <Field label={t("assistant.notes.start")} value={String(data.start_date ?? "")} placeholder="2026-12-24T18:00:00Z" onCommit={(value) => edit(withField(file.text, "start_date", value))} />
-        <Field label={t("assistant.notes.end")} value={String(data.end_date ?? "")} placeholder="2026-12-24T20:00:00Z" onCommit={(value) => edit(withField(file.text, "end_date", value))} />
+        <DateTimeField label={t("assistant.notes.start")} value={String(data.start_date ?? "")} onCommit={(value) => edit(withField(file.text, "start_date", value))} durations={[30, 60, 180, 1440]} />
+        <DateTimeField label={t("assistant.notes.end")} value={String(data.end_date ?? "")} base={String(data.start_date ?? "")} onCommit={(value) => edit(withField(file.text, "end_date", value))} />
       </Stack>
+      {Number.isFinite(Date.parse(String(data.start_date))) && Number.isFinite(Date.parse(String(data.end_date))) && Date.parse(String(data.end_date)) <= Date.parse(String(data.start_date)) && (
+        <Alert severity="warning">{t("assistant.notes.endBeforeStart")}</Alert>
+      )}
       <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", rowGap: 1 }}>
         <Field label={t("assistant.notes.descFr")} value={localizedPart(data.description, "fr")} multiline onCommit={(value) => edit(withLocalized(file.text, "description", "fr", value))} />
         <Field label={t("assistant.notes.descEn")} value={localizedPart(data.description, "en")} multiline onCommit={(value) => edit(withLocalized(file.text, "description", "en", value))} />
@@ -120,6 +125,7 @@ export default function NotesStep({ api }: { api: UpdateApi }) {
       <NotesBlock api={api} file={session.changelog} version={session.view?.version ?? ""} />
       <EventBlock api={api} file={session.event} />
       <MaintenanceBlock api={api} file={session.maintenance} />
+      <ContributorsBlock api={api} file={session.contributors} />
     </Stack>
   );
 }

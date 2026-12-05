@@ -99,13 +99,14 @@ export default function registerAdminUpdateIpc(): void {
     const context = { channel: channel as Channel };
     const channels = Object.fromEntries(Object.entries(index.channels ?? {}).filter(([, link]) => typeof link === "string")) as Record<string, string>;
     const latestLink = channels[channel];
-    const [latest, event, maintenance, changelog] = await Promise.all([
+    const [latest, event, maintenance, changelog, contributors] = await Promise.all([
       latestLink ? readIndexFile(latestLink, "latest", errors) : undefined,
       readIndexFile(resolveVariants(index.event, context), "event", errors),
       readIndexFile(resolveVariants(index.maintenance, context), "maintenance", errors),
       readIndexFile(resolveVariants(index.changelog, context), "changelog", errors),
+      readIndexFile(resolveVariants(index.contributors, context), "contributors", errors),
     ]);
-    return { id: config.id, indexLink: config.indexUrl, channels, latest, event, maintenance, changelog, errors };
+    return { id: config.id, indexLink: config.indexUrl, channels, latest, event, maintenance, changelog, contributors, errors };
   });
 
   // Texte d'un fichier du serveur (lien `/games/...` ou URL https)

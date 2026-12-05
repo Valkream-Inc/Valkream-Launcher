@@ -33,7 +33,7 @@ export default function SummaryStep({ api }: { api: UpdateApi }) {
   const [checking, setChecking] = useState(false);
 
   const originalVersion = useMemo(() => /^version:\s*["']?([^\s"'#]+)/m.exec(session.original)?.[1] ?? "?", [session.original]);
-  const changedTexts = (["event", "maintenance", "changelog"] as const).filter((key) => session[key]?.link && session[key].text !== session[key].original);
+  const changedTexts = (["event", "maintenance", "changelog", "contributors"] as const).filter((key) => session[key]?.link && session[key].text !== session[key].original);
   const notesMissing = Boolean(session.changelog?.link) && !notesOf(session.changelog?.text ?? "", view?.version ?? "").fr.trim() && (view?.changes.length ?? 0) > 0;
   const promoting = session.target !== session.channel;
 

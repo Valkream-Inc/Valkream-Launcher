@@ -13,6 +13,8 @@
  */
 
 import { Box, FormControlLabel, Switch, Tab, Tabs } from "@mui/material";
+
+import SettingsBox from "../component/settings-box/settings-box";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -70,7 +72,9 @@ export default function InstanceToolsTab() {
   return (
     <>
       <UpdateAssistant onOpenSmallTool={openSmallTool} />
-      <FormControlLabel sx={{ mt: 2 }} control={<Switch checked={showSmall} onChange={(event) => setShowSmall(event.target.checked)} />} label={t("assistant.showSmallTools")} />
+      <SettingsBox warn={false} text={t("assistant.smallToolsHelp")}>
+        <FormControlLabel control={<Switch checked={showSmall} onChange={(event) => setShowSmall(event.target.checked)} />} label={t("assistant.showSmallTools")} />
+      </SettingsBox>
       {/* Monté en permanence (juste masqué) : un outil en cours (hash, téléchargement Steam…) n'est pas coupé. */}
       <Box hidden={!showSmall} sx={{ display: showSmall ? "block" : "none" }}>
         <Tabs value={category} onChange={(_event, next: string) => setCategory(next)} variant="scrollable" scrollButtons="auto" aria-label={t("tools.categories.label")} sx={{ mb: 1 }}>

@@ -86,3 +86,39 @@ export const formatDate = (value: unknown, lang: "fr" | "en"): string => {
   const time = Date.parse(value);
   return Number.isFinite(time) ? new Date(time).toLocaleString(lang === "fr" ? "fr-FR" : "en-GB", { dateStyle: "long", timeStyle: /T\d/.test(value) ? "short" : undefined }) : value;
 };
+
+/** Contributeur en cours d'édition (rôle séparé par langue). */
+export interface ContributorDraft {
+  name: string;
+  avatar: string;
+  link: string;
+  roleFr: string;
+  roleEn: string;
+}
+
+/** Liste de contributeurs d'un `contributors.json` (vide → liste vide) ; `null` si ce n'est pas un tableau. */
+export const contributorsOf = (text: string): ContributorDraft[] | null => {
+  if (!text.trim()) return [];
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(value)) return null;
+  return value.map((item) => {
+    const data = item !== null && typeof item === "object" ? (item as JsonObject) : {};
+    return { name: String(data.name ?? ""), avatar: String(data.avatar ?? ""), link: String(data.link ?? ""), roleFr: localizedPart(data.role, "fr"), roleEn: localizedPart(data.role, "en") };
+  });
+};
+
+/** Écrit la liste ; les champs vides sont omis et les clés inconnues d'origine sont perdues (le format est fixe). */
+export const contributorsToJson = (list: readonly ContributorDraft[]): string =>
+  stringifyJson(
+    list.map((item) => ({
+      name: item.name,
+      ...(item.avatar.trim() ? { avatar: item.avatar.trim() } : {}),
+      ...(item.roleFr.trim() || item.roleEn.trim() ? { role: toLocalized(item.roleFr, item.roleEn) } : {}),
+      ...(item.link.trim() ? { link: item.link.trim() } : {}),
+    })),
+  );

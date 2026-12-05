@@ -433,8 +433,24 @@ const fr: Messages = {
     },
   },
   assistant: {
+    title: "Assistant de mise à jour",
+    smallToolsHelp: "Hash, versions Steam, comparaison de versions, liste et mises à jour de mods, transfert des réglages.",
+    date: {
+      zoneLabel: "Fuseau de saisie", local: "Mon fuseau", zone: { "Europe/Paris": "Paris", "America/Toronto": "Québec" },
+      now: "Maintenant", in: "dans", clear: "Effacer", invalid: "Date illisible : « {{value}} » (utilise le sélecteur pour la remplacer).",
+    },
+    contributors: {
+      title: "Contributeurs ({{count}})", empty: "Aucun contributeur.", add: "Ajouter un contributeur",
+      name: "Nom", avatar: "Avatar (lien)", link: "Lien", roleFr: "Rôle (fr)", roleEn: "Rôle (en)", up: "Monter", down: "Descendre",
+    },
+    mods: {
+      title: "Mettre à jour les mods", help: "Cherche la dernière version de chaque mod sur {{api}}, puis réécrit la liste. La version de l'entrée monte pour que les joueurs reçoivent la mise à jour.",
+      check: "Chercher les mises à jour", none: "Les {{count}} mods sont à jour.", newVersion: "Nouvelle version de l'entrée", apply: "Appliquer ({{count}})",
+      badJson: "Le JSON du modpack ne contient pas la liste attendue (clé « key » de l'entrée).",
+      file: "JSON du modpack « {{entry}} » ({{count}} mods mis à jour)", done: "{{count}} mod(s) mis à jour dans l'entrée.",
+    },
     intro: "Assistant de mise à jour : charge le latest, modifie ce qui change, vérifie les alertes puis enregistre toute l'arborescence dans un dossier. Seules les entrées modifiées voient leur version augmenter.",
-    steps: { source: "Source", entries: "Entrées", notes: "Notes & événements", summary: "Résumé & enregistrement" },
+    steps: { source: "Source", entries: "Entrées", notes: "Notes, événement, équipe", summary: "Résumé & enregistrement" },
     previous: "Précédent",
     next: "Suivant",
     showSmallTools: "Afficher les petits outils",
@@ -486,6 +502,7 @@ const fr: Messages = {
       },
     },
     notes: {
+      endBeforeStart: "Le début de plage doit précéder la fin.",
       changelogTitle: "Notes de la version {{version}}", changelog: "Notes", fr: "Français", en: "English",
       missing: "Aucune note pour la version {{version}} : écris-les ici.", notEditable: "{{what}} est écrit dans l'index : non modifiable ici.",
       eventTitle: "Événement", maintenanceTitle: "Maintenance", enabled: "Activé", invalidJson: "{{file}} n'est pas un JSON valide.",

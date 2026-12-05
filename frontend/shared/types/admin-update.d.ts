@@ -112,6 +112,7 @@ export interface RemoteGameFiles {
   event?: RemoteTextFile;
   maintenance?: RemoteTextFile;
   changelog?: RemoteTextFile;
+  contributors?: RemoteTextFile;
   /** Fichiers indiqués dans l'index mais illisibles : `nom : raison`. */
   errors: string[];
 }

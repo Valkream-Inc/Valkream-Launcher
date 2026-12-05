@@ -15,6 +15,7 @@ import type { EntryView } from "@shared/types";
 import { fail } from "../tool-helpers";
 import { ENTRY_TYPES, isServerLink, scalarString, simpleList, suggestLink } from "./entry-helpers";
 import OptionsSection, { useOptionCatalog } from "./OptionsSection";
+import ModUpdatesPanel from "./ModUpdatesPanel";
 import SteamVersionPanel from "./SteamVersionPanel";
 import { treePath, type UpdateApi } from "./use-update-session";
 
@@ -75,7 +76,7 @@ export default function EntryCard({ entry, api, onOpenSmallTool }: { entry: Entr
   };
 
   return (
-    <Accordion disableGutters defaultExpanded={entry.state !== "same"} variant="outlined">
+    <Accordion disableGutters defaultExpanded={entry.state !== "same"} variant="outlined" className={`ua-entry ${entry.state === "changed" ? "ua-changed" : entry.state === "added" ? "ua-added" : ""}`}>
       <AccordionSummary>
         <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 0.5 }}>
           <Typography sx={{ fontWeight: 700 }}>{entry.tier} › {entry.entry}</Typography>
@@ -103,8 +104,10 @@ export default function EntryCard({ entry, api, onOpenSmallTool }: { entry: Entr
             </>
           )}
 
+          {entry.type === "thunderstore_modpack_url" && <ModUpdatesPanel entry={entry} api={api} />}
+
           {(entry.type === "zip_url" || entry.type === "hash_url") && (
-            <Box sx={{ p: 1.5, borderRadius: 1, border: "1px dashed", borderColor: "divider" }}>
+            <Box className="ua-card">
               <Stack spacing={1}>
                 <Typography variant="subtitle2">{t(`assistant.entries.build.${entry.type}`)}</Typography>
                 <TextField size="small" label={t("assistant.entries.targetLink")} value={link} placeholder={suggestLink(session.gameId, entry.entry, entry.type === "zip_url" ? "zip" : "manifest", entry.version)} onChange={(event) => setLink(event.target.value)} slotProps={mono} />

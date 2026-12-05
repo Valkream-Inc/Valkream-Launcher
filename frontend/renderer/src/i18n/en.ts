@@ -430,8 +430,24 @@ const en: Messages = {
     },
   },
   assistant: {
+    title: "Update assistant",
+    smallToolsHelp: "Hash, Steam versions, release comparison, mod list and updates, settings transfer.",
+    date: {
+      zoneLabel: "Input time zone", local: "My time zone", zone: { "Europe/Paris": "Paris", "America/Toronto": "Quebec" },
+      now: "Now", in: "in", clear: "Clear", invalid: "Unreadable date: \"{{value}}\" (use the picker to replace it).",
+    },
+    contributors: {
+      title: "Contributors ({{count}})", empty: "No contributors.", add: "Add a contributor",
+      name: "Name", avatar: "Avatar (link)", link: "Link", roleFr: "Role (fr)", roleEn: "Role (en)", up: "Move up", down: "Move down",
+    },
+    mods: {
+      title: "Update mods", help: "Looks up the latest version of each mod on {{api}}, then rewrites the list. The entry version is raised so players receive the update.",
+      check: "Check for updates", none: "All {{count}} mods are up to date.", newVersion: "New entry version", apply: "Apply ({{count}})",
+      badJson: "The modpack JSON does not hold the expected list (the entry's \"key\").",
+      file: "Modpack JSON \"{{entry}}\" ({{count}} mods updated)", done: "{{count}} mod(s) updated in the entry.",
+    },
     intro: "Update assistant: load the latest, change what differs, check the alerts, then save the whole tree into a folder. Only changed entries get a version bump.",
-    steps: { source: "Source", entries: "Entries", notes: "Notes & events", summary: "Summary & save" },
+    steps: { source: "Source", entries: "Entries", notes: "Notes, event, team", summary: "Summary & save" },
     previous: "Back",
     next: "Next",
     showSmallTools: "Show small tools",
@@ -483,6 +499,7 @@ const en: Messages = {
       },
     },
     notes: {
+      endBeforeStart: "The start must be before the end.",
       changelogTitle: "Notes for version {{version}}", changelog: "Notes", fr: "French", en: "English",
       missing: "No notes for version {{version}}: write them here.", notEditable: "{{what}} is written in the index: not editable here.",
       eventTitle: "Event", maintenanceTitle: "Maintenance", enabled: "Enabled", invalidJson: "{{file}} is not valid JSON.",

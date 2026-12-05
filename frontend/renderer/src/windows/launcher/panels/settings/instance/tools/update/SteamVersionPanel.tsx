@@ -111,7 +111,7 @@ export default function SteamVersionPanel({ entry, api }: { entry: EntryView; ap
 
   const block = running || editing;
   return (
-    <Box sx={{ p: 1.5, borderRadius: 1, border: "1px dashed", borderColor: "divider" }}>
+    <Box className="ua-card">
       <Stack spacing={1.5}>
         <Typography variant="subtitle2">{t("assistant.steam.title")}</Typography>
         <Typography variant="caption">{t("assistant.steam.help")}</Typography>

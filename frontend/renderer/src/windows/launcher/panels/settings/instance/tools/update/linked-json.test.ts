@@ -37,3 +37,18 @@ describe("linked-json", () => {
     assert.equal(maintenancePreview({ enabled: true }, now), "active");
   });
 });
+
+import { contributorsOf, contributorsToJson } from "./linked-json";
+
+describe("contributeurs", () => {
+  it("lecture / écriture, champs vides omis", () => {
+    const list = contributorsOf('[{"name":"Ana","role":{"fr":"Dev","en":"Dev EN"},"link":"https://x"},{"name":"Bob","role":"Admin"}]')!;
+    assert.deepEqual(list[0], { name: "Ana", avatar: "", link: "https://x", roleFr: "Dev", roleEn: "Dev EN" });
+    assert.equal(list[1].roleFr, "Admin");
+    const out = JSON.parse(contributorsToJson([{ name: "Ana", avatar: "", link: "", roleFr: "", roleEn: "" }]));
+    assert.deepEqual(out, [{ name: "Ana" }]);
+    assert.deepEqual(contributorsOf(""), []);
+    assert.equal(contributorsOf("{}"), null);
+    assert.equal(contributorsOf("nope"), null);
+  });
+});

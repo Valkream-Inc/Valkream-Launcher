@@ -1,0 +1,56 @@
+/* Assistant de mise à jour : tout est dérivé de `--color` (texte du thème) pour suivre old / modern / futuristic. */
+.ua-card {
+  box-sizing: border-box;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  color: inherit;
+  background: color-mix(in srgb, var(--color, #fff) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color, #fff) 22%, transparent);
+}
+
+/* Carte d'entrée : remplace le fond « papier » MUI (crème dans le thème old, illisible avec du texte clair) */
+.ua-entry.MuiPaper-root {
+  background: color-mix(in srgb, var(--color, #fff) 5%, transparent);
+  color: inherit;
+  border: 1px solid color-mix(in srgb, var(--color, #fff) 22%, transparent);
+  border-radius: 10px;
+  margin-bottom: 0.6rem;
+  overflow: hidden;
+}
+.ua-entry.MuiPaper-root::before {
+  display: none;
+}
+.ua-entry.ua-changed.MuiPaper-root {
+  border-color: #ffb74d;
+}
+.ua-entry.ua-added.MuiPaper-root {
+  border-color: #81c784;
+}
+.ua-entry .MuiAccordionSummary-root {
+  background: color-mix(in srgb, var(--color, #fff) 6%, transparent);
+}
+
+.ua-preview {
+  background: color-mix(in srgb, var(--color, #fff) 9%, transparent);
+}
+
+.ua-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+}
+
+.ua-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  width: min(100%, 860px);
+  margin: 0.6rem auto 1cm;
+  box-sizing: border-box;
+}
+
+/* Sélecteurs natifs de date : icône lisible sur fond sombre */
+.ua-card input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+}

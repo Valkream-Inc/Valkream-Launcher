@@ -50,7 +50,7 @@ function OptionRow({ spec, known, entry, value, api }: { spec: EntryOptionSpec; 
   const required = spec.requiredFor.includes("*") || spec.requiredFor.includes(entry.type);
 
   return (
-    <Box sx={{ p: 1.25, borderRadius: 1, border: "1px solid", borderColor: "divider" }}>
+    <Box className="ua-card">
       <Stack spacing={1}>
         <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 0.5 }}>
           <Typography sx={{ fontFamily: "monospace", fontWeight: 700 }}>{spec.key}</Typography>

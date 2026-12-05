@@ -44,7 +44,7 @@ export default function EntriesStep({ api, onOpenSmallTool }: { api: UpdateApi; 
         </Box>
       )}
 
-      <Box sx={{ p: 1.5, borderRadius: 1, border: "1px dashed", borderColor: "divider" }}>
+      <Box className="ua-card">
         <Typography variant="subtitle2" sx={{ mb: 1 }}>{t("assistant.entries.addTitle")}</Typography>
         <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", rowGap: 1, alignItems: "flex-start" }}>
           <TextField select size="small" sx={{ minWidth: 150 }} label={t("assistant.entries.tier")} value={tier} onChange={(event) => setTier(event.target.value)}>
