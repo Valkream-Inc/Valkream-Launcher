@@ -88,7 +88,7 @@ Un jeu = une **instance**, décrite par trois couches : config **main** (chemins
   Un canal absent n'est pas proposé pour ce jeu. `old` se déclare comme les autres (`"old": "/games/MonJeu/latest.old.yml"`) ; il est indépendant des canaux de test. Toute autre clé du remote peut aussi varier par canal (`{ stable: …, beta: … }`).
 - **Installations indépendantes** : `instances/<jeu>/<canal>/` ; réglages, état, mods, sauvegarde de retour en arrière et désinstallation sont propres à chaque canal. Passer de `stable` à `beta` ne touche pas à l'autre installation.
 - **Changer de canal** : le choix du jeu affiche une carte par canal proposé (les cartes beta / alpha ont un contour pointillé et une pastille) ; changer de canal ne recharge jamais le jeu stable. Sans `stable` pour aucun jeu, les `beta` sont proposées d'office (sinon la première page serait vide).
-- **Publier** : onglet Tools → **Publier** prépare un `latest.<canal>.yml` (hash, version, liens vérifiés) ; on valide d'abord sur `beta`, puis on reporte sur `stable`.
+- **Assistant de mise à jour** : onglet Tools, en avant ; charge un latest (déjà en ligne, fichier ou texte collé), modifie les entrées (type, `to_ignore` / `gameFolderToRemove` / `gameFolderToPreserve`, `content`, zip et hash depuis un dossier), ajoute ou désactive des entrées, édite notes, événement et maintenance avec aperçu, alerte (version non incrémentée, notes manquantes, hash à refaire), puis enregistre l'arborescence dans un dossier. Une beta se passe en stable en changeant le canal de destination. Les petits outils sont derrière « Afficher les petits outils ».
 - **Canal retiré** : une installation existante devient « obsolète » (listée, lançable, désinstallable).
 
 ### Types d'entrées du `latest.yml`
@@ -131,7 +131,6 @@ Détail et exemples : [Système d'instances](doc/instance-system/README.md) et [
 - **Hash d'un fichier ou d'un manifeste** : bouton dédié (un manifeste `.json` donne le hash du launcher, indépendant de l'indentation ; un zip / tar.gz donne son sha256) ou `yarn workspace Valkream-Launcher hash:file <fichier>`.
 - **Versions Steam** : liste de manifestes (SteamDB) → DepotDownloader télécharge chaque version (connexion QR, un scan par version), la hashe puis supprime le téléchargement ; sortie : entrées `depot_steam` à coller dans le `latest.yml` et un `hash-<manifeste>.json` par version. Compte propriétaire du jeu requis, plusieurs Go par version.
 - **Liste de mods** : génère les `ModDisplay` (nom, image, description, lien) triés par ordre alphabétique ; indiquer le **jeu** (ex : `valheim`) pour obtenir des liens de page valides (Thunderstore / Hexium).
-- **Incrémenter le `latest.yml`** : nouvelle version (majeure / mineure / correctif), en gardant l'ancien fichier sous un nom daté pour pouvoir revenir en arrière.
 - **Écrire un hash dans le `latest.yml`** : le hash calculé est placé directement dans l'entrée choisie.
 - **Mises à jour du modpack** : compare les mods listés aux dernières versions Thunderstore.
 - **Diagnostic et réparation** d'une installation.

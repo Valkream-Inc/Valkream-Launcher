@@ -1,0 +1,138 @@
+/**
+ * @author Valkream Team
+ * @license MIT-NC
+ *
+ * État de l'assistant de mise à jour : latest en cours d'édition, fichiers à écrire, textes liés (notes, événement,
+ * maintenance). Toute modification du YAML passe par le main (`toolsLatestEdit`) : l'interface ne l'écrit jamais.
+ */
+
+import { useCallback, useMemo, useState } from "react";
+import type { Channel, EditOp, LatestView, OutputFile, RemoteGameFiles, RemoteTextFile } from "@shared/types";
+
+import { fail } from "../tool-helpers";
+
+export interface LinkedText {
+  /** Lien d'origine sur le serveur ; absent quand la donnée est écrite dans l'index (non modifiable ici). */
+  link?: string;
+  original: string;
+  text: string;
+}
+
+export interface UpdateSession {
+  gameId: string;
+  channel: Channel;
+  /** Canal où le latest sera publié (différent de `channel` pour passer une beta en stable). */
+  target: Channel;
+  original: string;
+  text: string;
+  view: LatestView | null;
+  remote: RemoteGameFiles | null;
+  event: LinkedText | null;
+  maintenance: LinkedText | null;
+  changelog: LinkedText | null;
+  /** Fichiers à écrire en plus des textes (zip, manifestes, dossiers), par chemin. */
+  extra: Record<string, OutputFile & { label: string }>;
+}
+
+const EMPTY: UpdateSession = {
+  gameId: "",
+  channel: "stable",
+  target: "stable",
+  original: "",
+  text: "",
+  view: null,
+  remote: null,
+  event: null,
+  maintenance: null,
+  changelog: null,
+  extra: {},
+};
+
+const linked = (file: RemoteTextFile | undefined): LinkedText | null => (file ? { link: file.link, original: file.text, text: file.text } : null);
+
+/** `/games/x/latest.yml` → `games/x/latest.yml` (chemin dans l'arborescence du serveur). */
+export const treePath = (link: string): string => link.replace(/^\/+/, "");
+
+/** Lien par défaut du latest d'un canal quand l'index ne le donne pas. */
+export const defaultLatestLink = (gameId: string, channel: Channel): string => `/games/${gameId}/${channel === "stable" ? "latest.yml" : `latest.${channel}.yml`}`;
+
+export const useUpdateSession = () => {
+  const [session, setSession] = useState<UpdateSession>(EMPTY);
+  const [busy, setBusy] = useState(false);
+
+  const patch = useCallback((next: Partial<UpdateSession>) => setSession((current) => ({ ...current, ...next })), []);
+
+  /** Applique des opérations sur le latest courant. Retourne `false` en cas d'erreur (déjà affichée). */
+  const apply = useCallback(
+    async (ops: EditOp[]): Promise<boolean> => {
+      setBusy(true);
+      try {
+        const result = await window.electron_API.toolsLatestEdit({ original: session.original, text: session.text, ops });
+        setSession((current) => ({ ...current, text: result.text, view: result.view }));
+        return true;
+      } catch (error) {
+        fail(error);
+        return false;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [session.original, session.text],
+  );
+
+  /** Charge un latest (en ligne, fichier ou texte collé) : c'est la référence de comparaison. */
+  const load = useCallback(
+    async (text: string, remote: RemoteGameFiles | null, gameId: string, channel: Channel) => {
+      setBusy(true);
+      try {
+        const result = await window.electron_API.toolsLatestEdit({ original: text, text, ops: [] });
+        setSession({
+          ...EMPTY,
+          gameId,
+          channel,
+          target: channel,
+          original: text,
+          text: result.text,
+          view: result.view,
+          remote,
+          event: linked(remote?.event),
+          maintenance: linked(remote?.maintenance),
+          changelog: linked(remote?.changelog),
+        });
+        return true;
+      } catch (error) {
+        fail(error);
+        return false;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [],
+  );
+
+  const setLinkedText = useCallback((key: "event" | "maintenance" | "changelog", text: string) => {
+    setSession((current) => (current[key] ? { ...current, [key]: { ...current[key], text } } : current));
+  }, []);
+
+  const addExtra = useCallback((file: OutputFile, label: string) => {
+    setSession((current) => ({ ...current, extra: { ...current.extra, [file.path]: { ...file, label } } }));
+  }, []);
+
+  const removeExtra = useCallback((path: string) => {
+    setSession((current) => {
+      const { [path]: _removed, ...rest } = current.extra;
+      return { ...current, extra: rest };
+    });
+  }, []);
+
+  const reset = useCallback(() => setSession(EMPTY), []);
+
+  const targetLink = useMemo(
+    () => session.remote?.channels[session.target] ?? defaultLatestLink(session.gameId, session.target),
+    [session.remote, session.target, session.gameId],
+  );
+
+  return { session, busy, patch, apply, load, setLinkedText, addExtra, removeExtra, reset, targetLink };
+};
+
+export type UpdateApi = ReturnType<typeof useUpdateSession>;
