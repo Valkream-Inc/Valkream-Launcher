@@ -15,7 +15,7 @@ import type { UpdateApi } from "./use-update-session";
 
 const TIERS = ["game-base", "game-details"];
 
-export default function EntriesStep({ api, onOpenSmallTool }: { api: UpdateApi; onOpenSmallTool: (tool: string) => void }) {
+export default function EntriesStep({ api, onOpenSmallTool }: { api: UpdateApi; onOpenSmallTool?: (tool: string) => void }) {
   const { t } = useTranslation();
   const { session, busy, apply } = api;
   const view = session.view;

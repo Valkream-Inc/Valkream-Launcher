@@ -54,3 +54,28 @@
 .ua-card input[type="datetime-local"]::-webkit-calendar-picker-indicator {
   filter: invert(1);
 }
+
+/* Boutons « texte » MUI : sans contour ni fond ils se confondent avec le bloc (thèmes old / futuristic). On les rend visibles. */
+.ua-stack .MuiButton-text,
+.ua-nav .MuiButton-text {
+  color: var(--color, inherit);
+  border: 1px solid color-mix(in srgb, var(--color, #fff) 45%, transparent);
+  background: color-mix(in srgb, var(--color, #fff) 8%, transparent);
+}
+.ua-stack .MuiButton-text:hover,
+.ua-nav .MuiButton-text:hover {
+  background: color-mix(in srgb, var(--color, #fff) 16%, transparent);
+}
+.ua-stack .MuiButton-outlined,
+.ua-nav .MuiButton-outlined {
+  color: var(--color, inherit);
+  border-color: color-mix(in srgb, var(--color, #fff) 60%, transparent);
+}
+.ua-stack .MuiButton-root.Mui-disabled,
+.ua-nav .MuiButton-root.Mui-disabled {
+  opacity: 0.45;
+}
+.ua-stack .MuiButton-containedPrimary,
+.ua-nav .MuiButton-containedPrimary {
+  font-weight: 700;
+}

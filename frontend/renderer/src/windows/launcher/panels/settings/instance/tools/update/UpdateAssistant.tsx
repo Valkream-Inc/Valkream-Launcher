@@ -21,7 +21,7 @@ import "./update-assistant.css";
 
 const STEPS = ["source", "entries", "notes", "summary"] as const;
 
-export default function UpdateAssistant({ onOpenSmallTool }: { onOpenSmallTool: (tool: string) => void }) {
+export default function UpdateAssistant({ onOpenSmallTool }: { onOpenSmallTool?: (tool: string) => void }) {
   const { t } = useTranslation();
   const api = useUpdateSession();
   const [step, setStep] = useState(0);
@@ -61,7 +61,7 @@ export default function UpdateAssistant({ onOpenSmallTool }: { onOpenSmallTool: 
         ),
       )}
       <div className="ua-nav">
-        <Button color="inherit" disabled={step === 0} onClick={() => setStep(step - 1)}>{t("assistant.previous")}</Button>
+        <Button variant="outlined" color="inherit" disabled={step === 0} onClick={() => setStep(step - 1)}>{t("assistant.previous")}</Button>
         <Button variant="contained" disabled={step === STEPS.length - 1 || !ready} onClick={() => setStep(step + 1)}>{t("assistant.next")}</Button>
       </div>
     </>

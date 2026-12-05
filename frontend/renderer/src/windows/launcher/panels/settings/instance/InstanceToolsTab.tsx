@@ -61,6 +61,12 @@ const CATEGORIES: { id: string; content: ReactNode }[] = [
 /** Outil du petit-outils vers lequel l'assistant renvoie (« depot » = versions Steam). */
 const TOOL_CATEGORY: Record<string, string> = { depot: "release", hash: "hash" };
 
+/**
+ * Petits outils masqués pour le moment (l'assistant couvre leurs usages) : passer à `true` pour les réafficher.
+ * Ils restent montés dès qu'ils sont affichés, un calcul en cours n'est donc pas coupé.
+ */
+const SMALL_TOOLS_ENABLED = false as boolean;
+
 export default function InstanceToolsTab() {
   const { t } = useTranslation();
   const [category, setCategory] = useState(CATEGORIES[0].id);
@@ -71,7 +77,9 @@ export default function InstanceToolsTab() {
   };
   return (
     <>
-      <UpdateAssistant onOpenSmallTool={openSmallTool} />
+      <UpdateAssistant onOpenSmallTool={SMALL_TOOLS_ENABLED ? openSmallTool : undefined} />
+      {SMALL_TOOLS_ENABLED && (
+        <>
       <SettingsBox warn={false} text={t("assistant.smallToolsHelp")}>
         <FormControlLabel control={<Switch checked={showSmall} onChange={(event) => setShowSmall(event.target.checked)} />} label={t("assistant.showSmallTools")} />
       </SettingsBox>
@@ -88,6 +96,8 @@ export default function InstanceToolsTab() {
           </Box>
         ))}
       </Box>
+        </>
+      )}
     </>
   );
 }

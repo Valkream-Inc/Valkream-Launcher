@@ -21,7 +21,7 @@ import { treePath, type UpdateApi } from "./use-update-session";
 
 const mono = { htmlInput: { spellCheck: false, style: { fontFamily: "monospace", fontSize: 12 } } } as const;
 
-export default function EntryCard({ entry, api, onOpenSmallTool }: { entry: EntryView; api: UpdateApi; onOpenSmallTool: (tool: string) => void }) {
+export default function EntryCard({ entry, api, onOpenSmallTool }: { entry: EntryView; api: UpdateApi; onOpenSmallTool?: (tool: string) => void }) {
   const { t } = useTranslation();
   const { session, busy, apply, addExtra } = api;
   const ref = { tier: entry.tier, entry: entry.entry };
@@ -100,7 +100,7 @@ export default function EntryCard({ entry, api, onOpenSmallTool }: { entry: Entr
           {(entry.type === "steam_library" || entry.type === "depot_steam") && (
             <>
               <SteamVersionPanel entry={entry} api={api} />
-              <Button variant="text" size="small" sx={{ alignSelf: "flex-start" }} onClick={() => onOpenSmallTool("depot")}>{t("assistant.entries.steamTool")}</Button>
+              {onOpenSmallTool && <Button variant="outlined" size="small" sx={{ alignSelf: "flex-start" }} onClick={() => onOpenSmallTool("depot")}>{t("assistant.entries.steamTool")}</Button>}
             </>
           )}
 
