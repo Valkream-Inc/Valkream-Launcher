@@ -472,6 +472,14 @@ const fr: Messages = {
       status: { none: "Aucune maintenance", upcoming: "Annoncée à l'avance (le jeu reste lançable)", active: "En cours" },
       announced: "Annoncée : le jeu reste lançable.", blocked: "En cours : le lancement est bloqué.",
     },
+    steam: {
+      title: "Nouvelle version Steam",
+      help: "Indique la nouvelle version du jeu, le buildid et le manifeste (SteamDB) de chaque plateforme à mettre à jour. Chaque plateforme cochée est téléchargée, hashée puis supprimée ; les autres gardent leurs données.",
+      gameVersion: "Version du jeu", buildidHelp: "facultatif", single: "Unique", manifest: "Manifest ID", kept: "Données actuelles conservées",
+      run: "Télécharger, hasher et mettre à jour l'entrée",
+      manifestFile: "hash.json de « {{entry}} » ({{platform}}, {{count}} fichiers)",
+      done: "{{count}} plateforme(s) mise(s) à jour en version {{version}} : version, buildid, content, hash et depot écrits.",
+    },
     summary: {
       versionTitle: "Version", versionLine: "{{from}} → {{to}}", part: "Quelle version monter", bump: "Incrémenter",
       bumpHelp: "Monte la version racine et la date de build, et seulement les entrées modifiées.",

@@ -14,6 +14,7 @@ import type { EntryView } from "@shared/types";
 
 import { fail } from "../tool-helpers";
 import { EDITABLE_KEYS, ENTRY_TYPES, isServerLink, LIST_KEYS, listToYaml, scalarString, simpleList, suggestLink } from "./entry-helpers";
+import SteamVersionPanel from "./SteamVersionPanel";
 import { treePath, type UpdateApi } from "./use-update-session";
 
 const mono = { htmlInput: { spellCheck: false, style: { fontFamily: "monospace", fontSize: 12 } } } as const;
@@ -117,7 +118,14 @@ export default function EntryCard({ entry, api, onOpenSmallTool }: { entry: Entr
             );
           })}
 
-          {(entry.type === "zip_url" || entry.type === "hash_url" || entry.type === "steam_library" || entry.type === "depot_steam") && (
+          {(entry.type === "steam_library" || entry.type === "depot_steam") && (
+            <>
+              <SteamVersionPanel entry={entry} api={api} />
+              <Button variant="text" size="small" sx={{ alignSelf: "flex-start" }} onClick={() => onOpenSmallTool("depot")}>{t("assistant.entries.steamTool")}</Button>
+            </>
+          )}
+
+          {(entry.type === "zip_url" || entry.type === "hash_url") && (
             <Box sx={{ p: 1.5, borderRadius: 1, border: "1px dashed", borderColor: "divider" }}>
               <Stack spacing={1}>
                 <Typography variant="subtitle2">{t(`assistant.entries.build.${entry.type}`)}</Typography>
@@ -128,9 +136,6 @@ export default function EntryCard({ entry, api, onOpenSmallTool }: { entry: Entr
                     <Button variant="contained" size="small" disabled={busy} onClick={useZip}>{t("assistant.entries.makeZip")}</Button>
                   ) : (
                     <Button variant="contained" size="small" disabled={busy} onClick={useManifest}>{t("assistant.entries.makeManifest")}</Button>
-                  )}
-                  {(entry.type === "depot_steam" || entry.type === "steam_library") && (
-                    <Button variant="outlined" size="small" onClick={() => onOpenSmallTool("depot")}>{t("assistant.entries.steamTool")}</Button>
                   )}
                 </Stack>
                 {info && <Typography variant="caption" color="success.main">{info}</Typography>}

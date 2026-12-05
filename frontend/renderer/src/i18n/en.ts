@@ -469,6 +469,14 @@ const en: Messages = {
       status: { none: "No maintenance", upcoming: "Announced in advance (the game stays launchable)", active: "In progress" },
       announced: "Announced: the game stays launchable.", blocked: "In progress: launching is blocked.",
     },
+    steam: {
+      title: "New Steam version",
+      help: "Enter the new game version, the buildid and the manifest (SteamDB) of each platform to update. Each ticked platform is downloaded, hashed then deleted; the others keep their data.",
+      gameVersion: "Game version", buildidHelp: "optional", single: "Single", manifest: "Manifest ID", kept: "Current data kept",
+      run: "Download, hash and update the entry",
+      manifestFile: "hash.json of \"{{entry}}\" ({{platform}}, {{count}} files)",
+      done: "{{count}} platform(s) updated to version {{version}}: version, buildid, content, hash and depot written.",
+    },
     summary: {
       versionTitle: "Version", versionLine: "{{from}} → {{to}}", part: "Which version to raise", bump: "Bump",
       bumpHelp: "Raises the root version and build date, and only the changed entries.",
