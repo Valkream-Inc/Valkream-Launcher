@@ -122,3 +122,32 @@ export const contributorsToJson = (list: readonly ContributorDraft[]): string =>
       ...(item.link.trim() ? { link: item.link.trim() } : {}),
     })),
   );
+
+/**
+ * Fusionne des mods générés dans la liste de l'onglet Mods (`mods.json`) : les mods de `removedIds` sont retirés, ceux de
+ * `generated` remplacent l'élément de même `id` (à sa place) ou sont ajoutés à la fin ; tous les autres sont conservés tels quels.
+ * Générer source après source (Hexium, admin, Thunderstore, personnalisés…) garde donc cet ordre. `null` si le texte n'est pas un tableau.
+ */
+export const mergeModsList = (existing: string, generated: readonly Record<string, unknown>[], removedIds: readonly string[] = []): string | null => {
+  let list: unknown[];
+  try {
+    const value: unknown = existing.trim() ? JSON.parse(existing) : [];
+    if (!Array.isArray(value)) return null;
+    list = value;
+  } catch {
+    return null;
+  }
+  const removed = new Set(removedIds);
+  const idOf = (item: unknown): string | undefined => (typeof item === "object" && item !== null && typeof (item as { id?: unknown }).id === "string" ? (item as { id: string }).id : undefined);
+  const next = list.filter((item) => {
+    const id = idOf(item);
+    return id === undefined || !removed.has(id);
+  });
+  for (const mod of generated) {
+    const id = idOf(mod);
+    const index = id === undefined ? -1 : next.findIndex((item) => idOf(item) === id);
+    if (index >= 0) next[index] = mod;
+    else next.push(mod);
+  }
+  return `${JSON.stringify(next, null, 2)}\n`;
+};

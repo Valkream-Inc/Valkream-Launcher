@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { maintenancePreview, notesOf, parseObject, toLocalized, withField, withLocalized, withNotes } from "./linked-json";
+import { maintenancePreview, mergeModsList, notesOf, parseObject, toLocalized, withField, withLocalized, withNotes } from "./linked-json";
 
 describe("linked-json", () => {
   it("parseObject : vide, objet, tableau / invalide", () => {
@@ -50,5 +50,12 @@ describe("contributeurs", () => {
     assert.deepEqual(contributorsOf(""), []);
     assert.equal(contributorsOf("{}"), null);
     assert.equal(contributorsOf("nope"), null);
+  });
+  it("mergeModsList : retire, remplace en place, ajoute à la fin, garde les autres", () => {
+    const existing = JSON.stringify([{ id: "A-a", name: "a" }, { id: "B-b", name: "b" }, { name: "sans id" }, { id: "C-c", name: "c" }]);
+    const out = JSON.parse(mergeModsList(existing, [{ id: "B-b", name: "b2" }, { id: "D-d", name: "d" }], ["C-c"])!);
+    assert.deepEqual(out.map((m: { name: string }) => m.name), ["a", "b2", "sans id", "d"]);
+    assert.equal(mergeModsList("{}", []), null);
+    assert.equal(JSON.parse(mergeModsList("", [{ id: "X-x", name: "x" }])!).length, 1);
   });
 });

@@ -18,7 +18,7 @@ export interface LinkedText {
   text: string;
 }
 
-export type LinkedKey = "event" | "maintenance" | "changelog" | "contributors";
+export type LinkedKey = "event" | "maintenance" | "changelog" | "contributors" | "mods";
 
 export interface UpdateSession {
   gameId: string;
@@ -33,6 +33,7 @@ export interface UpdateSession {
   maintenance: LinkedText | null;
   changelog: LinkedText | null;
   contributors: LinkedText | null;
+  mods: LinkedText | null;
   /** Fichiers à écrire en plus des textes (zip, manifestes, dossiers), par chemin. */
   extra: Record<string, OutputFile & { label: string }>;
 }
@@ -49,6 +50,7 @@ const EMPTY: UpdateSession = {
   maintenance: null,
   changelog: null,
   contributors: null,
+  mods: null,
   extra: {},
 };
 
@@ -103,6 +105,7 @@ export const useUpdateSession = () => {
           maintenance: linked(remote?.maintenance),
           changelog: linked(remote?.changelog),
           contributors: linked(remote?.contributors),
+          mods: linked(remote?.mods),
         });
         return true;
       } catch (error) {

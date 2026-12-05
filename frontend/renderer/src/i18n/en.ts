@@ -451,7 +451,7 @@ const en: Messages = {
       title: "Mod list", api: "API: {{api}}",
       whereInline: "List written in the entry", whereFile: "List in the server file {{link}}", whereOther: "Content: external link (modpack page)",
       unsupported: "This content is not a list editable here (external link). Replace it with a server file or an inline list in \"Options\".",
-      load: "Load the list", count: "{{count}} mods", outdated: "{{count}} to update", check: "Check for updates", updateAll: "Update all", refresh: "Refresh mod files", selectOutdated: "Tick outdated", updateChosen: "Update selection ({{count}})",
+      load: "Load the list", count: "{{count}} mods", outdated: "{{count}} to update", check: "Check for updates", updateAll: "Update all", reload: "Reload the list", refresh: "Generate the Mods tab list", community: "Game (Thunderstore)", listHelp: "Merged into {{link}}: this entry's mods added / updated, removed ones deleted, other mods kept.", listUnavailable: "No editable mods list (mods) in the index.", listDone: "Mods tab list updated ({{count}} mods)", listInvalid: "mods.json is not a JSON array", selectOutdated: "Tick outdated", updateChosen: "Update selection ({{count}})",
       show: "Show the list", hide: "Hide", addLabel: "Add a mod", addHelp: "Author-Name, Author-Name-1.2.3 or the mod page link (latest version if omitted).",
       already: "\"{{id}}\" is already in the list.", notFound: "\"{{id}}\" was not found on Thunderstore or Hexium.",
       newVersion: "New entry version", apply: "Apply changes",

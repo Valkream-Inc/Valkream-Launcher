@@ -15,6 +15,7 @@ import type { EntryView } from "@shared/types";
 
 import { fail } from "../tool-helpers";
 import { isServerLink, scalarString, simpleList } from "./entry-helpers";
+import { mergeModsList } from "./linked-json";
 import { dependenciesOf, modId, nextEntryVersion, parseModInput, withDependencyList } from "./mod-helpers";
 import { nextContentLink } from "./steam-version";
 import { treePath, type UpdateApi } from "./use-update-session";
@@ -43,6 +44,8 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
   const [input, setInput] = useState("");
   const [working, setWorking] = useState(false);
   const [open, setOpen] = useState(false);
+  const [baseline, setBaseline] = useState<string[]>([]);
+  const [community, setCommunity] = useState(() => (session.gameId.split("-")[0] ?? "").toLowerCase());
   const [selected, setSelected] = useState<Record<string, boolean>>({});
 
   const supported = (link !== null && isServerLink(link)) || inline !== null;
@@ -53,11 +56,13 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
     try {
       if (inline) {
         setRows(toRows(inline));
+        setBaseline(toRows(inline).map((row) => row.id));
       } else {
         // Une copie déjà préparée dans cette session prime sur la version en ligne
         const text = (fresh ? undefined : (session.extra[treePath(link!)] as { text?: string } | undefined)?.text) ?? (await window.electron_API.toolsFetchText(link!));
         setTemplate(text);
         setRows(toRows(dependenciesOf(text, key)));
+        setBaseline(toRows(dependenciesOf(text, key)).map((row) => row.id));
       }
       setSelected({});
       setOpen(true);
@@ -113,6 +118,28 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
   const dirty = rows !== null && JSON.stringify(toLines(rows)) !== JSON.stringify(original);
   const outdated = rows?.filter((row) => row.latest && row.latest !== row.version) ?? [];
 
+  // Liste de l'onglet Mods (mods.json du serveur) : les mods de cette entrée sont ajoutés / mis à jour, ceux retirés de l'entrée sont
+  // enlevés, tous les autres (autres sources, mods ajoutés à la main) restent intacts.
+  const modsFile = session.mods;
+  const generate = async () => {
+    if (!rows || !modsFile?.link) return;
+    setWorking(true);
+    try {
+      const generated = await window.electron_API.toolsModsList(toLines(rows).join("\n"), apiName, undefined, undefined, community.trim() || undefined);
+      const current = rows.map((row) => row.id);
+      const merged = mergeModsList(modsFile.text, generated.mods as unknown as Record<string, unknown>[], baseline.filter((id) => !current.includes(id)));
+      if (merged === null) throw new Error(t("assistant.mods.listInvalid"));
+      api.setLinkedText("mods", merged);
+      setBaseline(current);
+      enqueueSnackbar(t("assistant.mods.listDone", { count: generated.mods.length }), { variant: "success" });
+      if (generated.failed.length > 0) fail(new Error(generated.failed.map((item) => `${item.id} : ${item.error}`).join("\n")));
+    } catch (error) {
+      fail(error);
+    } finally {
+      setWorking(false);
+    }
+  };
+
   const chosen = outdated.filter((row) => selected[row.id]);
   const updateChosen = () => {
     setRows((current) => current?.map((row) => (selected[row.id] && row.latest ? { ...row, version: row.latest } : row)) ?? current);
@@ -162,7 +189,7 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
               {outdated.length > 0 && <Chip size="small" color="warning" label={t("assistant.mods.outdated", { count: outdated.length })} />}
               <Button size="small" disabled={working} onClick={check}>{t("assistant.mods.check")}</Button>
               {outdated.length > 0 && <Button size="small" onClick={() => setRows(rows.map((row) => (row.latest ? { ...row, version: row.latest } : row)))}>{t("assistant.mods.updateAll")}</Button>}
-              <Button size="small" disabled={working} onClick={() => load(true)}>{t("assistant.mods.refresh")}</Button>
+              <Button size="small" disabled={working} onClick={() => load(true)}>{t("assistant.mods.reload")}</Button>
               {outdated.length > 0 && <Button size="small" onClick={() => setSelected(Object.fromEntries(outdated.map((row) => [row.id, true])))}>{t("assistant.mods.selectOutdated")}</Button>}
               {chosen.length > 0 && <Button size="small" variant="contained" onClick={updateChosen}>{t("assistant.mods.updateChosen", { count: chosen.length })}</Button>}
               <Button size="small" onClick={() => setOpen(!open)}>{open ? t("assistant.mods.hide") : t("assistant.mods.show")}</Button>
@@ -184,6 +211,15 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
               <TextField size="small" label={t("assistant.mods.addLabel")} value={input} onChange={(event) => setInput(event.target.value)} helperText={t("assistant.mods.addHelp")} sx={{ flex: 1, minWidth: 260 }} slotProps={{ htmlInput: { spellCheck: false } }} />
               <Button variant="outlined" size="small" sx={{ mt: 0.5 }} disabled={working || !parseModInput(input)} onClick={add}>{t("assistant.entries.add")}</Button>
             </Stack>
+            {modsFile?.link ? (
+              <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 1 }}>
+                <TextField size="small" label={t("assistant.mods.community")} value={community} onChange={(event) => setCommunity(event.target.value)} sx={{ width: 150 }} slotProps={{ htmlInput: { spellCheck: false } }} />
+                <Button variant="outlined" size="small" disabled={working} onClick={generate}>{t("assistant.mods.refresh")}</Button>
+                <Typography variant="caption" sx={{ wordBreak: "break-all" }}>{t("assistant.mods.listHelp", { link: modsFile.link })}</Typography>
+              </Stack>
+            ) : (
+              <Typography variant="caption">{t("assistant.mods.listUnavailable")}</Typography>
+            )}
             {dirty && (
               <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 1 }}>
                 <TextField size="small" label={t("assistant.mods.newVersion")} value={version} onChange={(event) => setVersion(event.target.value)} sx={{ width: 160 }} />

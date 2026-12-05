@@ -454,7 +454,7 @@ const fr: Messages = {
       title: "Liste des mods", api: "API : {{api}}",
       whereInline: "Liste écrite dans l'entrée", whereFile: "Liste dans le fichier du serveur {{link}}", whereOther: "Contenu : lien externe (page de modpack)",
       unsupported: "Ce contenu n'est pas une liste modifiable ici (lien externe). Remplace-le par un fichier du serveur ou une liste en ligne dans « Options ».",
-      load: "Charger la liste", count: "{{count}} mods", outdated: "{{count}} à mettre à jour", check: "Chercher les mises à jour", updateAll: "Tout mettre à jour", refresh: "Rafraîchir les fichiers de mods", selectOutdated: "Cocher les obsolètes", updateChosen: "Mettre à jour la sélection ({{count}})",
+      load: "Charger la liste", count: "{{count}} mods", outdated: "{{count}} à mettre à jour", check: "Chercher les mises à jour", updateAll: "Tout mettre à jour", reload: "Recharger la liste", refresh: "Générer la liste de l'onglet Mods", community: "Jeu (Thunderstore)", listHelp: "Fusionné dans {{link}} : mods de cette entrée ajoutés / mis à jour, retirés supprimés, autres mods conservés.", listUnavailable: "Pas de liste de mods (mods) modifiable dans l'index.", listDone: "Liste de l'onglet Mods mise à jour ({{count}} mods)", listInvalid: "mods.json n'est pas un tableau JSON", selectOutdated: "Cocher les obsolètes", updateChosen: "Mettre à jour la sélection ({{count}})",
       show: "Afficher la liste", hide: "Masquer", addLabel: "Ajouter un mod", addHelp: "Auteur-Nom, Auteur-Nom-1.2.3 ou lien de la page du mod (dernière version si omise).",
       already: "« {{id}} » est déjà dans la liste.", notFound: "« {{id}} » est introuvable sur Thunderstore et Hexium.",
       newVersion: "Nouvelle version de l'entrée", apply: "Appliquer les changements",
