@@ -79,3 +79,37 @@
 .ua-nav .MuiButton-containedPrimary {
   font-weight: 700;
 }
+
+/* Barre d'étapes : jamais plus large que le bloc (pas de défilement), libellés qui passent à la ligne */
+.ua-stack,
+.ua-stack .MuiStepper-root {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.ua-stack .MuiStepper-root {
+  width: 100%;
+  overflow: hidden;
+}
+.ua-stack .MuiStep-root {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+.ua-stack .MuiStepButton-root {
+  width: 100%;
+  margin: 0;
+  padding: 0.25rem 0;
+  box-sizing: border-box;
+}
+.ua-stack .MuiStepLabel-label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+.ua-stack .MuiStepConnector-root {
+  left: calc(-50% + 14px);
+  right: calc(50% + 14px);
+}
