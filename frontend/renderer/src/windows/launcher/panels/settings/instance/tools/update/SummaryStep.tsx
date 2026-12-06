@@ -15,7 +15,6 @@ import type { BumpPart, Channel, LatestWarning, OutputFile, ToolsLinkCheck } fro
 import { archiveName } from "../../../../../../../instances/bump-latest";
 import { fail } from "../tool-helpers";
 import ThemedSelect, { Option } from "./ThemedSelect";
-import { buildReadme, readmeModsOf } from "./readme";
 import { notesOf } from "./linked-json";
 import { buildReadme, readmeModsOf } from "./readme";
 import { ALL_CHANNELS } from "./SourceStep";

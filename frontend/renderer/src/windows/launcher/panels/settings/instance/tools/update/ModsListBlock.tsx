@@ -66,13 +66,13 @@ export default function ModsListBlock({ api }: { api: UpdateApi }) {
     <Stack spacing={1.5}>
       <Typography variant="subtitle2">{t("assistant.mods.listTitleCount", { count: list.length })}</Typography>
       <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", rowGap: 1, alignItems: "flex-start" }}>
-        <TextField size="small" sx={{ flex: "1 1 280px" }} label={t("assistant.mods.addLabel")} placeholder="Auteur-Nom-1.0.0 · https://thunderstore.io/c/valheim/p/…" value={input} onChange={(event) => setInput(event.target.value)} slotProps={{ htmlInput: { spellCheck: false } }} />
+        <TextField size="small" sx={{ flex: "1 1 280px" }} label={t("assistant.mods.addAnyLabel")} placeholder="Auteur-Nom-1.0.0 · https://thunderstore.io/c/valheim/p/…" value={input} onChange={(event) => setInput(event.target.value)} slotProps={{ htmlInput: { spellCheck: false } }} />
         <ThemedSelect size="small" sx={{ minWidth: 140 }} label="API" value={site} onChange={(event) => setSite(event.target.value)}>
           <Option value="thunderstore">Thunderstore</Option>
           <Option value="hexium">Hexium</Option>
         </ThemedSelect>
         <TextField size="small" sx={{ width: 130 }} label={t("assistant.mods.community")} value={community} onChange={(event) => setCommunity(event.target.value)} slotProps={{ htmlInput: { spellCheck: false } }} />
-        <Button variant="contained" size="small" disabled={working || !input.trim()} onClick={add}>{t("assistant.mods.add")}</Button>
+        <Button variant="contained" size="small" disabled={working || !input.trim()} onClick={add}>{t("assistant.mods.addAny")}</Button>
       </Stack>
       {list.length === 0 && <Typography variant="body2" sx={{ opacity: 0.7 }}>{t("assistant.mods.listEmpty")}</Typography>}
       {list.map((item, index) => (
