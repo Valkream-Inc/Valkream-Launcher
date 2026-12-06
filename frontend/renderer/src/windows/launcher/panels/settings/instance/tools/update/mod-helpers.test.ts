@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { dependenciesOf, modId, nextEntryVersion, updateDependencies, withUpdatedDependencies } from "./mod-helpers";
+import { contentSlots, dependenciesOf, modId, nextEntryVersion, updateDependencies, withContentSlots, withUpdatedDependencies } from "./mod-helpers";
 
 const latest = new Map([["A-Mod", "2.0.0"], ["B-Other", "1.1.0"]]);
 
@@ -43,5 +43,14 @@ describe("mods : saisie et liste complète", () => {
     assert.deepEqual(JSON.parse(withDependencyList('{"packs":{}}', "packs.mods", ["C-D-2"], "", "n")!).packs.mods, ["C-D-2"]);
     assert.equal(JSON.parse(withDependencyList(null, "dependencies", [], "1", "nom")!).name, "nom");
     assert.equal(withDependencyList("pas json", "dependencies", [], "1", "n"), null);
+  });
+  it("contentSlots / withContentSlots : simple et par plateforme", () => {
+    assert.deepEqual(contentSlots('["A-a-1"]'), { perPlatform: false, slots: [{ key: "all", value: ["A-a-1"] }] });
+    assert.deepEqual(contentSlots(undefined).slots, []);
+    const table = "{ win32: [A-a-1], linux: /games/x/l.json }";
+    assert.deepEqual(contentSlots(table).slots.map((slot) => slot.key), ["win32", "linux"]);
+    const out = JSON.parse(withContentSlots(table, { win32: ["A-a-2"], darwin: ["A-a-2"] }));
+    assert.deepEqual(out, { win32: ["A-a-2"], linux: "/games/x/l.json", darwin: ["A-a-2"] });
+    assert.equal(withContentSlots('"/x.json"', { all: "/y.json" }), '"/y.json"');
   });
 });

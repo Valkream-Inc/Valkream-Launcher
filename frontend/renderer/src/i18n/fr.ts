@@ -377,6 +377,7 @@ const fr: Messages = {
     executable: "Exécutable : {{path}} ({{state}})",
     present: "présent",
     absent: "absent",
+    platform: "Plateforme :", alsoApply: "Appliquer aussi à :",
     reload: "Recharger",
     verify: "Vérifier les fichiers",
     repair: "Réparer",

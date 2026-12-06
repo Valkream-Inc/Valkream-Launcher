@@ -6,6 +6,8 @@
  * `Auteur-Nom-Version` (en ligne dans l'entrée, ou dans le JSON lié) et version suivante d'une entrée.
  */
 
+import { parse } from "yaml";
+
 import { stringifyJson, parseObject } from "./linked-json";
 
 /** `Auteur-Nom-1.2.3` → `Auteur-Nom` (retire le dernier segment de version). */
@@ -73,4 +75,31 @@ export const parseModInput = (input: string): { id: string; version?: string } |
   if (page) return { id: `${page[1]}-${page[2]}`, version: page[3] };
   const match = /^([^-\s/]+)-([^-\s/]+)(?:-(\d+(?:\.\d+)*))?$/.exec(text);
   return match ? { id: `${match[1]}-${match[2]}`, version: match[3] } : null;
+};
+
+export interface ContentSlot {
+  /** `all` pour un `content` sans table par plateforme, sinon la clé de la table (`win32`, `linux`, `darwin`, `default`…). */
+  key: string;
+  /** Lien (texte) ou liste inline (tableau) ; autre chose = non pris en charge. */
+  value: unknown;
+}
+
+/** Emplacements de liste de mods d'un `content` (YAML) : un seul, ou un par clé d'une table par plateforme. */
+export const contentSlots = (yamlText: string | undefined): { perPlatform: boolean; slots: ContentSlot[] } => {
+  let value: unknown;
+  try {
+    value = yamlText?.trim() ? parse(yamlText) : undefined;
+  } catch {
+    value = undefined;
+  }
+  if (value === undefined || value === null) return { perPlatform: false, slots: [] };
+  if (typeof value === "object" && !Array.isArray(value)) return { perPlatform: true, slots: Object.entries(value).map(([key, item]) => ({ key, value: item })) };
+  return { perPlatform: false, slots: [{ key: "all", value }] };
+};
+
+/** Nouveau `content` (JSON, YAML valide) : valeurs des emplacements donnés remplacées, les autres plateformes gardées telles quelles. */
+export const withContentSlots = (yamlText: string | undefined, assignments: Readonly<Record<string, string | string[]>>): string => {
+  const { perPlatform, slots } = contentSlots(yamlText);
+  if (!perPlatform) return JSON.stringify(assignments.all ?? Object.values(assignments)[0]);
+  return JSON.stringify({ ...Object.fromEntries(slots.map((slot) => [slot.key, slot.value])), ...assignments });
 };

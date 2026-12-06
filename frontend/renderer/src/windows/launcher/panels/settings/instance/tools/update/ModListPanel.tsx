@@ -7,17 +7,17 @@
  * version. Le fichier JSON n'est jamais modifié sur place : une copie portant la nouvelle version est préparée.
  */
 
-import { Alert, Box, Button, Checkbox, Chip, IconButton, Stack, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, Checkbox, Chip, FormControlLabel, IconButton, Stack, TextField, Typography } from "@mui/material";
 import { enqueueSnackbar } from "notistack";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { EntryView } from "@shared/types";
 
 import { fail } from "../tool-helpers";
-import { isServerLink, scalarString, simpleList } from "./entry-helpers";
+import { isServerLink, scalarString } from "./entry-helpers";
 import { mergeModsList } from "./linked-json";
 import { diffMods } from "./prechangelog";
-import { dependenciesOf, modId, nextEntryVersion, parseModInput, withDependencyList } from "./mod-helpers";
+import { contentSlots, dependenciesOf, modId, nextEntryVersion, parseModInput, withContentSlots, withDependencyList } from "./mod-helpers";
 import { nextContentLink } from "./steam-version";
 import { treePath, type UpdateApi } from "./use-update-session";
 
@@ -34,8 +34,13 @@ const toLines = (rows: readonly Row[]): string[] => rows.map((row) => (row.versi
 export default function ModListPanel({ entry, api }: { entry: EntryView; api: UpdateApi }) {
   const { t } = useTranslation();
   const { session, busy: editing, apply, addExtra } = api;
-  const link = scalarString(entry.yaml.content);
-  const inline = link === null ? simpleList(entry.yaml.content) : null;
+  // `content` simple, ou table par plateforme : une liste de mods par emplacement (plateforme)
+  const slotsInfo = contentSlots(entry.yaml.content);
+  const [slotKey, setSlotKey] = useState(slotsInfo.slots[0]?.key ?? "all");
+  const slot = slotsInfo.slots.find((item) => item.key === slotKey) ?? slotsInfo.slots[0];
+  const link = typeof slot?.value === "string" ? slot.value : null;
+  const inline = Array.isArray(slot?.value) ? slot.value.map(String) : null;
+  const [alsoKeys, setAlsoKeys] = useState<string[]>([]);
   const key = scalarString(entry.yaml.key) ?? "dependencies";
   const hexium = (scalarString(entry.yaml["api-url"]) ?? "").includes("hexium");
   const apiName = hexium ? "hexium" : "thunderstore";
@@ -51,7 +56,7 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
   const [selected, setSelected] = useState<Record<string, boolean>>({});
 
   // Publie les changements de mods (pour le pré-changelog de l'étape Notes)
-  const diffKey = `${entry.tier}|${entry.entry}`;
+  const diffKey = `${entry.tier}|${entry.entry}|${slot?.key ?? "all"}`;
   const setModDiff = api.setModDiff;
   useEffect(() => {
     setModDiff(diffKey, rows ? diffMods(origin, rows) : null);
@@ -163,22 +168,27 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
     const lines = toLines(rows);
     const next = version.trim() || entry.version;
     const ops: Parameters<typeof apply>[0] = [{ op: "set", ...ref, key: "version", yaml: JSON.stringify(next) }];
+    const targets = [slot?.key ?? "all", ...alsoKeys.filter((item) => item !== slot?.key)];
+    const assign: Record<string, string | string[]> = {};
     if (inline) {
-      ops.push({ op: "set", ...ref, key: "content", yaml: JSON.stringify(lines) });
+      for (const target of targets) assign[target] = lines;
+      ops.push({ op: "set", ...ref, key: "content", yaml: withContentSlots(entry.yaml.content, assign) });
     } else {
       const json = withDependencyList(template, key, lines, next, entry.entry);
       if (!json) {
         fail(new Error(t("assistant.mods.badJson")));
         return;
       }
-      const target = nextContentLink(link!, entry.version, next, { gameId: session.gameId, entry: entry.entry, platform: "all" });
+      const target = nextContentLink(link!, entry.version, next, { gameId: session.gameId, entry: entry.entry, platform: slot?.key ?? "all" });
       addExtra({ path: treePath(target), text: json }, t("assistant.mods.file", { entry: entry.entry, count: lines.length }));
-      ops.push({ op: "set", ...ref, key: "content", yaml: JSON.stringify(target) });
+      for (const item of targets) assign[item] = target;
+      ops.push({ op: "set", ...ref, key: "content", yaml: withContentSlots(entry.yaml.content, assign) });
     }
     if (await apply(ops)) {
       enqueueSnackbar(t("assistant.mods.done", { count: lines.length }), { variant: "success" });
       setRows(null);
       setTemplate(null);
+      setAlsoKeys([]);
     }
   };
 
@@ -187,6 +197,14 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
       <Stack spacing={1.25}>
         <Typography variant="subtitle2">{t("assistant.mods.title")}</Typography>
         <Typography variant="caption" sx={{ wordBreak: "break-all" }}>{where} · {t("assistant.mods.api", { api: apiName })}</Typography>
+        {slotsInfo.perPlatform && (
+          <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 1 }}>
+            <Typography variant="caption">{t("assistant.mods.platform")}</Typography>
+            {slotsInfo.slots.map((item) => (
+              <Button key={item.key} size="small" variant={item.key === slot?.key ? "contained" : "outlined"} onClick={() => { setSlotKey(item.key); setRows(null); setTemplate(null); setAlsoKeys([]); }}>{item.key}</Button>
+            ))}
+          </Stack>
+        )}
         {!supported && <Alert severity="info">{t("assistant.mods.unsupported")}</Alert>}
         {supported && !rows && (
           <Box>
@@ -230,6 +248,14 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
               </Stack>
             ) : (
               <Typography variant="caption">{t("assistant.mods.listUnavailable")}</Typography>
+            )}
+            {dirty && slotsInfo.perPlatform && (
+              <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap" }}>
+                <Typography variant="caption">{t("assistant.mods.alsoApply")}</Typography>
+                {slotsInfo.slots.filter((item) => item.key !== slot?.key).map((item) => (
+                  <FormControlLabel key={item.key} label={item.key} control={<Checkbox size="small" checked={alsoKeys.includes(item.key)} onChange={(event) => setAlsoKeys(event.target.checked ? [...alsoKeys, item.key] : alsoKeys.filter((other) => other !== item.key))} />} />
+                ))}
+              </Stack>
             )}
             {dirty && (
               <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 1 }}>
