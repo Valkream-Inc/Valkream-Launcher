@@ -522,6 +522,7 @@ const en: Messages = {
     },
     notes: {
       endBeforeStart: "The start must be before the end.",
+      generate: "Generate the pre-changelog", generateHelp: "Appended to the notes: game version, changed configs and other entries, mods added / updated / removed (Mods step). Review before saving.",
       changelogTitle: "Notes for version {{version}}", changelog: "Notes", fr: "French", en: "English",
       missing: "No notes for version {{version}}: write them here.", notEditable: "{{what}} is written in the index: not editable here.",
       eventTitle: "Event", maintenanceTitle: "Maintenance", enabled: "Enabled", invalidJson: "{{file}} is not valid JSON.",

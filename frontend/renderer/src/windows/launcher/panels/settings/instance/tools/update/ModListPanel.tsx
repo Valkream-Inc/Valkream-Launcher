@@ -9,13 +9,14 @@
 
 import { Alert, Box, Button, Checkbox, Chip, IconButton, Stack, TextField, Typography } from "@mui/material";
 import { enqueueSnackbar } from "notistack";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { EntryView } from "@shared/types";
 
 import { fail } from "../tool-helpers";
 import { isServerLink, scalarString, simpleList } from "./entry-helpers";
 import { mergeModsList } from "./linked-json";
+import { diffMods } from "./prechangelog";
 import { dependenciesOf, modId, nextEntryVersion, parseModInput, withDependencyList } from "./mod-helpers";
 import { nextContentLink } from "./steam-version";
 import { treePath, type UpdateApi } from "./use-update-session";
@@ -45,8 +46,16 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
   const [working, setWorking] = useState(false);
   const [open, setOpen] = useState(false);
   const [baseline, setBaseline] = useState<string[]>([]);
+  const [origin, setOrigin] = useState<Row[]>([]);
   const [community, setCommunity] = useState(() => (session.gameId.split("-")[0] ?? "").toLowerCase());
   const [selected, setSelected] = useState<Record<string, boolean>>({});
+
+  // Publie les changements de mods (pour le pré-changelog de l'étape Notes)
+  const diffKey = `${entry.tier}|${entry.entry}`;
+  const setModDiff = api.setModDiff;
+  useEffect(() => {
+    setModDiff(diffKey, rows ? diffMods(origin, rows) : null);
+  }, [rows, origin, diffKey, setModDiff]);
 
   const supported = (link !== null && isServerLink(link)) || inline !== null;
   const where = inline ? t("assistant.mods.whereInline") : link && isServerLink(link) ? t("assistant.mods.whereFile", { link }) : t("assistant.mods.whereOther");
@@ -57,12 +66,14 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
       if (inline) {
         setRows(toRows(inline));
         setBaseline(toRows(inline).map((row) => row.id));
+        setOrigin(toRows(inline));
       } else {
         // Une copie déjà préparée dans cette session prime sur la version en ligne
         const text = (fresh ? undefined : (session.extra[treePath(link!)] as { text?: string } | undefined)?.text) ?? (await window.electron_API.toolsFetchText(link!));
         setTemplate(text);
         setRows(toRows(dependenciesOf(text, key)));
         setBaseline(toRows(dependenciesOf(text, key)).map((row) => row.id));
+        setOrigin(toRows(dependenciesOf(text, key)));
       }
       setSelected({});
       setOpen(true);

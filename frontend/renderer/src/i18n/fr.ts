@@ -525,6 +525,7 @@ const fr: Messages = {
     },
     notes: {
       endBeforeStart: "Le début de plage doit précéder la fin.",
+      generate: "Générer le pré-changelog", generateHelp: "Ajoute à la suite des notes : version du jeu, configs et autres entrées modifiées, mods ajoutés / mis à jour / retirés (étape Mods). Relis et corrige avant d'enregistrer.",
       changelogTitle: "Notes de la version {{version}}", changelog: "Notes", fr: "Français", en: "English",
       missing: "Aucune note pour la version {{version}} : écris-les ici.", notEditable: "{{what}} est écrit dans l'index : non modifiable ici.",
       eventTitle: "Événement", maintenanceTitle: "Maintenance", enabled: "Activé", invalidJson: "{{file}} n'est pas un JSON valide.",

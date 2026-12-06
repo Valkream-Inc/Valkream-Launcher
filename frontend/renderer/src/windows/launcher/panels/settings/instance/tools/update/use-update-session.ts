@@ -8,6 +8,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import type { Channel, EditOp, LatestView, OutputFile, RemoteGameFiles, RemoteTextFile } from "@shared/types";
+import { isEmptyDiff, type ModDiff } from "./prechangelog";
 
 import { fail } from "../tool-helpers";
 
@@ -28,6 +29,10 @@ export interface UpdateSession {
   original: string;
   text: string;
   view: LatestView | null;
+  /** Vue du latest tel que chargé (référence pour le pré-changelog). */
+  baseView: LatestView | null;
+  /** Changements de mods par entrée modpack (`tier|entry`), publiés par l'étape Mods. */
+  modDiffs: Record<string, ModDiff>;
   remote: RemoteGameFiles | null;
   event: LinkedText | null;
   maintenance: LinkedText | null;
@@ -45,6 +50,8 @@ const EMPTY: UpdateSession = {
   original: "",
   text: "",
   view: null,
+  baseView: null,
+  modDiffs: {},
   remote: null,
   event: null,
   maintenance: null,
@@ -100,6 +107,7 @@ export const useUpdateSession = () => {
           original: text,
           text: result.text,
           view: result.view,
+          baseView: result.view,
           remote,
           event: linked(remote?.event),
           maintenance: linked(remote?.maintenance),
@@ -133,6 +141,13 @@ export const useUpdateSession = () => {
     });
   }, []);
 
+  const setModDiff = useCallback((key: string, diff: ModDiff | null) => {
+    setSession((current) => {
+      const { [key]: _old, ...rest } = current.modDiffs;
+      return { ...current, modDiffs: diff && !isEmptyDiff(diff) ? { ...rest, [key]: diff } : rest };
+    });
+  }, []);
+
   const reset = useCallback(() => setSession(EMPTY), []);
 
   const targetLink = useMemo(
@@ -140,7 +155,7 @@ export const useUpdateSession = () => {
     [session.remote, session.target, session.gameId],
   );
 
-  return { session, busy, patch, apply, load, setLinkedText, addExtra, removeExtra, reset, targetLink };
+  return { session, busy, patch, apply, load, setLinkedText, addExtra, removeExtra, setModDiff, reset, targetLink };
 };
 
 export type UpdateApi = ReturnType<typeof useUpdateSession>;

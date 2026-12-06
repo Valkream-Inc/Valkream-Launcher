@@ -6,12 +6,13 @@
  * Les fichiers sont ceux du serveur (`games/<id>/config/…`) : seuls ceux qui changent sont réécrits.
  */
 
-import { Alert, Box, Chip, FormControlLabel, Stack, Switch, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, Chip, FormControlLabel, Stack, Switch, TextField, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 
 import ContributorsBlock from "./ContributorsBlock";
 import DateTimeField from "./DateTimeField";
 import { formatDate, localizedPart, maintenancePreview, notesOf, parseObject, withField, withLocalized, withNotes } from "./linked-json";
+import { buildPreChangelog, type EntryChange } from "./prechangelog";
 import type { LinkedText, UpdateApi } from "./use-update-session";
 
 const mono = { htmlInput: { spellCheck: false } } as const;
@@ -31,9 +32,23 @@ function NotesBlock({ api, file, version }: { api: UpdateApi; file: LinkedText |
   if (!file?.link) return <Unavailable what={t("assistant.notes.changelog")} />;
   const current = notesOf(file.text, version);
   const write = (fr: string, en: string) => api.setLinkedText("changelog", withNotes(file.text, version, fr, en));
+  // Pré-changelog : jeu, configs, mods (ajoutés / mis à jour / retirés) d'après ce qui a changé dans l'assistant
+  const generate = () => {
+    const base = api.session.baseView;
+    const changes: EntryChange[] = (api.session.view?.changes ?? []).map((change) => {
+      const before = base?.entries.find((item) => item.tier === change.tier && item.entry === change.entry)?.version;
+      const after = api.session.view?.entries.find((item) => item.tier === change.tier && item.entry === change.entry)?.version;
+      return { ...change, from: before, to: after };
+    });
+    const mods = Object.fromEntries(Object.entries(api.session.modDiffs).map(([key, diff]) => [key.split("|")[1] ?? key, diff]));
+    const join = (existing: string, added: string) => (added ? [existing.trim(), added].filter(Boolean).join("\n\n") : existing);
+    write(join(current.fr, buildPreChangelog(changes, mods, "fr")), join(current.en, buildPreChangelog(changes, mods, "en")));
+  };
   return (
     <Stack spacing={1}>
       <Typography variant="subtitle2">{t("assistant.notes.changelogTitle", { version })}</Typography>
+      <Button size="small" variant="outlined" sx={{ alignSelf: "flex-start" }} onClick={generate}>{t("assistant.notes.generate")}</Button>
+      <Typography variant="caption">{t("assistant.notes.generateHelp")}</Typography>
       {!current.fr.trim() && <Alert severity="warning">{t("assistant.notes.missing", { version })}</Alert>}
       <Field label={t("assistant.notes.fr")} value={current.fr} multiline onCommit={(value) => write(value, current.en)} placeholder="- Nouveau : …&#10;- Correctif : …" />
       <Field label={t("assistant.notes.en")} value={current.en} multiline onCommit={(value) => write(current.fr, value)} />
