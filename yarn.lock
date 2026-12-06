@@ -642,34 +642,34 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@eslint-react/ast@npm:5.30.6":
-  version: 5.30.6
-  resolution: "@eslint-react/ast@npm:5.30.6"
+"@eslint-react/ast@npm:5.30.8":
+  version: 5.30.8
+  resolution: "@eslint-react/ast@npm:5.30.8"
   dependencies:
-    "@typescript-eslint/types": "npm:^8.73.0"
-    "@typescript-eslint/utils": "npm:^8.73.0"
-    "@typescript-eslint/visitor-keys": "npm:^8.73.0"
+    "@typescript-eslint/types": "npm:^8.74.0"
+    "@typescript-eslint/utils": "npm:^8.74.0"
+    "@typescript-eslint/visitor-keys": "npm:^8.74.0"
   peerDependencies:
     eslint: "*"
     typescript: "*"
   peerDependenciesMeta:
     eslint:
       optional: true
-  checksum: 10c0/ab4963659f67049ab5df8a29cb7036a6274b9f973d9ce487e1a4623786d9b9e135737f6003438cfb82cdabfcc12741408524f97a146ac89545bd3fbb2e25c9a3
+  checksum: 10c0/c26e80d40304e52fe8c6082b04e37f4f8aa0d07a3ed2ba9f7e1fca38fede93c54a7f9d7e571905c5aedc8d19b5a9203f12be32f09819bc82bff5e58b434998ec
   languageName: node
   linkType: hard
 
-"@eslint-react/core@npm:5.30.6":
-  version: 5.30.6
-  resolution: "@eslint-react/core@npm:5.30.6"
+"@eslint-react/core@npm:5.30.8":
+  version: 5.30.8
+  resolution: "@eslint-react/core@npm:5.30.8"
   dependencies:
-    "@eslint-react/ast": "npm:5.30.6"
-    "@eslint-react/eslint": "npm:5.30.6"
-    "@eslint-react/jsx": "npm:5.30.6"
-    "@eslint-react/shared": "npm:5.30.6"
-    "@eslint-react/var": "npm:5.30.6"
-    "@typescript-eslint/types": "npm:^8.73.0"
-    "@typescript-eslint/utils": "npm:^8.73.0"
+    "@eslint-react/ast": "npm:5.30.8"
+    "@eslint-react/eslint": "npm:5.30.8"
+    "@eslint-react/jsx": "npm:5.30.8"
+    "@eslint-react/shared": "npm:5.30.8"
+    "@eslint-react/var": "npm:5.30.8"
+    "@typescript-eslint/types": "npm:^8.74.0"
+    "@typescript-eslint/utils": "npm:^8.74.0"
     ts-pattern: "npm:^5.9.2"
   peerDependencies:
     eslint: "*"
@@ -677,76 +677,76 @@ __metadata:
   peerDependenciesMeta:
     eslint:
       optional: true
-  checksum: 10c0/60f540afee126bd4f79cafc936ca191fdec396346b358804982ed1b80c0d52084766335683e3257f8fc8da164a67f466e83a28c08b43576fb4b0ed53d6d4d381
+  checksum: 10c0/e149f49af9653388a466f812fb663ccf07cf05c3d2cd505dee6126eac5e268dac5070fdcd8e627405cfa9173ac7144d7284e495eec188b521a07e272d3d1a84a
   languageName: node
   linkType: hard
 
-"@eslint-react/eslint-plugin@npm:^5.30.6":
-  version: 5.30.6
-  resolution: "@eslint-react/eslint-plugin@npm:5.30.6"
+"@eslint-react/eslint-plugin@npm:^5.30.8":
+  version: 5.30.8
+  resolution: "@eslint-react/eslint-plugin@npm:5.30.8"
   dependencies:
-    "@eslint-react/ast": "npm:5.30.6"
-    "@eslint-react/eslint": "npm:5.30.6"
-    "@eslint-react/shared": "npm:5.30.6"
-    "@typescript-eslint/scope-manager": "npm:^8.73.0"
-    "@typescript-eslint/types": "npm:^8.73.0"
-    "@typescript-eslint/utils": "npm:^8.73.0"
-    eslint-plugin-react-dom: "npm:5.30.6"
-    eslint-plugin-react-jsx: "npm:5.30.6"
-    eslint-plugin-react-naming-convention: "npm:5.30.6"
-    eslint-plugin-react-rsc: "npm:5.30.6"
-    eslint-plugin-react-web-api: "npm:5.30.6"
-    eslint-plugin-react-x: "npm:5.30.6"
+    "@eslint-react/ast": "npm:5.30.8"
+    "@eslint-react/eslint": "npm:5.30.8"
+    "@eslint-react/shared": "npm:5.30.8"
+    "@typescript-eslint/scope-manager": "npm:^8.74.0"
+    "@typescript-eslint/types": "npm:^8.74.0"
+    "@typescript-eslint/utils": "npm:^8.74.0"
+    eslint-plugin-react-dom: "npm:5.30.8"
+    eslint-plugin-react-jsx: "npm:5.30.8"
+    eslint-plugin-react-naming-convention: "npm:5.30.8"
+    eslint-plugin-react-rsc: "npm:5.30.8"
+    eslint-plugin-react-web-api: "npm:5.30.8"
+    eslint-plugin-react-x: "npm:5.30.8"
   peerDependencies:
     eslint: "*"
     typescript: "*"
   peerDependenciesMeta:
     eslint:
       optional: true
-  checksum: 10c0/dfd4c4b62c068242eabff54c5d30f5eefd04ce3b2213398ede57ff95953602dc472219ac023b75b15a596225af7895cb0f5e91ff90b8196f6d58044179cef5b0
+  checksum: 10c0/c50bceaa766bab2df43f4ead4371926e24411d8094bcaa713ebd7b6b5e7d177b021b2e05580114f3c39004c041a60297f6b74d2e0b9fd696edf4687fb5cbd659
   languageName: node
   linkType: hard
 
-"@eslint-react/eslint@npm:5.30.6":
-  version: 5.30.6
-  resolution: "@eslint-react/eslint@npm:5.30.6"
+"@eslint-react/eslint@npm:5.30.8":
+  version: 5.30.8
+  resolution: "@eslint-react/eslint@npm:5.30.8"
   dependencies:
-    "@typescript-eslint/types": "npm:^8.73.0"
-    "@typescript-eslint/utils": "npm:^8.73.0"
+    "@typescript-eslint/types": "npm:^8.74.0"
+    "@typescript-eslint/utils": "npm:^8.74.0"
   peerDependencies:
     eslint: "*"
     typescript: "*"
   peerDependenciesMeta:
     eslint:
       optional: true
-  checksum: 10c0/1c06f30a80707232d9ef71eeb19d9613f1454341ca9ed4748293fdcf44376bd13600f04dbb62da676d770860f45274ef3346d539307db7f738d0aa6f0bfe46ec
+  checksum: 10c0/f9c9a0f1f6a26616991123da5e59a2af53da54e08d096df8f60b7b3917522dbe42edc964f46f704e2de9cf498de0b58d47f1203b9b6a4370cae3970e866b1659
   languageName: node
   linkType: hard
 
-"@eslint-react/jsx@npm:5.30.6":
-  version: 5.30.6
-  resolution: "@eslint-react/jsx@npm:5.30.6"
+"@eslint-react/jsx@npm:5.30.8":
+  version: 5.30.8
+  resolution: "@eslint-react/jsx@npm:5.30.8"
   dependencies:
-    "@eslint-react/ast": "npm:5.30.6"
-    "@eslint-react/eslint": "npm:5.30.6"
-    "@typescript-eslint/types": "npm:^8.73.0"
-    "@typescript-eslint/utils": "npm:^8.73.0"
+    "@eslint-react/ast": "npm:5.30.8"
+    "@eslint-react/eslint": "npm:5.30.8"
+    "@typescript-eslint/types": "npm:^8.74.0"
+    "@typescript-eslint/utils": "npm:^8.74.0"
   peerDependencies:
     eslint: "*"
     typescript: "*"
   peerDependenciesMeta:
     eslint:
       optional: true
-  checksum: 10c0/1c49261af71702d374e16ac080d89814ffd64c3513d16d259524f7c51049dc7fce192dddfda85ff7d58e0303a815fc1baf4ec5c809f83632614a0bc4f0e3fef4
+  checksum: 10c0/7ee3b892c72d327627c81f35ce79cb6e9ac9ee8fb7237c4ba9cb46e01a72f5c734ad706824e679f5c94090921907734a9c0be0fb2e9aa00aece25f5070ac9deb
   languageName: node
   linkType: hard
 
-"@eslint-react/shared@npm:5.30.6":
-  version: 5.30.6
-  resolution: "@eslint-react/shared@npm:5.30.6"
+"@eslint-react/shared@npm:5.30.8":
+  version: 5.30.8
+  resolution: "@eslint-react/shared@npm:5.30.8"
   dependencies:
-    "@eslint-react/eslint": "npm:5.30.6"
-    "@typescript-eslint/utils": "npm:^8.73.0"
+    "@eslint-react/eslint": "npm:5.30.8"
+    "@typescript-eslint/utils": "npm:^8.74.0"
     ts-pattern: "npm:^5.9.2"
     zod: "npm:^4.6.7"
   peerDependencies:
@@ -755,19 +755,19 @@ __metadata:
   peerDependenciesMeta:
     eslint:
       optional: true
-  checksum: 10c0/f6d6cb14d8ae76c8f43b2dac8be5f8f54e97d9af455ecd3ba2e33980430255ca92cb7dab8de46e038c5559668fa29362d7fa23303ceffa503347de1f08e06bc4
+  checksum: 10c0/59d0d04a010869b1c9d63c6db7984782ff0010478e369ffd82291289cefc7a6dac371c5dbe015d092771d4001ddbec218f2e2113c4f0bd82fd368c8b9aeed78c
   languageName: node
   linkType: hard
 
-"@eslint-react/var@npm:5.30.6":
-  version: 5.30.6
-  resolution: "@eslint-react/var@npm:5.30.6"
+"@eslint-react/var@npm:5.30.8":
+  version: 5.30.8
+  resolution: "@eslint-react/var@npm:5.30.8"
   dependencies:
-    "@eslint-react/ast": "npm:5.30.6"
-    "@eslint-react/eslint": "npm:5.30.6"
-    "@typescript-eslint/scope-manager": "npm:^8.73.0"
-    "@typescript-eslint/types": "npm:^8.73.0"
-    "@typescript-eslint/utils": "npm:^8.73.0"
+    "@eslint-react/ast": "npm:5.30.8"
+    "@eslint-react/eslint": "npm:5.30.8"
+    "@typescript-eslint/scope-manager": "npm:^8.74.0"
+    "@typescript-eslint/types": "npm:^8.74.0"
+    "@typescript-eslint/utils": "npm:^8.74.0"
     ts-pattern: "npm:^5.9.2"
   peerDependencies:
     eslint: "*"
@@ -775,18 +775,18 @@ __metadata:
   peerDependenciesMeta:
     eslint:
       optional: true
-  checksum: 10c0/bf7004453a24a6e999c6419719f300e624914c6d4f7ff2c5a8b2a8a9fa741668463415f0df5c952151f586ae013b9c3e3ec168d1db9589b6b1e5ad54c33ef1af
+  checksum: 10c0/77c0f6b9d65f192e99cec4214b0eb083ec4cb4e8667ae167847cc9c3dd446f1419e830a8574a945520fa0181ee6b41e2422e5c4029a9fbc5bb2cd137c045dc23
   languageName: node
   linkType: hard
 
-"@eslint/config-array@npm:^0.23.6":
-  version: 0.23.6
-  resolution: "@eslint/config-array@npm:0.23.6"
+"@eslint/config-array@npm:^0.23.7":
+  version: 0.23.7
+  resolution: "@eslint/config-array@npm:0.23.7"
   dependencies:
     "@eslint/object-schema": "npm:^3.0.5"
     debug: "npm:^4.3.1"
     minimatch: "npm:^11.0.5"
-  checksum: 10c0/adf798a55b4f58e1db954347633ca2c07c51d413590f274f77d1d94d3413de3d321e3558e313f616a822cb76d90e9c378ec6dd2f49b3e51a2070e61f4405f2ae
+  checksum: 10c0/56e601428716fd32f74b5e32c41eaa5264cab013fadbf679bbae55b954bb1b58f7c2f0c552eeccfca4bcb4de6e458e65fa1325ef8c7e59f857b095893c56da80
   languageName: node
   linkType: hard
 
@@ -1020,330 +1020,330 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@jimp/core@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/core@npm:2.2.0"
+"@jimp/core@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/core@npm:2.2.2"
   dependencies:
-    "@jimp/file-ops": "npm:2.2.0"
-    "@jimp/types": "npm:2.2.0"
-    "@jimp/utils": "npm:2.2.0"
+    "@jimp/file-ops": "npm:2.2.2"
+    "@jimp/types": "npm:2.2.2"
+    "@jimp/utils": "npm:2.2.2"
     await-to-js: "npm:^3.0.0"
     buffer: "npm:^6.0.3"
     exif-parser: "npm:^0.1.12"
     fflate: "npm:^0.8.3"
     file-type: "npm:^22.3.0"
     mime: "npm:3"
-  checksum: 10c0/e1be6b0337e4c6628136b5845e752d4a5ad3239e4847879d5427f82fd884a76d7de2ff2798d31c49dfd284a1918b0136d39c63d1a1b69bd1b6c992839d28b150
+  checksum: 10c0/ac52eb7401018e49599dc35dd9d3147ee63d3c26f58c45e4997256f134fd58c754cf2cf5e37b9b0de9b26b49cfcd22a307188dc8b899c254704682b67263a84a
   languageName: node
   linkType: hard
 
-"@jimp/diff@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/diff@npm:2.2.0"
+"@jimp/diff@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/diff@npm:2.2.2"
   dependencies:
-    "@jimp/plugin-resize": "npm:2.2.0"
-    "@jimp/types": "npm:2.2.0"
-    "@jimp/utils": "npm:2.2.0"
+    "@jimp/plugin-resize": "npm:2.2.2"
+    "@jimp/types": "npm:2.2.2"
+    "@jimp/utils": "npm:2.2.2"
     pixelmatch: "npm:^5.3.0"
     zod: "npm:^4.6.7"
-  checksum: 10c0/1742b06850eae47f86b3c522e0f4f18ffa0e8775bbe98c4cd7eb3c6205f88aa268eae9872ac65f072e29f92bbd503095a2a99ba8ed2be1e6e081c75bff91be0b
+  checksum: 10c0/1cc1b563aeba49ce29e8ca129ca602c9862425153534cc9916363b39d0b281c022a7ef9e3e8995e1a78714a737e33d5c2d95df06f99a04d1b8ed67b724daa583
   languageName: node
   linkType: hard
 
-"@jimp/file-ops@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/file-ops@npm:2.2.0"
-  checksum: 10c0/e7b0c0aabdaed4487c5ed8ec6fce61bf59855310903dfa3e80b5ba4a0f3a5bc5c4204bf62cf04abc91ce5fadc14d84c69b87e88efa506b030db411fa51474c25
+"@jimp/file-ops@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/file-ops@npm:2.2.2"
+  checksum: 10c0/625937ea1807ed844ed5b39f2f2499ed56a97b22db83a1c8b9060e48884add898518f331c3051564c0e9767d8e48d4c460564ba3501aaa91447f57ebb243be88
   languageName: node
   linkType: hard
 
-"@jimp/jpeg-js@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/jpeg-js@npm:2.2.0"
-  checksum: 10c0/4ab6a4d02b8b3a92604ff5282a91508b760c3c5003aba8c1cfbf9d534d470b55f91e3efd3143b3280a9cd574b8e79713c1fc2d63633bac014f3234e78f77d676
+"@jimp/jpeg-js@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/jpeg-js@npm:2.2.2"
+  checksum: 10c0/01ee6bdf7fa37628308d62c2bfd72e8fdf0d9253fd1551f8763cf4414f2bb4afef47fcc65842831a68d89a2b6453ee8b92db04efa954ea49d285cc3d81fb24fd
   languageName: node
   linkType: hard
 
-"@jimp/js-bmp@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/js-bmp@npm:2.2.0"
+"@jimp/js-bmp@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/js-bmp@npm:2.2.2"
   dependencies:
-    "@jimp/core": "npm:2.2.0"
-    "@jimp/types": "npm:2.2.0"
-    "@jimp/utils": "npm:2.2.0"
+    "@jimp/core": "npm:2.2.2"
+    "@jimp/types": "npm:2.2.2"
+    "@jimp/utils": "npm:2.2.2"
     bmp-ts: "npm:^1.2.0"
     image-q: "npm:^4.0.0"
-  checksum: 10c0/cbffd0713f4a08931f68b430df1b58f5c5a7b65d46c8fee551bfeb554720279fe3670342a693d819d862eacdafb99dbdab89dba90e0d558133eee30a747f19f9
+  checksum: 10c0/cbf956c7f661517a7b0e4db4c0063b7511d740956419078c9f5bba6fb1c4f79789d19d1e96a2e484d486538073fb1b24e38dbc50df4d11bdf0c7ae9228ef026f
   languageName: node
   linkType: hard
 
-"@jimp/js-gif@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/js-gif@npm:2.2.0"
+"@jimp/js-gif@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/js-gif@npm:2.2.2"
   dependencies:
-    "@jimp/core": "npm:2.2.0"
-    "@jimp/types": "npm:2.2.0"
+    "@jimp/core": "npm:2.2.2"
+    "@jimp/types": "npm:2.2.2"
     buffer: "npm:^6.0.3"
-  checksum: 10c0/72a8025cc3a71c0c1f04a5350a34ec50be0f1b9a58a9e35cac00cf34042a2a4078cb640f4e1d3b1e74cf8024a3e6cad268f178716463b0ece8ac51b2c641c474
+  checksum: 10c0/22b1f0bd1b5288c78eae983dff75a5f99ac23bc2c264cdd85fc3aa7d580bdc0e974b5128011d12842697ebaaa6ce8842e7df8ec993154125864057d5897a0c65
   languageName: node
   linkType: hard
 
-"@jimp/js-ico@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/js-ico@npm:2.2.0"
+"@jimp/js-ico@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/js-ico@npm:2.2.2"
   dependencies:
-    "@jimp/js-png": "npm:2.2.0"
-    "@jimp/plugin-resize": "npm:2.2.0"
-    "@jimp/types": "npm:2.2.0"
+    "@jimp/js-png": "npm:2.2.2"
+    "@jimp/plugin-resize": "npm:2.2.2"
+    "@jimp/types": "npm:2.2.2"
     bmp-ts: "npm:^1.2.0"
     buffer: "npm:^6.0.3"
-  checksum: 10c0/bf48d7cc202ba8b6616da4ea5c8b0b8a622fe89237a982427f72207d645122699cafe4a2b118ba87de180039a87395c9dd5f2e97fffa15adbfbb6ca571f89ce7
+  checksum: 10c0/c8303fd9aee5ce0febe5ffc612b4afc1f69a46be16dedd94c00c0213db1259f046a3544fe6b5758887dfe893f27be40861f18b42d23ff02c10ce608ba257073d
   languageName: node
   linkType: hard
 
-"@jimp/js-jpeg@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/js-jpeg@npm:2.2.0"
+"@jimp/js-jpeg@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/js-jpeg@npm:2.2.2"
   dependencies:
-    "@jimp/core": "npm:2.2.0"
-    "@jimp/jpeg-js": "npm:2.2.0"
-    "@jimp/types": "npm:2.2.0"
-  checksum: 10c0/1b0f046a77a4bd29bbbc28351060c77ddf21462c3657b0e7d98abcb9949c684439359204bdb27722193761a1b512142a29816615c6228ffbf4de7c13ad2626aa
+    "@jimp/core": "npm:2.2.2"
+    "@jimp/jpeg-js": "npm:2.2.2"
+    "@jimp/types": "npm:2.2.2"
+  checksum: 10c0/24c789361d55cc8f83e22ad2a3f1a7e156715fee024ebc19118b9db18cd5e7f263744d0a3735f2021f5f869a8bc59b44fbe3e2498684adcb2ca89edb41a5dcba
   languageName: node
   linkType: hard
 
-"@jimp/js-png@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/js-png@npm:2.2.0"
+"@jimp/js-png@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/js-png@npm:2.2.2"
   dependencies:
-    "@jimp/core": "npm:2.2.0"
-    "@jimp/pngjs": "npm:2.2.0"
-    "@jimp/types": "npm:2.2.0"
-  checksum: 10c0/a235654ad17c7d54992a9be9d9c43be6e465809bd9468a1cf76712585f612419e537594e0a67b53bb8d396ca4ba8799d3250c1445e9caa72cdbd429b8be90c35
+    "@jimp/core": "npm:2.2.2"
+    "@jimp/pngjs": "npm:2.2.2"
+    "@jimp/types": "npm:2.2.2"
+  checksum: 10c0/4207432e81d1217d0b5e05038557a1681e7a41abf2718cb76b6f6594e91c9801d00a8a214092894504ecadc1092e16f98dd1bc13d676b4d204244244930a5e2e
   languageName: node
   linkType: hard
 
-"@jimp/js-tiff@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/js-tiff@npm:2.2.0"
+"@jimp/js-tiff@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/js-tiff@npm:2.2.2"
   dependencies:
-    "@jimp/core": "npm:2.2.0"
-    "@jimp/types": "npm:2.2.0"
+    "@jimp/core": "npm:2.2.2"
+    "@jimp/types": "npm:2.2.2"
     buffer: "npm:^6.0.3"
     utif2: "npm:^4.1.0"
-  checksum: 10c0/e8f783de697b5f33c5d8ad289c639e9792dcfefe1322ca69aded190e8b5ebf317fa2cf6559f635e3b94382bd9519874b193a14adb7e9c684886ff8c41ea344c3
+  checksum: 10c0/10cab1af930c4f19c9679db10fca745fd0e3f408bcc4a747407b025cb2b26e117e970200387185b21408acecf1a83b26a82dd693f6fabcf9f5bdba6279894295
   languageName: node
   linkType: hard
 
-"@jimp/plugin-blit@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/plugin-blit@npm:2.2.0"
+"@jimp/plugin-blit@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/plugin-blit@npm:2.2.2"
   dependencies:
-    "@jimp/types": "npm:2.2.0"
-    "@jimp/utils": "npm:2.2.0"
+    "@jimp/types": "npm:2.2.2"
+    "@jimp/utils": "npm:2.2.2"
     zod: "npm:^4.6.7"
-  checksum: 10c0/71f6c92e8dbe14c2a8011ffa3cc37c1aa4827048e32303ae6f0181257d19ca14a8dbe6832d171069e6186b866b03010de0893d5cdce0fd6b64b7ea0616222157
+  checksum: 10c0/1ae27a957d59d1633d5756f7eeb96a16292fad08a07ea108b4ae93e74432489befb869f5c6ca723c72e6fdd63e85ca026d3141aac251d538b4eeb3b0e6ecdb24
   languageName: node
   linkType: hard
 
-"@jimp/plugin-blur@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/plugin-blur@npm:2.2.0"
+"@jimp/plugin-blur@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/plugin-blur@npm:2.2.2"
   dependencies:
-    "@jimp/core": "npm:2.2.0"
-    "@jimp/utils": "npm:2.2.0"
+    "@jimp/core": "npm:2.2.2"
+    "@jimp/utils": "npm:2.2.2"
     zod: "npm:^4.6.7"
-  checksum: 10c0/0df8531ea90b602fa7fdb67c9bb9592047b29d84b31a89b19b37ecef11f58f4ac348099375dfd09054ae7d1d3b37f3ce1176a1163dda536d62409b57c1c50876
+  checksum: 10c0/6f134a9c8d84f0b7342745502798c4693c973869cfc55c3054102c7a0caea3655e6fa133e13e4ea32a74e1cf095d650f693eca6ba9891af93327c00434ef9ba0
   languageName: node
   linkType: hard
 
-"@jimp/plugin-border@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/plugin-border@npm:2.2.0"
+"@jimp/plugin-border@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/plugin-border@npm:2.2.2"
   dependencies:
-    "@jimp/types": "npm:2.2.0"
-    "@jimp/utils": "npm:2.2.0"
+    "@jimp/types": "npm:2.2.2"
+    "@jimp/utils": "npm:2.2.2"
     buffer: "npm:^6.0.3"
     zod: "npm:^4.6.7"
-  checksum: 10c0/a8c363f59dcc493e03a101fea84ce3f3130181d16f9ad413e2afc0151d7dbd199f0a4fde877b3a081c6a3ca1069547dc556e79f38e2ac91ca4e6a92982db49cb
+  checksum: 10c0/2c9de04c86910058b030dc494b6eb6ebbbd1531fb645e6b8a67376b329a9ac3c9b2914f03c4728e8d5c4f89ffa49ebfeba079f2287a3bb2e3036433b4e98c205
   languageName: node
   linkType: hard
 
-"@jimp/plugin-circle@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/plugin-circle@npm:2.2.0"
+"@jimp/plugin-circle@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/plugin-circle@npm:2.2.2"
   dependencies:
-    "@jimp/types": "npm:2.2.0"
+    "@jimp/types": "npm:2.2.2"
     zod: "npm:^4.6.7"
-  checksum: 10c0/e2d24f2f41e439d87a3d1491c88fdb9c8e1b7fffa9bf005b299451a423bbb533291f0e9c0b81c0d883d0cb506dd90fdd14161047a49ca3cc8570ebce12e07cdb
+  checksum: 10c0/754137af1a999b69ab6664abff2ea9be6fc1ecbbb7434c16729300ab3f7d5325c220b1db34ea8c1268b350c70729f59f8d84291892ba5df09b50836253bd3580
   languageName: node
   linkType: hard
 
-"@jimp/plugin-color@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/plugin-color@npm:2.2.0"
+"@jimp/plugin-color@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/plugin-color@npm:2.2.2"
   dependencies:
-    "@jimp/core": "npm:2.2.0"
-    "@jimp/types": "npm:2.2.0"
-    "@jimp/utils": "npm:2.2.0"
+    "@jimp/core": "npm:2.2.2"
+    "@jimp/types": "npm:2.2.2"
+    "@jimp/utils": "npm:2.2.2"
     buffer: "npm:^6.0.3"
     zod: "npm:^4.6.7"
-  checksum: 10c0/5875a9a2fc9c97df5b58524efd1b0663276e9920287eb2493b665d2a49bb3529323f2bfd39dc07bf75bf828fa542b5fe9a621fe33cfa462687ffc073d5aae6fb
+  checksum: 10c0/5d1156004cd9cabdc9c4c4fdf4778fa2d090d5298086d006a4b7372633b273fe6a93734616c664c66efb44975040c179f9433fffe1c29e03862063faa5e0b56d
   languageName: node
   linkType: hard
 
-"@jimp/plugin-contain@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/plugin-contain@npm:2.2.0"
+"@jimp/plugin-contain@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/plugin-contain@npm:2.2.2"
   dependencies:
-    "@jimp/core": "npm:2.2.0"
-    "@jimp/plugin-blit": "npm:2.2.0"
-    "@jimp/plugin-resize": "npm:2.2.0"
-    "@jimp/types": "npm:2.2.0"
-    "@jimp/utils": "npm:2.2.0"
+    "@jimp/core": "npm:2.2.2"
+    "@jimp/plugin-blit": "npm:2.2.2"
+    "@jimp/plugin-resize": "npm:2.2.2"
+    "@jimp/types": "npm:2.2.2"
+    "@jimp/utils": "npm:2.2.2"
     zod: "npm:^4.6.7"
-  checksum: 10c0/f195f2ffc8465197a290b07bd1e3fb03385f88f261accf51f3f6b01f136be8ea704dc7a45253b23bad13525d56f55e7e287341813d9941a0ec0e95d03cf760c9
+  checksum: 10c0/6520aac577dad492c7f33131431510eeab900020ef60f71261f7d3f1869dc8500880db8d78169e2c94d3594f916c95c202eb452f63c86624ebb73f5e2c488a42
   languageName: node
   linkType: hard
 
-"@jimp/plugin-cover@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/plugin-cover@npm:2.2.0"
+"@jimp/plugin-cover@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/plugin-cover@npm:2.2.2"
   dependencies:
-    "@jimp/core": "npm:2.2.0"
-    "@jimp/plugin-crop": "npm:2.2.0"
-    "@jimp/plugin-resize": "npm:2.2.0"
-    "@jimp/types": "npm:2.2.0"
+    "@jimp/core": "npm:2.2.2"
+    "@jimp/plugin-crop": "npm:2.2.2"
+    "@jimp/plugin-resize": "npm:2.2.2"
+    "@jimp/types": "npm:2.2.2"
     zod: "npm:^4.6.7"
-  checksum: 10c0/c0845ba4f991ae21a06e66c0312573df20cd6e4585c24229b3b5a5548521db9c59d21a19167dffbd71b1475f5649ec7a987cd1e0e956a4d27516990dda0d3fb1
+  checksum: 10c0/741d12db5e022a11baa1a3620ce1655607e374374dd9b055a57ce7fa318c06a3a1cb7c88001efbf2c9ee73f4d8c67b65ecceec0fa5fa4d8675120099f84f59a1
   languageName: node
   linkType: hard
 
-"@jimp/plugin-crop@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/plugin-crop@npm:2.2.0"
+"@jimp/plugin-crop@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/plugin-crop@npm:2.2.2"
   dependencies:
-    "@jimp/core": "npm:2.2.0"
-    "@jimp/types": "npm:2.2.0"
-    "@jimp/utils": "npm:2.2.0"
+    "@jimp/core": "npm:2.2.2"
+    "@jimp/types": "npm:2.2.2"
+    "@jimp/utils": "npm:2.2.2"
     buffer: "npm:^6.0.3"
     zod: "npm:^4.6.7"
-  checksum: 10c0/3dca943f146def68ece0c1e569a4f7616811c5b619d9d4e360bd839c3d84b0f628ea7eeca8ff082910a33de84cc172c0e7671bad195b66ed577ba5d26cbf0dfe
+  checksum: 10c0/7059cf6919c9ae8700610e31766fe33a2e09dfa0188d8889b99b3ebbb86da9e52a9058eb8670dbd3911ed5f2196db5234311c619ae93b0d0bb4ebd4049076181
   languageName: node
   linkType: hard
 
-"@jimp/plugin-displace@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/plugin-displace@npm:2.2.0"
+"@jimp/plugin-displace@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/plugin-displace@npm:2.2.2"
   dependencies:
-    "@jimp/types": "npm:2.2.0"
-    "@jimp/utils": "npm:2.2.0"
+    "@jimp/types": "npm:2.2.2"
+    "@jimp/utils": "npm:2.2.2"
     zod: "npm:^4.6.7"
-  checksum: 10c0/172bb9482b2ba774dbfd70d66fd6f24fa625e892fe5ddceaca36689c8c99917421c4296e06f6382b72db13431f87417e324f71e5898ea82ed1e18d30cc7ac904
+  checksum: 10c0/54d029cab6b8866f020eea172b36d3dfe572b063a3d58941f887d61d1c2edaafd2012f099c74c579d86b2de212d169adb524939f75856b59e555c4b349472a09
   languageName: node
   linkType: hard
 
-"@jimp/plugin-dither@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/plugin-dither@npm:2.2.0"
+"@jimp/plugin-dither@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/plugin-dither@npm:2.2.2"
   dependencies:
-    "@jimp/types": "npm:2.2.0"
+    "@jimp/types": "npm:2.2.2"
     zod: "npm:^4.6.7"
-  checksum: 10c0/b3f9d30dab7b3dd6f24999586ddd689fc740b30099cda36bcf763cb40c3be1f55222a69ab65362e8d7037b006c057142483c4e946e8b28b0fbe29a4b3e8676af
+  checksum: 10c0/fe6a693ab9577e1d9590a575565287e5e25b99f6d3e84e88a116258d45048f160608ec76c732e0a08e62a4fdabbef342b56aedc327cbf0c2cdd00f2c07090c23
   languageName: node
   linkType: hard
 
-"@jimp/plugin-draw@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/plugin-draw@npm:2.2.0"
+"@jimp/plugin-draw@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/plugin-draw@npm:2.2.2"
   dependencies:
-    "@jimp/types": "npm:2.2.0"
-    "@jimp/utils": "npm:2.2.0"
+    "@jimp/types": "npm:2.2.2"
+    "@jimp/utils": "npm:2.2.2"
     zod: "npm:^4.6.7"
-  checksum: 10c0/343f2cd33b5c5a8254f9d77fa247adcda549b749d7598a3bd0f216dbb223ecb1aa8d9065c339d0b366cf458f8d94ca4ccb228046bf5216872fb6d2a25127fbf3
+  checksum: 10c0/9cb725e65dd9bad7514445b8edd2bc96587881b7894368f54de48490573ea0ea685e3b6e5e3d284a5702ed4ec86e5452cfcdbd87804c577662bc1d1769b5fec6
   languageName: node
   linkType: hard
 
-"@jimp/plugin-fisheye@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/plugin-fisheye@npm:2.2.0"
+"@jimp/plugin-fisheye@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/plugin-fisheye@npm:2.2.2"
   dependencies:
-    "@jimp/types": "npm:2.2.0"
-    "@jimp/utils": "npm:2.2.0"
+    "@jimp/types": "npm:2.2.2"
+    "@jimp/utils": "npm:2.2.2"
     zod: "npm:^4.6.7"
-  checksum: 10c0/867c0723fe644c616d7f3183b5c182123780845853aca48afd36630db81e05c96d1808aa6c6fd920cce59a607cd2a8285a4a8262024257a95770292c51776f89
+  checksum: 10c0/46bac6b2d23574fd228709bf5d661344bc3cdc079b5f70a19c67fed4ebf4bf5a7be3008e9f66d1797e3326e79932559e66c73bb0f78f6acd507216c3e0f58672
   languageName: node
   linkType: hard
 
-"@jimp/plugin-flip@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/plugin-flip@npm:2.2.0"
+"@jimp/plugin-flip@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/plugin-flip@npm:2.2.2"
   dependencies:
-    "@jimp/types": "npm:2.2.0"
+    "@jimp/types": "npm:2.2.2"
     buffer: "npm:^6.0.3"
     zod: "npm:^4.6.7"
-  checksum: 10c0/9ad8680c53a062da4f3d693afef4e38f0ba19396130ee0d009b2fcea4214a3a1d08ba7ec2105cecd14c67fe015a9248188c723b799d76f21c72c6d0d1cace8e8
+  checksum: 10c0/442631cb3bf4aa3878d79cc9fa74c4285b723909ab6cecd28c46feefa711ac1faaebbe2a0e701fa2f08fd9ac9ca12584bc7c7814204d0e8de6c2eec8ae74010f
   languageName: node
   linkType: hard
 
-"@jimp/plugin-hash@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/plugin-hash@npm:2.2.0"
+"@jimp/plugin-hash@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/plugin-hash@npm:2.2.2"
   dependencies:
-    "@jimp/core": "npm:2.2.0"
-    "@jimp/js-bmp": "npm:2.2.0"
-    "@jimp/js-jpeg": "npm:2.2.0"
-    "@jimp/js-png": "npm:2.2.0"
-    "@jimp/js-tiff": "npm:2.2.0"
-    "@jimp/plugin-resize": "npm:2.2.0"
-    "@jimp/types": "npm:2.2.0"
-    "@jimp/utils": "npm:2.2.0"
+    "@jimp/core": "npm:2.2.2"
+    "@jimp/js-bmp": "npm:2.2.2"
+    "@jimp/js-jpeg": "npm:2.2.2"
+    "@jimp/js-png": "npm:2.2.2"
+    "@jimp/js-tiff": "npm:2.2.2"
+    "@jimp/plugin-resize": "npm:2.2.2"
+    "@jimp/types": "npm:2.2.2"
+    "@jimp/utils": "npm:2.2.2"
     any-base: "npm:^1.1.0"
     zod: "npm:^4.6.7"
-  checksum: 10c0/72a73480ca10b0edcede60240b3743c62391dd97c6d08015d8fb543894fbc387294de2594716b0ac9c45bbf7eca12cb0158980ee7a76cf8d3fdd9361ef457785
+  checksum: 10c0/1250abe32f56f22bbb947e438f7f443e760f7f5bd63e84230abf06b7c3b3f88ed3274cf2e258be3dc1d650951dfa28c00a209d56dcbdaaf0b3b16a5c299d145f
   languageName: node
   linkType: hard
 
-"@jimp/plugin-lut@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/plugin-lut@npm:2.2.0"
+"@jimp/plugin-lut@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/plugin-lut@npm:2.2.2"
   dependencies:
-    "@jimp/types": "npm:2.2.0"
+    "@jimp/types": "npm:2.2.2"
     zod: "npm:^4.6.7"
-  checksum: 10c0/f6303936f9321438ee5c669b50a7dce0f1e2f0901d93e3aa0ff09044218316626b65de9605ed5cf9f2022fdda2d5ec3a31f5dde50ab83a154a41dc7048edc88c
+  checksum: 10c0/c4e6f1c38d63df58ec857e0b6ae0dd25702ea21b39e67605b2467fef7c68e607af78a9caaf9988c7686d3f9608dbfc44f13acd3aa29a09081e23573387d2582d
   languageName: node
   linkType: hard
 
-"@jimp/plugin-mask@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/plugin-mask@npm:2.2.0"
+"@jimp/plugin-mask@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/plugin-mask@npm:2.2.2"
   dependencies:
-    "@jimp/types": "npm:2.2.0"
+    "@jimp/types": "npm:2.2.2"
     zod: "npm:^4.6.7"
-  checksum: 10c0/25f72c2c6322513321cd9cb7c55d70dddab7d5075718b51512b18248591b220c6f552a45cf4ac73fbadafab40ab5cd29ef04241d76507ab2cf140161746ea1df
+  checksum: 10c0/c3a0c1fa28cef233d44bc03ae1d355aeb07bf6ef54bfd43e330c4dde17e95be447438d6c59b126e4c32fdd54e7cd078d60c5162367032bfc18df2112740242e3
   languageName: node
   linkType: hard
 
-"@jimp/plugin-morphology@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/plugin-morphology@npm:2.2.0"
+"@jimp/plugin-morphology@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/plugin-morphology@npm:2.2.2"
   dependencies:
-    "@jimp/types": "npm:2.2.0"
+    "@jimp/types": "npm:2.2.2"
     zod: "npm:^4.6.7"
-  checksum: 10c0/aad0795c7af3c200785927af8e354c49c3431e98787421fe47eb2820190f3156c54603f27eb54bce16e5d1cc46757744aa04849bf10dacc57234bfd10ebecc81
+  checksum: 10c0/5e7d5c9c1e5b510d14383c4cad227a26ae7b228abbe9b830b970218f6de19f2d7f9f8edef9b495b79fa94a2462762edbaf89b6d9d1d6dbc91535338a0aaaa9ed
   languageName: node
   linkType: hard
 
-"@jimp/plugin-print@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/plugin-print@npm:2.2.0"
+"@jimp/plugin-print@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/plugin-print@npm:2.2.2"
   dependencies:
-    "@jimp/core": "npm:2.2.0"
-    "@jimp/js-jpeg": "npm:2.2.0"
-    "@jimp/js-png": "npm:2.2.0"
-    "@jimp/plugin-blit": "npm:2.2.0"
-    "@jimp/plugin-draw": "npm:2.2.0"
-    "@jimp/types": "npm:2.2.0"
+    "@jimp/core": "npm:2.2.2"
+    "@jimp/js-jpeg": "npm:2.2.2"
+    "@jimp/js-png": "npm:2.2.2"
+    "@jimp/plugin-blit": "npm:2.2.2"
+    "@jimp/plugin-draw": "npm:2.2.2"
+    "@jimp/types": "npm:2.2.2"
     buffer: "npm:^6.0.3"
     opentype.js: "npm:^2.0.0"
     parse-bmfont-ascii: "npm:^1.0.6"
@@ -1351,88 +1351,88 @@ __metadata:
     parse-bmfont-xml: "npm:^1.1.6"
     simple-xml-to-json: "npm:^1.2.7"
     zod: "npm:^4.6.7"
-  checksum: 10c0/d84c4b99f541de8cf7e07d5ae9680aad4bc826858946ebb51a45bb76ac9b8547ce487293866f858a2af4d35ac244a00771996bf5b774bfdb2db9fafcd3fc83c9
+  checksum: 10c0/7f9b7915e340db139b7706f0ed9a71e1a87fe199f4df2736f41af2f3413e862f8aa10859294ee33600841cca99cbc5dab9989bbceade680e7f65c34628ca8910
   languageName: node
   linkType: hard
 
-"@jimp/plugin-quantize@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/plugin-quantize@npm:2.2.0"
+"@jimp/plugin-quantize@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/plugin-quantize@npm:2.2.2"
   dependencies:
     buffer: "npm:^6.0.3"
     image-q: "npm:^4.0.0"
     zod: "npm:^4.6.7"
-  checksum: 10c0/810e0af96ae9d845b9b519199e76736fb8056d77667ad7926a718629bf88be7a2dbdbf693e1919f4243492f2ccd8abdbe2abf693bd7f2ea3c51db8fcbf24d6a3
+  checksum: 10c0/3797e44e5cb911cd4eaa2c273aacac98a7e9f92aa1d2f6a067e2c1fba673693ffc509eb64ddff0a398a3ad60bd1b31da07caf5dbe51fab523a3c2bb701a3dc43
   languageName: node
   linkType: hard
 
-"@jimp/plugin-resize@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/plugin-resize@npm:2.2.0"
+"@jimp/plugin-resize@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/plugin-resize@npm:2.2.2"
   dependencies:
-    "@jimp/core": "npm:2.2.0"
-    "@jimp/types": "npm:2.2.0"
+    "@jimp/core": "npm:2.2.2"
+    "@jimp/types": "npm:2.2.2"
     buffer: "npm:^6.0.3"
     zod: "npm:^4.6.7"
-  checksum: 10c0/c7e3af3bb0639956ce65ef063fcf02a8cb86965221c0853d7998cf6774b90e79006471b3903cc66c68d4346b2a438e2c6375edd7ec416202ea0ba8a53fdc43bd
+  checksum: 10c0/f8bf1ec6ea3149d888274a02d3fe4a7505f17bdde6ad2b0f083e8028b9feced36fff808f9dd0c3d86ec5d23b1ca37a5dbf7a67ae19d354b6f0abdf2fd2657dc8
   languageName: node
   linkType: hard
 
-"@jimp/plugin-rotate@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/plugin-rotate@npm:2.2.0"
+"@jimp/plugin-rotate@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/plugin-rotate@npm:2.2.2"
   dependencies:
-    "@jimp/core": "npm:2.2.0"
-    "@jimp/plugin-resize": "npm:2.2.0"
-    "@jimp/types": "npm:2.2.0"
-    "@jimp/utils": "npm:2.2.0"
+    "@jimp/core": "npm:2.2.2"
+    "@jimp/plugin-resize": "npm:2.2.2"
+    "@jimp/types": "npm:2.2.2"
+    "@jimp/utils": "npm:2.2.2"
     buffer: "npm:^6.0.3"
     zod: "npm:^4.6.7"
-  checksum: 10c0/ef812a1fe5312b94c503379aa4c537d160e3dacaccb574fa3bfc53a26bfaff30962cedc918a2a47c6d2ba470cda7d4c01a5f939cde3e1f725a7b1570322bc10d
+  checksum: 10c0/d3acd2c182a98d58092fbfffb66ccecb233b75354ecd236e24b9acab55f4b7249ce60dd266cc8996a220e0d7860f1250588719b1afc3953572cb1a205ba6cb75
   languageName: node
   linkType: hard
 
-"@jimp/plugin-threshold@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/plugin-threshold@npm:2.2.0"
+"@jimp/plugin-threshold@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/plugin-threshold@npm:2.2.2"
   dependencies:
-    "@jimp/core": "npm:2.2.0"
-    "@jimp/plugin-color": "npm:2.2.0"
-    "@jimp/plugin-hash": "npm:2.2.0"
-    "@jimp/types": "npm:2.2.0"
-    "@jimp/utils": "npm:2.2.0"
+    "@jimp/core": "npm:2.2.2"
+    "@jimp/plugin-color": "npm:2.2.2"
+    "@jimp/plugin-hash": "npm:2.2.2"
+    "@jimp/types": "npm:2.2.2"
+    "@jimp/utils": "npm:2.2.2"
     zod: "npm:^4.6.7"
-  checksum: 10c0/dedbbfa20ac38d63d8cddf304f07ae865c722e45195125c21fc59b377b411b01449361d5ed11385fcda5b692e8b6bce9de4277b837ca26356cf8224677f944db
+  checksum: 10c0/ba7b157a3761302a8f8bf0f860d9f631d2c9e2a08e10f209a107c94ea41b4793fe165e0b313be33b8c8b9e8e60fbf8ec2243f0f6d8de990e6d9bd9a6698e6ff8
   languageName: node
   linkType: hard
 
-"@jimp/pngjs@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/pngjs@npm:2.2.0"
+"@jimp/pngjs@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/pngjs@npm:2.2.2"
   dependencies:
     pako: "npm:^3.0.3"
-  checksum: 10c0/06320513e8eb3eae033ac508a5b3e975993bb404f97dd44a9b231e50ed72266506f98fdf3c694c11d7eec7f22658c09439c94713a04c83ad41d1cc73845d0520
+  checksum: 10c0/98f80b856e8ae5893c84a5956884795c52d95e989f20b4d83000b247a678187b3a5473b64cd990f6b4b68b9b8487245aad346ce940a6599eaa26326775ecdb6a
   languageName: node
   linkType: hard
 
-"@jimp/types@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/types@npm:2.2.0"
+"@jimp/types@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/types@npm:2.2.2"
   dependencies:
     zod: "npm:^4.6.7"
-  checksum: 10c0/9bfeb1f100c71b63ea156c5646900f2c039d4ea09aef8c08f266cccbd1c1e10cb0d5f2d9a0897e7849c3e5336d173705b1d8626b5cbab166c9fcfb4caa0d6209
+  checksum: 10c0/24da892ad9aba311f5f7b904f00954c5b84251bf512acd14b23a6742c663999b4757f4129ac571071ab58514eb61f1f10d2161b4562c978fe38bdbf9c837ea62
   languageName: node
   linkType: hard
 
-"@jimp/utils@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@jimp/utils@npm:2.2.0"
+"@jimp/utils@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@jimp/utils@npm:2.2.2"
   dependencies:
-    "@jimp/types": "npm:2.2.0"
+    "@jimp/types": "npm:2.2.2"
     buffer: "npm:^6.0.3"
     tinycolor2: "npm:^1.6.0"
     zod: "npm:^4.6.7"
-  checksum: 10c0/8e507ade9af4a3282c30845b354a61eab77b93c51dfb142e6346ed4b0a552d9eda5da2a42fcbb5325d4f34058d4f8c975b5b962e453be70ec8bbad8adab87b17
+  checksum: 10c0/b22aef0449d0ebf729e0ce1930e7bcff3ae92108e2a37c49dcf2aad9b0ab87f78ed867108e4a26c49bdf16d994396eee4ccc9eab59d26cea3c9c3b981ea52717
   languageName: node
   linkType: hard
 
@@ -1950,7 +1950,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@rolldown/pluginutils@npm:^1.0.0, @rolldown/pluginutils@npm:^1.0.1":
+"@rolldown/pluginutils@npm:^1.0.0, @rolldown/pluginutils@npm:^1.1.1":
   version: 1.1.1
   resolution: "@rolldown/pluginutils@npm:1.1.1"
   checksum: 10c0/ee35ab757a5b6cc296a13abfd3b1f998ef141a6bf302f2d25eee53ab9cb1aea265bea0d55495664f02e91c38c3995c79773ea8e14213089d9c31c1821997b606
@@ -2406,19 +2406,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/project-service@npm:8.73.0":
-  version: 8.73.0
-  resolution: "@typescript-eslint/project-service@npm:8.73.0"
-  dependencies:
-    "@typescript-eslint/tsconfig-utils": "npm:^8.73.0"
-    "@typescript-eslint/types": "npm:^8.73.0"
-    debug: "npm:^4.4.3"
-  peerDependencies:
-    typescript: ">=4.8.4 <6.1.0"
-  checksum: 10c0/786e3388aeca04a9bc565d91e2f16cf399fcc9118ac6945ad2b13b03f88dcbf81dfd1290fb292a571a8c0265cf4d650ef1d64e0c68b8eb6809aa7909cb9c5914
-  languageName: node
-  linkType: hard
-
 "@typescript-eslint/project-service@npm:8.74.0":
   version: 8.74.0
   resolution: "@typescript-eslint/project-service@npm:8.74.0"
@@ -2432,32 +2419,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/scope-manager@npm:8.73.0, @typescript-eslint/scope-manager@npm:^8.73.0":
-  version: 8.73.0
-  resolution: "@typescript-eslint/scope-manager@npm:8.73.0"
-  dependencies:
-    "@typescript-eslint/types": "npm:8.73.0"
-    "@typescript-eslint/visitor-keys": "npm:8.73.0"
-  checksum: 10c0/11940c2f77c5315d462e275be11521b506f6d63dcdfa31478f5e24994cfca9453c3a80809cd51f8b01a4a9d537c275af4efe6996b15748a9631bac8d046e9f66
-  languageName: node
-  linkType: hard
-
-"@typescript-eslint/scope-manager@npm:8.74.0":
+"@typescript-eslint/scope-manager@npm:8.74.0, @typescript-eslint/scope-manager@npm:^8.74.0":
   version: 8.74.0
   resolution: "@typescript-eslint/scope-manager@npm:8.74.0"
   dependencies:
     "@typescript-eslint/types": "npm:8.74.0"
     "@typescript-eslint/visitor-keys": "npm:8.74.0"
   checksum: 10c0/35039784e5f52cf4c76c23a7f975ec24d3ab4ba8a9f446711532a693d9644bda5f14efab5690aaed8a48353fe35519f6fe42823c61a3a4cc66cb62757e8f5270
-  languageName: node
-  linkType: hard
-
-"@typescript-eslint/tsconfig-utils@npm:8.73.0, @typescript-eslint/tsconfig-utils@npm:^8.73.0":
-  version: 8.73.0
-  resolution: "@typescript-eslint/tsconfig-utils@npm:8.73.0"
-  peerDependencies:
-    typescript: ">=4.8.4 <6.1.0"
-  checksum: 10c0/685009953ba52016fedef4f958dfebd237a5641fe726cd2c6b385653de37d281460f512f3c6938590e4e818efea7c4138da4800007ac5b8f1d00576189e7c83b
   languageName: node
   linkType: hard
 
@@ -2486,40 +2454,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/types@npm:8.73.0, @typescript-eslint/types@npm:^8.73.0":
-  version: 8.73.0
-  resolution: "@typescript-eslint/types@npm:8.73.0"
-  checksum: 10c0/42cb589388327e878101f4f208cf85ae3a3518435dc6c27a732c7bd88ffa11d64b822af1e6ec677bad9d0b95b90f5ef0b2a85607258c3b63fec7f0b2f041d51e
-  languageName: node
-  linkType: hard
-
 "@typescript-eslint/types@npm:8.74.0, @typescript-eslint/types@npm:^8.74.0":
   version: 8.74.0
   resolution: "@typescript-eslint/types@npm:8.74.0"
   checksum: 10c0/211e96af23e34e61a2d545e9438366ed6c63663fea52d1d6150f293668924df7b76d362e8dcadf47d706fbb4b16159d7f752d1220c8a4ae93706c59f3bc7a123
-  languageName: node
-  linkType: hard
-
-"@typescript-eslint/typescript-estree@npm:8.73.0":
-  version: 8.73.0
-  resolution: "@typescript-eslint/typescript-estree@npm:8.73.0"
-  dependencies:
-    "@typescript-eslint/project-service": "npm:8.73.0"
-    "@typescript-eslint/tsconfig-utils": "npm:8.73.0"
-    "@typescript-eslint/types": "npm:8.73.0"
-    "@typescript-eslint/visitor-keys": "npm:8.73.0"
-    debug: "npm:^4.4.3"
-    minimatch: "npm:^11.0.1"
-    semver: "npm:^7.7.3"
-    tinyglobby: "npm:^0.2.15"
-    ts-api-utils: "npm:^2.5.0"
-  peerDependencies:
-    "@typescript/native": "*"
-    typescript: ">=4.8.4 <6.1.0"
-  peerDependenciesMeta:
-    "@typescript/native":
-      optional: true
-  checksum: 10c0/a4de0943b800d508d31514cbee8cd667222902b58d60deff8fd9790eb9f9b57b55f91dd52d7d523369793b0a4856625dcacb2b305fbd5595efcc50ce8bf71e8c
   languageName: node
   linkType: hard
 
@@ -2546,7 +2484,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/utils@npm:8.74.0":
+"@typescript-eslint/utils@npm:8.74.0, @typescript-eslint/utils@npm:^8.74.0":
   version: 8.74.0
   resolution: "@typescript-eslint/utils@npm:8.74.0"
   dependencies:
@@ -2561,32 +2499,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/utils@npm:^8.73.0":
-  version: 8.73.0
-  resolution: "@typescript-eslint/utils@npm:8.73.0"
-  dependencies:
-    "@eslint-community/eslint-utils": "npm:^4.9.1"
-    "@typescript-eslint/scope-manager": "npm:8.73.0"
-    "@typescript-eslint/types": "npm:8.73.0"
-    "@typescript-eslint/typescript-estree": "npm:8.73.0"
-  peerDependencies:
-    eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
-    typescript: ">=4.8.4 <6.1.0"
-  checksum: 10c0/2366ab901a780e56c47e409b0822a22f13ba81f919b15e9335e43670e30a0500eb3965b992b77b2c922753b81553dee6433cfd65b1bf19ac78088845427f75e9
-  languageName: node
-  linkType: hard
-
-"@typescript-eslint/visitor-keys@npm:8.73.0, @typescript-eslint/visitor-keys@npm:^8.73.0":
-  version: 8.73.0
-  resolution: "@typescript-eslint/visitor-keys@npm:8.73.0"
-  dependencies:
-    "@typescript-eslint/types": "npm:8.73.0"
-    eslint-visitor-keys: "npm:^5.0.0"
-  checksum: 10c0/9d5c56ed5e7875f12c79e7604e4a40d63c79e3b377596ac789e994a90737c75dd010a660dc6909ac46113fff3a2f265891c68909db24576251c04e63b95202f6
-  languageName: node
-  linkType: hard
-
-"@typescript-eslint/visitor-keys@npm:8.74.0":
+"@typescript-eslint/visitor-keys@npm:8.74.0, @typescript-eslint/visitor-keys@npm:^8.74.0":
   version: 8.74.0
   resolution: "@typescript-eslint/visitor-keys@npm:8.74.0"
   dependencies:
@@ -2658,11 +2571,11 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vitejs/plugin-react@npm:^6.3.0":
-  version: 6.3.0
-  resolution: "@vitejs/plugin-react@npm:6.3.0"
+"@vitejs/plugin-react@npm:^6.3.1":
+  version: 6.3.1
+  resolution: "@vitejs/plugin-react@npm:6.3.1"
   dependencies:
-    "@rolldown/pluginutils": "npm:^1.0.1"
+    "@rolldown/pluginutils": "npm:^1.1.1"
   peerDependencies:
     "@rolldown/plugin-babel": ^0.1.7 || ^0.2.0 || ^0.3.0
     babel-plugin-react-compiler: ^1.0.0
@@ -2675,7 +2588,7 @@ __metadata:
       optional: true
     oxc-transform-react:
       optional: true
-  checksum: 10c0/4a938ca2deda70f25738ae6c2397f03b22a0690205f1a519b84fb175542912d4a9db2343b5505c113bf5c7ab5975a504f8ff75a817f1c6716db0e12338289dbc
+  checksum: 10c0/1a73b6621e2d118bf374f1d55b29202dcaeadafb713646d67abf744d579cb47120f38a3134ddcc28be728be6be9edff0eee3f223d4bbe73bd24153c377cf6a66
   languageName: node
   linkType: hard
 
@@ -2697,10 +2610,10 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "Valkream-Launcher-Infra@workspace:."
   dependencies:
-    "@eslint-react/eslint-plugin": "npm:^5.30.6"
+    "@eslint-react/eslint-plugin": "npm:^5.30.8"
     "@eslint/js": "npm:^10.0.1"
-    eslint: "npm:^10.15.0"
-    globals: "npm:^17.14.0"
+    eslint: "npm:^10.16.0"
+    globals: "npm:^17.15.0"
     turbo: "npm:^2.11.13"
     typescript: "npm:^6.0.3"
     typescript-eslint: "npm:^8.74.0"
@@ -2722,17 +2635,17 @@ __metadata:
     "@types/react-dom": "npm:^19.3.0"
     "@types/three": "npm:^0.187.0"
     "@types/unzipper": "npm:^0.10.11"
-    "@vitejs/plugin-react": "npm:^6.3.0"
-    concurrently: "npm:^10.0.7"
+    "@vitejs/plugin-react": "npm:^6.3.1"
+    concurrently: "npm:^10.1.0"
     cross-env: "npm:^10.1.0"
-    electron: "npm:45.5.0"
+    electron: "npm:45.6.0"
     electron-builder: "npm:26.18.1"
     electron-updater: "npm:6.8.12"
     esbuild: "npm:^0.28.2"
     gamedig: "npm:^5.3.3"
     i18next: "npm:^27.2.10"
-    javascript-obfuscator: "npm:^5.10.1"
-    jimp: "npm:^2.2.0"
+    javascript-obfuscator: "npm:^5.11.0"
+    jimp: "npm:^2.2.2"
     node-fetch: "npm:^3.3.2"
     nodemon: "npm:^3.1.14"
     notistack: "npm:^3.0.2"
@@ -2745,7 +2658,7 @@ __metadata:
     tsx: "npm:^4.23.15"
     typescript: "npm:^6.0.3"
     unzipper: "npm:^0.12.5"
-    vite: "npm:^8.4.0"
+    vite: "npm:^8.4.1"
     wait-on: "npm:^9.5.1"
     yaml: "npm:^2.9.1"
   languageName: unknown
@@ -3391,14 +3304,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"chalk@npm:5.6.2":
-  version: 5.6.2
-  resolution: "chalk@npm:5.6.2"
-  checksum: 10c0/99a4b0f0e7991796b1e7e3f52dceb9137cae2a9dfc8fc0784a550dc4c558e15ab32ed70b14b21b52beb2679b4892b41a0aa44249bcb996f01e125d58477c6976
-  languageName: node
-  linkType: hard
-
-"chalk@npm:^6.0.1":
+"chalk@npm:6.0.1, chalk@npm:^6.0.1":
   version: 6.0.1
   resolution: "chalk@npm:6.0.1"
   checksum: 10c0/4c58238fa874f531b5201bf99ebd374742be31f8e306c7783d930856aec305f2dea3e07531a8805b2a7ba92807296e39ced52e9f673703e0264d96e83998a429
@@ -3596,20 +3502,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"concurrently@npm:^10.0.7":
-  version: 10.0.7
-  resolution: "concurrently@npm:10.0.7"
+"concurrently@npm:^10.1.0":
+  version: 10.1.0
+  resolution: "concurrently@npm:10.1.0"
   dependencies:
-    chalk: "npm:5.6.2"
+    chalk: "npm:6.0.1"
     rxjs: "npm:7.8.2"
     shell-quote: "npm:1.12.0"
-    supports-color: "npm:10.2.2"
+    supports-color: "npm:11.0.0"
     tree-kill: "npm:1.2.2"
-    yargs: "npm:18.0.0"
+    yargs: "npm:18.2.0"
   bin:
     conc: dist/bin/index.js
     concurrently: dist/bin/index.js
-  checksum: 10c0/f6656fb26c8ee3c4b924c5a62ca9d762220bd3c9c3b43fc75a7014a6c97cc994ed88371a7075d80a0b1b06daf1719a4d7ddd61e4df7fc2f4dabe16e2ace284e4
+  checksum: 10c0/9166c4e58e2d85378a22a28060dba55284cbe85a8e91ba5e80181b5ad2f32d2468aaaa01e8f1463bf59f4575fae55e9a0908b8e98ba4667022568d1e750e7f58
   languageName: node
   linkType: hard
 
@@ -3985,9 +3891,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"electron@npm:45.5.0":
-  version: 45.5.0
-  resolution: "electron@npm:45.5.0"
+"electron@npm:45.6.0":
+  version: 45.6.0
+  resolution: "electron@npm:45.6.0"
   dependencies:
     "@electron-internal/extract-zip": "npm:^1.0.1"
     "@electron/get": "npm:^5.0.0"
@@ -3995,7 +3901,7 @@ __metadata:
   bin:
     electron: cli.js
     install-electron: install.js
-  checksum: 10c0/f30a03aaafa14c74878a45f4312ee8d26afde3d824428c4f735b51b4f84ddb131e696cbb8bc94d19ef5347f2d8e2afb0193f24066aa976e482226f769a0277ee
+  checksum: 10c0/26bf6e3e32e5a5a148e21124ca93998156e21b5b15f99af9faa256f158d859fecc220b505de8d954e0f39db14462b5c55605ec22b08ec1161ea7695259be7e11
   languageName: node
   linkType: hard
 
@@ -4227,17 +4133,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eslint-plugin-react-dom@npm:5.30.6":
-  version: 5.30.6
-  resolution: "eslint-plugin-react-dom@npm:5.30.6"
+"eslint-plugin-react-dom@npm:5.30.8":
+  version: 5.30.8
+  resolution: "eslint-plugin-react-dom@npm:5.30.8"
   dependencies:
-    "@eslint-react/ast": "npm:5.30.6"
-    "@eslint-react/eslint": "npm:5.30.6"
-    "@eslint-react/jsx": "npm:5.30.6"
-    "@eslint-react/shared": "npm:5.30.6"
-    "@eslint-react/var": "npm:5.30.6"
-    "@typescript-eslint/types": "npm:^8.73.0"
-    "@typescript-eslint/utils": "npm:^8.73.0"
+    "@eslint-react/ast": "npm:5.30.8"
+    "@eslint-react/eslint": "npm:5.30.8"
+    "@eslint-react/jsx": "npm:5.30.8"
+    "@eslint-react/shared": "npm:5.30.8"
+    "@eslint-react/var": "npm:5.30.8"
+    "@typescript-eslint/types": "npm:^8.74.0"
+    "@typescript-eslint/utils": "npm:^8.74.0"
     compare-versions: "npm:^6.1.1"
     ts-pattern: "npm:^5.9.2"
   peerDependencies:
@@ -4246,42 +4152,42 @@ __metadata:
   peerDependenciesMeta:
     eslint:
       optional: true
-  checksum: 10c0/46409d686e6166e4e26c0a2befa4e61b673ba5b365198b0299506d4c29889baa849946321847db303d12e4e182e05fd131613d8b202dfabbcd213eb1f31c6f00
+  checksum: 10c0/37914e4e77c68353728140125b2e70d23ec55dfec62b7e4ec9243be9813ce3bdbf1dd28f03970e4dc614315ef0297e7f0cadaa877c2f0f0630a6068698f09336
   languageName: node
   linkType: hard
 
-"eslint-plugin-react-jsx@npm:5.30.6":
-  version: 5.30.6
-  resolution: "eslint-plugin-react-jsx@npm:5.30.6"
+"eslint-plugin-react-jsx@npm:5.30.8":
+  version: 5.30.8
+  resolution: "eslint-plugin-react-jsx@npm:5.30.8"
   dependencies:
-    "@eslint-react/ast": "npm:5.30.6"
-    "@eslint-react/core": "npm:5.30.6"
-    "@eslint-react/eslint": "npm:5.30.6"
-    "@eslint-react/jsx": "npm:5.30.6"
-    "@eslint-react/shared": "npm:5.30.6"
-    "@typescript-eslint/types": "npm:^8.73.0"
-    "@typescript-eslint/utils": "npm:^8.73.0"
+    "@eslint-react/ast": "npm:5.30.8"
+    "@eslint-react/core": "npm:5.30.8"
+    "@eslint-react/eslint": "npm:5.30.8"
+    "@eslint-react/jsx": "npm:5.30.8"
+    "@eslint-react/shared": "npm:5.30.8"
+    "@typescript-eslint/types": "npm:^8.74.0"
+    "@typescript-eslint/utils": "npm:^8.74.0"
   peerDependencies:
     eslint: "*"
     typescript: "*"
   peerDependenciesMeta:
     eslint:
       optional: true
-  checksum: 10c0/beecb21b0948b8e031a5fe9eb73dc292a6407022b087504146e4fd3d0d78eda9f6d09fe1cd5c37851099d6ae9c9f421fd81d0c5161af4344b12297c0c025a851
+  checksum: 10c0/72c65058f6ffaee860af01c743d7585bceadaee086db1189f41e547e7c07e76d37ec6b37f10d76b0d24b62544fddde058adcaf189c5bf6522498eb1b5df036ac
   languageName: node
   linkType: hard
 
-"eslint-plugin-react-naming-convention@npm:5.30.6":
-  version: 5.30.6
-  resolution: "eslint-plugin-react-naming-convention@npm:5.30.6"
+"eslint-plugin-react-naming-convention@npm:5.30.8":
+  version: 5.30.8
+  resolution: "eslint-plugin-react-naming-convention@npm:5.30.8"
   dependencies:
-    "@eslint-react/ast": "npm:5.30.6"
-    "@eslint-react/core": "npm:5.30.6"
-    "@eslint-react/eslint": "npm:5.30.6"
-    "@eslint-react/shared": "npm:5.30.6"
-    "@eslint-react/var": "npm:5.30.6"
-    "@typescript-eslint/types": "npm:^8.73.0"
-    "@typescript-eslint/utils": "npm:^8.73.0"
+    "@eslint-react/ast": "npm:5.30.8"
+    "@eslint-react/core": "npm:5.30.8"
+    "@eslint-react/eslint": "npm:5.30.8"
+    "@eslint-react/shared": "npm:5.30.8"
+    "@eslint-react/var": "npm:5.30.8"
+    "@typescript-eslint/types": "npm:^8.74.0"
+    "@typescript-eslint/utils": "npm:^8.74.0"
     ts-pattern: "npm:^5.9.2"
   peerDependencies:
     eslint: "*"
@@ -4289,42 +4195,42 @@ __metadata:
   peerDependenciesMeta:
     eslint:
       optional: true
-  checksum: 10c0/ab02ebec61917248a999a67557b503afacb6117cdd308aaa7623c71afd96340c08a6edb86fa10aef7ce68d0aa2c15b885081a9ddd3c7993904f1d14de0c12370
+  checksum: 10c0/91405f206f996d3cb97c9277a52911a7f680ab00d4d69d3ccf6afe8e3c5725306c136f783702e3658f73d0bc4c2fb6e509d91e480e927b0eb4c06224eb788566
   languageName: node
   linkType: hard
 
-"eslint-plugin-react-rsc@npm:5.30.6":
-  version: 5.30.6
-  resolution: "eslint-plugin-react-rsc@npm:5.30.6"
+"eslint-plugin-react-rsc@npm:5.30.8":
+  version: 5.30.8
+  resolution: "eslint-plugin-react-rsc@npm:5.30.8"
   dependencies:
-    "@eslint-react/ast": "npm:5.30.6"
-    "@eslint-react/core": "npm:5.30.6"
-    "@eslint-react/eslint": "npm:5.30.6"
-    "@eslint-react/shared": "npm:5.30.6"
-    "@eslint-react/var": "npm:5.30.6"
-    "@typescript-eslint/types": "npm:^8.73.0"
-    "@typescript-eslint/utils": "npm:^8.73.0"
+    "@eslint-react/ast": "npm:5.30.8"
+    "@eslint-react/core": "npm:5.30.8"
+    "@eslint-react/eslint": "npm:5.30.8"
+    "@eslint-react/shared": "npm:5.30.8"
+    "@eslint-react/var": "npm:5.30.8"
+    "@typescript-eslint/types": "npm:^8.74.0"
+    "@typescript-eslint/utils": "npm:^8.74.0"
   peerDependencies:
     eslint: "*"
     typescript: "*"
   peerDependenciesMeta:
     eslint:
       optional: true
-  checksum: 10c0/f93536a677421d461fba53052914373a0daf5547ea79b42e68920c19e5613193068626844eb4bc5b1f04262443e675d1df3d3aec889b1886f3feb33eb4decb56
+  checksum: 10c0/0f6b6ca79bad69a8967bc056876be57668cabc631601b51fc2cafb56c86030222761ebf78f8e18790b8ee2065af1a8ef989407b864369cf08567c2b14188b9d7
   languageName: node
   linkType: hard
 
-"eslint-plugin-react-web-api@npm:5.30.6":
-  version: 5.30.6
-  resolution: "eslint-plugin-react-web-api@npm:5.30.6"
+"eslint-plugin-react-web-api@npm:5.30.8":
+  version: 5.30.8
+  resolution: "eslint-plugin-react-web-api@npm:5.30.8"
   dependencies:
-    "@eslint-react/ast": "npm:5.30.6"
-    "@eslint-react/core": "npm:5.30.6"
-    "@eslint-react/eslint": "npm:5.30.6"
-    "@eslint-react/shared": "npm:5.30.6"
-    "@eslint-react/var": "npm:5.30.6"
-    "@typescript-eslint/types": "npm:^8.73.0"
-    "@typescript-eslint/utils": "npm:^8.73.0"
+    "@eslint-react/ast": "npm:5.30.8"
+    "@eslint-react/core": "npm:5.30.8"
+    "@eslint-react/eslint": "npm:5.30.8"
+    "@eslint-react/shared": "npm:5.30.8"
+    "@eslint-react/var": "npm:5.30.8"
+    "@typescript-eslint/types": "npm:^8.74.0"
+    "@typescript-eslint/utils": "npm:^8.74.0"
     ts-pattern: "npm:^5.9.2"
   peerDependencies:
     eslint: "*"
@@ -4332,23 +4238,23 @@ __metadata:
   peerDependenciesMeta:
     eslint:
       optional: true
-  checksum: 10c0/91eaa5ba6fd563dcc3bcca4a9cbb3ea64b4d22cdab0cfcee584d93bdbb8953582bdce131c8a17b3a82530a32339597fd6ac676ed8dc1fe17d59d293ef823d658
+  checksum: 10c0/c3ad7ad214e2fb153378ad7b9ce2ece6c380bd0a23f37db79e2e52ce87248da49bd3157cc102bc7a7267a4378c9e60c9d61819d883562b947f3a0b8e72c034ca
   languageName: node
   linkType: hard
 
-"eslint-plugin-react-x@npm:5.30.6":
-  version: 5.30.6
-  resolution: "eslint-plugin-react-x@npm:5.30.6"
+"eslint-plugin-react-x@npm:5.30.8":
+  version: 5.30.8
+  resolution: "eslint-plugin-react-x@npm:5.30.8"
   dependencies:
-    "@eslint-react/ast": "npm:5.30.6"
-    "@eslint-react/core": "npm:5.30.6"
-    "@eslint-react/eslint": "npm:5.30.6"
-    "@eslint-react/jsx": "npm:5.30.6"
-    "@eslint-react/shared": "npm:5.30.6"
-    "@eslint-react/var": "npm:5.30.6"
-    "@typescript-eslint/scope-manager": "npm:^8.73.0"
-    "@typescript-eslint/types": "npm:^8.73.0"
-    "@typescript-eslint/utils": "npm:^8.73.0"
+    "@eslint-react/ast": "npm:5.30.8"
+    "@eslint-react/core": "npm:5.30.8"
+    "@eslint-react/eslint": "npm:5.30.8"
+    "@eslint-react/jsx": "npm:5.30.8"
+    "@eslint-react/shared": "npm:5.30.8"
+    "@eslint-react/var": "npm:5.30.8"
+    "@typescript-eslint/scope-manager": "npm:^8.74.0"
+    "@typescript-eslint/types": "npm:^8.74.0"
+    "@typescript-eslint/utils": "npm:^8.74.0"
     compare-versions: "npm:^6.1.1"
     string-ts: "npm:^2.4.0"
     ts-api-utils: "npm:^2.5.0"
@@ -4359,7 +4265,7 @@ __metadata:
   peerDependenciesMeta:
     eslint:
       optional: true
-  checksum: 10c0/86919e379ad049e3c30e3b6d40fefd362fc1d6ce6eb955bf0bc56669e1a4b5a66b8da8752d1e153a1261e3eedcf8436a38111c58760e4aeb5ab3240124721d25
+  checksum: 10c0/55b115957aec6ecf3014370db062563661a759a53e006ccff068bfd0df04e61f09bd9ec68290c693f2c4482d62d9a4ad06c83196805d3da858a61e647594a094
   languageName: node
   linkType: hard
 
@@ -4406,13 +4312,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eslint@npm:^10.15.0":
-  version: 10.15.0
-  resolution: "eslint@npm:10.15.0"
+"eslint@npm:^10.16.0":
+  version: 10.16.0
+  resolution: "eslint@npm:10.16.0"
   dependencies:
     "@eslint-community/eslint-utils": "npm:^4.8.0"
     "@eslint-community/regexpp": "npm:^4.12.2"
-    "@eslint/config-array": "npm:^0.23.6"
+    "@eslint/config-array": "npm:^0.23.7"
     "@eslint/config-helpers": "npm:^0.7.0"
     "@eslint/core": "npm:^1.2.1"
     "@eslint/plugin-kit": "npm:^0.7.3"
@@ -4447,7 +4353,7 @@ __metadata:
       optional: true
   bin:
     eslint: bin/eslint.js
-  checksum: 10c0/81775d3bc273007b3b6f08d114f57b0c83527e8ebbb89674726bbd29b66883a6fef016a0271e05014a067d1c1079514c5523df96b86740fdfe65ef56abacb030
+  checksum: 10c0/64e67dc2e943a596987f4f7ed721b0de5fdc3dcbfbeef64866c6415bf3d21d0a69a0b0d9e26b4092e295a5020f6f3ddd8e98d074e25e6528e53288e5dc48f771
   languageName: node
   linkType: hard
 
@@ -4959,7 +4865,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"get-east-asian-width@npm:^1.0.0":
+"get-east-asian-width@npm:^1.0.0, get-east-asian-width@npm:^1.5.0":
   version: 1.7.0
   resolution: "get-east-asian-width@npm:1.7.0"
   checksum: 10c0/680a5f611a186e4a065291f31821f7e4ad7742625be814e05b8ab5535c6fa53562bc0333a83138fca5f2e1030ed960a561b2fd4629e0cff0dc68b19cf46d7c53
@@ -5059,10 +4965,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"globals@npm:^17.14.0":
-  version: 17.14.0
-  resolution: "globals@npm:17.14.0"
-  checksum: 10c0/422d17c24e87170d4aa566b97a53339ae451c2f4d78512594a7ca951cdb939bc4a85c10071e6dcf77ca63de48713a77f2e71eb9214e44880233dff2090e92731
+"globals@npm:^17.15.0":
+  version: 17.15.0
+  resolution: "globals@npm:17.15.0"
+  checksum: 10c0/c1999d652518ee87f669ca409cfa136be56eba954a5a88be76c4612bd6aa482746c50a67389904da05e20ca00fe432233989c91fb7724fff3ac26ba4e06eb20e
   languageName: node
   linkType: hard
 
@@ -5688,9 +5594,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"javascript-obfuscator@npm:^5.10.1":
-  version: 5.10.1
-  resolution: "javascript-obfuscator@npm:5.10.1"
+"javascript-obfuscator@npm:^5.11.0":
+  version: 5.11.0
+  resolution: "javascript-obfuscator@npm:5.11.0"
   dependencies:
     "@javascript-obfuscator/escodegen": "npm:2.4.2"
     "@javascript-obfuscator/estraverse": "npm:5.4.0"
@@ -5717,47 +5623,47 @@ __metadata:
     tslib: "npm:2.8.1"
   bin:
     javascript-obfuscator: bin/javascript-obfuscator
-  checksum: 10c0/e19aabbfa84577b7140fef941e84f31604d5cf2dfc38f461c59aa4820871673b2cdc6d952955a02636fd6d2244861c129ba69f099f1a9e364b0849f15ef3da14
+  checksum: 10c0/e78105fe4f85bbbb8a3a2119743dd679fe8545b5e5af8420e2eba87f23f766e9a8f9aa17d1353e6ad57f177d967b269e76dbe31228a8d505b623f9a8699d5da6
   languageName: node
   linkType: hard
 
-"jimp@npm:^2.2.0":
-  version: 2.2.0
-  resolution: "jimp@npm:2.2.0"
+"jimp@npm:^2.2.2":
+  version: 2.2.2
+  resolution: "jimp@npm:2.2.2"
   dependencies:
-    "@jimp/core": "npm:2.2.0"
-    "@jimp/diff": "npm:2.2.0"
-    "@jimp/js-bmp": "npm:2.2.0"
-    "@jimp/js-gif": "npm:2.2.0"
-    "@jimp/js-ico": "npm:2.2.0"
-    "@jimp/js-jpeg": "npm:2.2.0"
-    "@jimp/js-png": "npm:2.2.0"
-    "@jimp/js-tiff": "npm:2.2.0"
-    "@jimp/plugin-blit": "npm:2.2.0"
-    "@jimp/plugin-blur": "npm:2.2.0"
-    "@jimp/plugin-border": "npm:2.2.0"
-    "@jimp/plugin-circle": "npm:2.2.0"
-    "@jimp/plugin-color": "npm:2.2.0"
-    "@jimp/plugin-contain": "npm:2.2.0"
-    "@jimp/plugin-cover": "npm:2.2.0"
-    "@jimp/plugin-crop": "npm:2.2.0"
-    "@jimp/plugin-displace": "npm:2.2.0"
-    "@jimp/plugin-dither": "npm:2.2.0"
-    "@jimp/plugin-draw": "npm:2.2.0"
-    "@jimp/plugin-fisheye": "npm:2.2.0"
-    "@jimp/plugin-flip": "npm:2.2.0"
-    "@jimp/plugin-hash": "npm:2.2.0"
-    "@jimp/plugin-lut": "npm:2.2.0"
-    "@jimp/plugin-mask": "npm:2.2.0"
-    "@jimp/plugin-morphology": "npm:2.2.0"
-    "@jimp/plugin-print": "npm:2.2.0"
-    "@jimp/plugin-quantize": "npm:2.2.0"
-    "@jimp/plugin-resize": "npm:2.2.0"
-    "@jimp/plugin-rotate": "npm:2.2.0"
-    "@jimp/plugin-threshold": "npm:2.2.0"
-    "@jimp/types": "npm:2.2.0"
-    "@jimp/utils": "npm:2.2.0"
-  checksum: 10c0/fd9c6a9edf1f77b0866277e6a81ee29768579eb91f59d49202f0b9f292917f8a3525b49e495c8597625e8be5761635dd7aebcf49d989be0d611716f53259abe3
+    "@jimp/core": "npm:2.2.2"
+    "@jimp/diff": "npm:2.2.2"
+    "@jimp/js-bmp": "npm:2.2.2"
+    "@jimp/js-gif": "npm:2.2.2"
+    "@jimp/js-ico": "npm:2.2.2"
+    "@jimp/js-jpeg": "npm:2.2.2"
+    "@jimp/js-png": "npm:2.2.2"
+    "@jimp/js-tiff": "npm:2.2.2"
+    "@jimp/plugin-blit": "npm:2.2.2"
+    "@jimp/plugin-blur": "npm:2.2.2"
+    "@jimp/plugin-border": "npm:2.2.2"
+    "@jimp/plugin-circle": "npm:2.2.2"
+    "@jimp/plugin-color": "npm:2.2.2"
+    "@jimp/plugin-contain": "npm:2.2.2"
+    "@jimp/plugin-cover": "npm:2.2.2"
+    "@jimp/plugin-crop": "npm:2.2.2"
+    "@jimp/plugin-displace": "npm:2.2.2"
+    "@jimp/plugin-dither": "npm:2.2.2"
+    "@jimp/plugin-draw": "npm:2.2.2"
+    "@jimp/plugin-fisheye": "npm:2.2.2"
+    "@jimp/plugin-flip": "npm:2.2.2"
+    "@jimp/plugin-hash": "npm:2.2.2"
+    "@jimp/plugin-lut": "npm:2.2.2"
+    "@jimp/plugin-mask": "npm:2.2.2"
+    "@jimp/plugin-morphology": "npm:2.2.2"
+    "@jimp/plugin-print": "npm:2.2.2"
+    "@jimp/plugin-quantize": "npm:2.2.2"
+    "@jimp/plugin-resize": "npm:2.2.2"
+    "@jimp/plugin-rotate": "npm:2.2.2"
+    "@jimp/plugin-threshold": "npm:2.2.2"
+    "@jimp/types": "npm:2.2.2"
+    "@jimp/utils": "npm:2.2.2"
+  checksum: 10c0/f42692be12b53e4a2fbb8da9149f43f8c9afa92d1b48bf94cb3256c1cb682a3d077fd2225a6e00475cd9e5c630a4199f1a1b193c0dd8ce1ac81d0105f6d172a5
   languageName: node
   linkType: hard
 
@@ -6967,7 +6873,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"postcss@npm:^8.5.33":
+"postcss@npm:^8.5.34":
   version: 8.5.34
   resolution: "postcss@npm:8.5.34"
   dependencies:
@@ -7453,7 +7359,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"rolldown@npm:~1.3.2":
+"rolldown@npm:~1.3.4":
   version: 1.3.4
   resolution: "rolldown@npm:1.3.4"
   dependencies:
@@ -7935,6 +7841,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"string-width@npm:^8.2.1":
+  version: 8.3.0
+  resolution: "string-width@npm:8.3.0"
+  dependencies:
+    get-east-asian-width: "npm:^1.5.0"
+    strip-ansi: "npm:^7.1.2"
+  checksum: 10c0/bc354b27772777c314e6792106f01586e959f36abb3d4b8ad46c4d4ee92d5e906acb10c1f3be97a85ae0ba1b11389094bc5672999fc5f03f12d22a4725fa30fe
+  languageName: node
+  linkType: hard
+
 "string_decoder@npm:~0.10.x":
   version: 0.10.31
   resolution: "string_decoder@npm:0.10.31"
@@ -7969,7 +7885,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"strip-ansi@npm:^7.1.0":
+"strip-ansi@npm:^7.1.0, strip-ansi@npm:^7.1.2":
   version: 7.2.0
   resolution: "strip-ansi@npm:7.2.0"
   dependencies:
@@ -8019,10 +7935,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"supports-color@npm:10.2.2":
-  version: 10.2.2
-  resolution: "supports-color@npm:10.2.2"
-  checksum: 10c0/fb28dd7e0cdf80afb3f2a41df5e068d60c8b4f97f7140de2eaed5b42e075d82a0e980b20a2c0efd2b6d73cfacb55555285d8cc719fa0472220715aefeaa1da7c
+"supports-color@npm:11.0.0":
+  version: 11.0.0
+  resolution: "supports-color@npm:11.0.0"
+  checksum: 10c0/f89d815d18d5508da54db73d762fa6d6418bced383694a4e05a56331075069010d9f501e6755b14617a00317553a498f07281933be72428eff136dbfe6a80128
   languageName: node
   linkType: hard
 
@@ -8591,16 +8507,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"vite@npm:^8.4.0":
-  version: 8.4.0
-  resolution: "vite@npm:8.4.0"
+"vite@npm:^8.4.1":
+  version: 8.4.1
+  resolution: "vite@npm:8.4.1"
   dependencies:
     fsevents: "npm:~2.3.3"
     lightningcss: "npm:^1.33.0"
     napi-windows-process-start-time: "npm:^0.1.0"
     picomatch: "npm:^4.0.7"
-    postcss: "npm:^8.5.33"
-    rolldown: "npm:~1.3.2"
+    postcss: "npm:^8.5.34"
+    rolldown: "npm:~1.3.4"
     tinyglobby: "npm:^0.2.17"
   peerDependencies:
     "@types/node": ^20.19.0 || >=22.12.0
@@ -8647,7 +8563,7 @@ __metadata:
       optional: true
   bin:
     vite: bin/vite.js
-  checksum: 10c0/83ecc5487e05d47b6aec83d5edd59e11ff476ec185a7c1093c4a1f690c4c2d82a90d0800e9c09af192430ed7b2eed9812daa4923f7210eca1eaf3b24803eb0af
+  checksum: 10c0/f145f5b14fd70e10e6b748394c399b3768de13a04cdc0a14ad570a083c3a0969156530382118a2bfc6f8b0130ca17512e54471c5b10f49f3a7c62db23519c7b1
   languageName: node
   linkType: hard
 
@@ -8926,17 +8842,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"yargs@npm:18.0.0":
-  version: 18.0.0
-  resolution: "yargs@npm:18.0.0"
+"yargs@npm:18.2.0":
+  version: 18.2.0
+  resolution: "yargs@npm:18.2.0"
   dependencies:
     cliui: "npm:^9.0.1"
     escalade: "npm:^3.1.1"
     get-caller-file: "npm:^2.0.5"
-    string-width: "npm:^7.2.0"
+    string-width: "npm:^8.2.1"
     y18n: "npm:^5.0.5"
     yargs-parser: "npm:^22.0.0"
-  checksum: 10c0/bf290e4723876ea9c638c786a5c42ac28e03c9ca2325e1424bf43b94e5876456292d3ed905b853ebbba6daf43ed29e772ac2a6b3c5fb1b16533245d6211778f3
+  checksum: 10c0/7419338c3c00f9143ec6b6ab168335061c6f5342d161642aec23ff119e28cac1c417e0eca1d7dc82fd084f07207cc5d34c7d8315f605c0e3dbf12c350e405f3f
   languageName: node
   linkType: hard
 
