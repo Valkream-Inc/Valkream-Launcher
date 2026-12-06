@@ -378,6 +378,8 @@ const fr: Messages = {
     present: "présent",
     absent: "absent",
     platform: "Plateforme :", alsoApply: "Appliquer aussi à :",
+    nexusHelp: "Nexus : lignes jeu-idMod-idFichier (par ex. valheim-1234-5678) ; la « version » est l'id du fichier. Pas de recherche de mises à jour automatique (clé API Nexus du joueur requise).",
+    nexusNeedsFile: "Nexus : indique la référence complète jeu-idMod-idFichier.",
     reload: "Recharger",
     verify: "Vérifier les fichiers",
     repair: "Réparer",

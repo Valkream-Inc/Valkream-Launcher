@@ -44,6 +44,8 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
   const key = scalarString(entry.yaml.key) ?? "dependencies";
   const hexium = (scalarString(entry.yaml["api-url"]) ?? "").includes("hexium");
   const apiName = hexium ? "hexium" : "thunderstore";
+  // Nexus : lignes `jeu-idMod-idFichier` (id = `jeu-idMod`, version = idFichier) ; pas de recherche de mises à jour ni de liste d'affichage ici
+  const nexus = entry.type === "nexus_modpack_url";
   const [rows, setRows] = useState<Row[] | null>(null);
   const [template, setTemplate] = useState<string | null>(null);
   const [version, setVersion] = useState(() => nextEntryVersion(entry.version));
@@ -111,6 +113,10 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
     if (!parsed || !rows) return;
     if (rows.some((row) => row.id === parsed.id)) {
       fail(new Error(t("assistant.mods.already", { id: parsed.id })));
+      return;
+    }
+    if (nexus && !parsed.version) {
+      fail(new Error(t("assistant.mods.nexusNeedsFile")));
       return;
     }
     setWorking(true);
@@ -196,7 +202,7 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
     <Box className="ua-card">
       <Stack spacing={1.25}>
         <Typography variant="subtitle2">{t("assistant.mods.title")}</Typography>
-        <Typography variant="caption" sx={{ wordBreak: "break-all" }}>{where} · {t("assistant.mods.api", { api: apiName })}</Typography>
+        <Typography variant="caption" sx={{ wordBreak: "break-all" }}>{where} · {nexus ? "Nexus Mods" : t("assistant.mods.api", { api: apiName })}</Typography>
         {slotsInfo.perPlatform && (
           <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 1 }}>
             <Typography variant="caption">{t("assistant.mods.platform")}</Typography>
@@ -216,7 +222,7 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
             <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 1 }}>
               <Chip size="small" label={t("assistant.mods.count", { count: rows.length })} />
               {outdated.length > 0 && <Chip size="small" color="warning" label={t("assistant.mods.outdated", { count: outdated.length })} />}
-              <Button size="small" disabled={working} onClick={check}>{t("assistant.mods.check")}</Button>
+              {!nexus && <Button size="small" disabled={working} onClick={check}>{t("assistant.mods.check")}</Button>}
               {outdated.length > 0 && <Button size="small" onClick={() => setRows(rows.map((row) => (row.latest ? { ...row, version: row.latest } : row)))}>{t("assistant.mods.updateAll")}</Button>}
               <Button size="small" disabled={working} onClick={() => load(true)}>{t("assistant.mods.reload")}</Button>
               {outdated.length > 0 && <Button size="small" onClick={() => setSelected(Object.fromEntries(outdated.map((row) => [row.id, true])))}>{t("assistant.mods.selectOutdated")}</Button>}
@@ -240,7 +246,9 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
               <TextField size="small" label={t("assistant.mods.addLabel")} value={input} onChange={(event) => setInput(event.target.value)} helperText={t("assistant.mods.addHelp")} sx={{ flex: 1, minWidth: 260 }} slotProps={{ htmlInput: { spellCheck: false } }} />
               <Button variant="outlined" size="small" sx={{ mt: 0.5 }} disabled={working || !parseModInput(input)} onClick={add}>{t("assistant.entries.add")}</Button>
             </Stack>
-            {modsFile?.link ? (
+            {nexus ? (
+              <Typography variant="caption">{t("assistant.mods.nexusHelp")}</Typography>
+            ) : modsFile?.link ? (
               <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 1 }}>
                 <TextField size="small" label={t("assistant.mods.community")} value={community} onChange={(event) => setCommunity(event.target.value)} sx={{ width: 150 }} slotProps={{ htmlInput: { spellCheck: false } }} />
                 <Button variant="outlined" size="small" disabled={working} onClick={generate}>{t("assistant.mods.refresh")}</Button>

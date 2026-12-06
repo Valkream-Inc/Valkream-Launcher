@@ -15,7 +15,7 @@ import type { UpdateApi } from "./use-update-session";
 
 export default function ModsStep({ api }: { api: UpdateApi }) {
   const { t } = useTranslation();
-  const entries = api.session.view?.entries.filter((entry) => entry.type === "thunderstore_modpack_url") ?? [];
+  const entries = api.session.view?.entries.filter((entry) => entry.type === "thunderstore_modpack_url" || entry.type === "nexus_modpack_url") ?? [];
   return (
     <Stack spacing={2}>
       <Typography variant="body2">{t("assistant.mods.stepIntro")}</Typography>

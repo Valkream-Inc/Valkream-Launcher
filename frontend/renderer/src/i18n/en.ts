@@ -375,6 +375,8 @@ const en: Messages = {
     present: "present",
     absent: "missing",
     platform: "Platform:", alsoApply: "Also apply to:",
+    nexusHelp: "Nexus: game-modId-fileId lines (e.g. valheim-1234-5678); the "version" is the file id. No automatic update check (needs the player's Nexus API key).",
+    nexusNeedsFile: "Nexus: give the full game-modId-fileId reference.",
     reload: "Reload",
     verify: "Verify files",
     repair: "Repair",

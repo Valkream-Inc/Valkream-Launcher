@@ -116,7 +116,7 @@ export default function EntryCard({ entry, api }: { entry: EntryView; api: Updat
             </>
           )}
 
-          {entry.type === "thunderstore_modpack_url" && <Typography variant="caption">{t("assistant.mods.inStep")}</Typography>}
+          {(entry.type === "thunderstore_modpack_url" || entry.type === "nexus_modpack_url") && <Typography variant="caption">{t("assistant.mods.inStep")}</Typography>}
 
           {(entry.type === "zip_url" || entry.type === "hash_url") && (
             <Box className="ua-card">
