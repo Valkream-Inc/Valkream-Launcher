@@ -37,8 +37,13 @@ export default function SummaryStep({ api }: { api: UpdateApi }) {
 
   const originalVersion = useMemo(() => /^version:\s*["']?([^\s"'#]+)/m.exec(session.original)?.[1] ?? "?", [session.original]);
   const changedTexts = (["event", "maintenance", "changelog", "contributors", "mods"] as const).filter((key) => session[key]?.link && session[key].text !== session[key].original);
-  const notesMissing = Boolean(session.changelog?.link) && !notesOf(session.changelog?.text ?? "", view?.version ?? "").fr.trim() && (view?.changes.length ?? 0) > 0;
+  const indexChanged = Boolean(session.index?.link) && session.index!.text !== session.index!.original;
+  const notesMissing = Boolean(session.changelog) && !notesOf(session.changelog?.text ?? "", view?.version ?? "").fr.trim() && (view?.changes.length ?? 0) > 0;
   const promoting = session.target !== session.channel;
+  // Un changement de contenu exige une nouvelle version : on n'enregistre pas tant que la version (ou celle d'une entrée modifiée) n'a pas monté
+  const needsBump = view?.warnings.some((warning) => warning.code === "entryVersionNotBumped" || warning.code === "versionNotBumped") ?? false;
+  // Fichiers écrits par cette session : absents du serveur tant qu'ils ne sont pas publiés (un 404 est normal)
+  const publishing = new Set([...Object.keys(session.extra), ...changedTexts.map((key) => treePath(session[key]!.link!)), ...(indexChanged ? [treePath(session.index!.link!)] : [])]);
 
   if (!view) return null;
 
@@ -80,6 +85,7 @@ export default function SummaryStep({ api }: { api: UpdateApi }) {
         });
       }
       for (const key of changedTexts) files.push({ path: treePath(session[key]!.link!), text: session[key]!.text });
+      if (indexChanged) files.push({ path: treePath(session.index!.link!), text: session.index!.text });
       for (const { label: _label, ...file } of Object.values(session.extra)) files.push(file);
       const result = await window.electron_API.toolsSaveFiles(files);
       if (result) enqueueSnackbar(t("assistant.summary.saved", { count: result.written.length, directory: result.directory }), { variant: "success" });
@@ -117,6 +123,12 @@ export default function SummaryStep({ api }: { api: UpdateApi }) {
             <Typography variant="body2">{change.tier} › {change.entry}{change.fields.length > 0 ? ` : ${change.fields.join(", ")}` : ""}</Typography>
           </Stack>
         ))}
+        {indexChanged && (
+          <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+            <Chip size="small" color="warning" label={t("assistant.summary.kind.changed")} />
+            <Typography variant="body2">{session.index?.link}</Typography>
+          </Stack>
+        )}
         {changedTexts.map((key) => (
           <Stack key={key} direction="row" spacing={1} sx={{ alignItems: "center" }}>
             <Chip size="small" color="warning" label={t("assistant.summary.kind.changed")} />
@@ -164,17 +176,27 @@ export default function SummaryStep({ api }: { api: UpdateApi }) {
       <Stack spacing={1}>
         <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", rowGap: 1 }}>
           <Button variant="outlined" disabled={checking || busy} onClick={checkLinks}>{checking ? t("tools.publishChecking") : t("assistant.summary.checkLinks")}</Button>
-          <Button variant="contained" disabled={saving || busy} onClick={save}>{t("assistant.summary.save")}</Button>
+          <Button variant="contained" disabled={saving || busy || needsBump} onClick={save}>{t("assistant.summary.save")}</Button>
           <Button color="inherit" onClick={reset}>{t("assistant.summary.restart")}</Button>
         </Stack>
-        <Typography variant="caption">{t("assistant.summary.saveHelp")}</Typography>
-        {links && (
-          <Alert severity={links.some((item) => !item.ok) ? "error" : "success"} sx={{ whiteSpace: "pre-line", wordBreak: "break-all" }}>
-            {links.some((item) => !item.ok)
-              ? [t("tools.publishLinksBroken", { count: links.filter((item) => !item.ok).length, total: links.length }), ...links.filter((item) => !item.ok).map((item) => `${item.entry} · ${item.url} — ${item.error}`)].join("\n")
-              : t("tools.publishLinksOk", { count: links.length })}
+        {needsBump && (
+          <Alert severity="error" action={<Button color="inherit" size="small" disabled={busy || part === "none"} onClick={bump}>{t("assistant.summary.bumpNow")}</Button>}>
+            {t("assistant.summary.mustBump")}
           </Alert>
         )}
+        <Typography variant="caption">{t("assistant.summary.saveHelp")}</Typography>
+        {links && (() => {
+          const broken = links.filter((item) => !item.ok && !publishing.has(treePath(item.link)));
+          const toPublish = links.length - links.filter((item) => item.ok).length - broken.length;
+          return (
+            <Alert severity={broken.length > 0 ? "error" : "success"} sx={{ whiteSpace: "pre-line", wordBreak: "break-all" }}>
+              {broken.length > 0
+                ? [t("tools.publishLinksBroken", { count: broken.length, total: links.length }), ...broken.map((item) => `${item.entry} · ${item.url} — ${item.error}`)].join("\n")
+                : t("tools.publishLinksOk", { count: links.length - toPublish })}
+              {toPublish > 0 ? `\n${t("assistant.summary.linksToPublish", { count: toPublish })}` : ""}
+            </Alert>
+          );
+        })()}
       </Stack>
     </Stack>
   );

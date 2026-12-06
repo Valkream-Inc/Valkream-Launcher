@@ -405,3 +405,11 @@ Au tout premier lancement, un panneau demande où installer les jeux : dossier p
 ## Déplacement du dossier des jeux
 
 Pendant le déplacement (copie fichier par fichier si autre volume), la progression s'affiche dans le réglage et sur le bouton du jeu ; lancer, installer, désinstaller et modifier un jeu sont refusés (`err.rootMoving`). Toutes les actions sur un jeu (dossier, journal, réglages, lancement) utilisent le dossier choisi par le joueur.
+
+### Assistant de mise à jour : compléments
+
+- **Archives de plusieurs dizaines de Go** : zip écrit en flux avec zip64 (`zip-writer.ts`, mémoire constante, jusqu'à 20 Go et plus), tar.gz en flux, hash en flux ; avancement en octets dans l'interface. Une entrée `hash_url` avec `zip` génère aussi l'archive de tous les fichiers du dossier.
+- **Changement de contenu = changement de version** : l'étape Résumé bloque l'enregistrement tant que `version` ou la version d'une entrée modifiée n'a pas monté (bouton « Incrémenter maintenant »).
+- **Valeurs écrites dans l'index** (notes, mods, événement, maintenance, contributeurs sans lien) : elles sont éditées comme les fichiers liés et réécrites dans `index.config.json` (valeur du canal courant si l'index les décline par canal ; une table par plateforme / langue n'est jamais écrasée). Une valeur absente peut être créée dans l'index. Le panneau « Index du jeu » de l'étape Source ajoute un canal et décline une valeur par canal.
+- Les liens des fichiers qui vont être publiés par la session ne sont pas vérifiés (404 normal). Les entrées par plateforme sont validées après résolution (`entryIssues`), plus de faux « hash : sha256 hexadécimal attendu ».
+- Le générateur de modpacks depuis un dossier est dans l'étape Mods.

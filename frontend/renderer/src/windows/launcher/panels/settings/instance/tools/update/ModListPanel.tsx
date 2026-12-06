@@ -144,7 +144,7 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
   // enlevés, tous les autres (autres sources, mods ajoutés à la main) restent intacts.
   const modsFile = session.mods;
   const generate = async () => {
-    if (!rows || !modsFile?.link) return;
+    if (!rows || !modsFile) return;
     setWorking(true);
     try {
       const generated = await window.electron_API.toolsModsList(toLines(rows).join("\n"), apiName, undefined, undefined, community.trim() || undefined);
@@ -248,11 +248,11 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
             </Stack>
             {nexus ? (
               <Typography variant="caption">{t("assistant.mods.nexusHelp")}</Typography>
-            ) : modsFile?.link ? (
+            ) : modsFile ? (
               <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 1 }}>
                 <TextField size="small" label={t("assistant.mods.community")} value={community} onChange={(event) => setCommunity(event.target.value)} sx={{ width: 150 }} slotProps={{ htmlInput: { spellCheck: false } }} />
                 <Button variant="outlined" size="small" disabled={working} onClick={generate}>{t("assistant.mods.refresh")}</Button>
-                <Typography variant="caption" sx={{ wordBreak: "break-all" }}>{t("assistant.mods.listHelp", { link: modsFile.link })}</Typography>
+                <Typography variant="caption" sx={{ wordBreak: "break-all" }}>{t("assistant.mods.listHelp", { link: modsFile.link ?? t("assistant.mods.inlineIndex") })}</Typography>
               </Stack>
             ) : (
               <Typography variant="caption">{t("assistant.mods.listUnavailable")}</Typography>

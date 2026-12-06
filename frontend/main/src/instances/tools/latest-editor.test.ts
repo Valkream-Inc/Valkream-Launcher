@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { applyOps, bumpAny, inspectLatest, listCommented } from "./latest-editor.js";
+import { applyOps, entryIssues, bumpAny, inspectLatest, listCommented } from "./latest-editor.js";
 
 const LATEST = `# En-tête à garder
 version: 1.0.0
@@ -158,5 +158,18 @@ describe("validation des entrées", () => {
     assert.ok(config.issues.some((message) => message.includes("buildid")));
     assert.ok(view.warnings.some((warning) => warning.code === "unknownOption"));
     assert.deepEqual(entry(view, "valheim").issues, []);
+  });
+});
+
+describe("entryIssues : valeurs par plateforme", () => {
+  const sha = "a".repeat(64);
+  it("tables par plateforme valides : aucun problème", () => {
+    const issues = entryIssues({ type: "depot_steam", version: "1", content: { win32: "/games/x/w.json", linux: "/games/x/l.json" }, hash: { win32: sha, linux: sha }, depot: { win32: { id: 1, manifest: "123" }, linux: { id: 2, manifest: "456" } } });
+    assert.deepEqual(issues, []);
+  });
+  it("un hash invalide sur une plateforme est signalé ; une plateforme sans content n'est pas validée", () => {
+    const issues = entryIssues({ type: "depot_steam", version: "1", content: { win32: "/games/x/w.json" }, hash: { win32: "zzz", linux: sha }, depot: { win32: { id: 1, manifest: "1" } } });
+    assert.ok(issues.some((message) => message.includes("hash : sha256")));
+    assert.ok(!issues.some((message) => message.includes("depot")));
   });
 });

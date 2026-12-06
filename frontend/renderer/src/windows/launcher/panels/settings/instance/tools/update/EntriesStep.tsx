@@ -10,7 +10,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import EntryCard from "./EntryCard";
-import ModpackBuilder from "./ModpackBuilder";
 import ThemedSelect, { Option } from "./ThemedSelect";
 import { ENTRY_TYPES } from "./entry-helpers";
 import type { UpdateApi } from "./use-update-session";
@@ -30,7 +29,6 @@ export default function EntriesStep({ api }: { api: UpdateApi }) {
 
   return (
     <Stack spacing={1.5}>
-      <ModpackBuilder api={api} />
       {view.entries.map((entry) => (
         <EntryCard key={`${entry.tier}|${entry.entry}`} entry={entry} api={api} />
       ))}

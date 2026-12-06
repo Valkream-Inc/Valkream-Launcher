@@ -8,6 +8,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import type { Channel, EditOp, LatestView, OutputFile, RemoteGameFiles, RemoteTextFile } from "@shared/types";
+import { createIndexValue, writeIndexValue } from "./index-edit";
 import { isEmptyDiff, type ModDiff } from "./prechangelog";
 
 import { fail } from "../tool-helpers";
@@ -39,6 +40,8 @@ export interface UpdateSession {
   changelog: LinkedText | null;
   contributors: LinkedText | null;
   mods: LinkedText | null;
+  /** Index du jeu : les valeurs sans lien (« en ligne ») y sont écrites. */
+  index: LinkedText | null;
   /** Fichiers à écrire en plus des textes (zip, manifestes, dossiers), par chemin. */
   extra: Record<string, OutputFile & { label: string }>;
 }
@@ -58,6 +61,7 @@ const EMPTY: UpdateSession = {
   changelog: null,
   contributors: null,
   mods: null,
+  index: null,
   extra: {},
 };
 
@@ -114,6 +118,7 @@ export const useUpdateSession = () => {
           changelog: linked(remote?.changelog),
           contributors: linked(remote?.contributors),
           mods: linked(remote?.mods),
+          index: linked(remote?.index) && { ...linked(remote?.index)!, link: remote!.indexLink },
         });
         return true;
       } catch (error) {
@@ -126,8 +131,29 @@ export const useUpdateSession = () => {
     [],
   );
 
+  /** Un fichier lié est modifié tel quel ; une valeur « en ligne » est réécrite dans l'index (valeur du canal courant). */
   const setLinkedText = useCallback((key: LinkedKey, text: string) => {
-    setSession((current) => (current[key] ? { ...current, [key]: { ...current[key], text } } : current));
+    setSession((current) => {
+      const file = current[key];
+      if (!file) return current;
+      if (file.link || !current.index) return { ...current, [key]: { ...file, text } };
+      const index = writeIndexValue(current.index.text, key, current.channel, text);
+      return index === null ? current : { ...current, [key]: { ...file, text }, index: { ...current.index, text: index } };
+    });
+  }, []);
+
+  /** Crée dans l'index une valeur qui n'y existe pas encore (notes, mods…). */
+  const createInline = useCallback((key: LinkedKey, text: string) => {
+    setSession((current) => {
+      if (!current.index || current[key]) return current;
+      const index = createIndexValue(current.index.text, key, text);
+      return index === null ? current : { ...current, [key]: { original: "", text }, index: { ...current.index, text: index } };
+    });
+  }, []);
+
+  /** Remplace le texte de l'index (canal ajouté, valeur découpée…). */
+  const setIndexText = useCallback((text: string) => {
+    setSession((current) => (current.index ? { ...current, index: { ...current.index, text } } : current));
   }, []);
 
   const addExtra = useCallback((file: OutputFile, label: string) => {
@@ -155,7 +181,7 @@ export const useUpdateSession = () => {
     [session.remote, session.target, session.gameId],
   );
 
-  return { session, busy, patch, apply, load, setLinkedText, addExtra, removeExtra, setModDiff, reset, targetLink };
+  return { session, busy, patch, apply, load, setLinkedText, createInline, setIndexText, addExtra, removeExtra, setModDiff, reset, targetLink };
 };
 
 export type UpdateApi = ReturnType<typeof useUpdateSession>;

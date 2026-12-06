@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import type { Channel, InstanceSummary } from "@shared/types";
 
 import { fail } from "../tool-helpers";
+import IndexPanel from "./IndexPanel";
 import ThemedSelect, { Option } from "./ThemedSelect";
 import type { UpdateApi } from "./use-update-session";
 
@@ -113,6 +114,7 @@ export default function SourceStep({ api }: { api: UpdateApi }) {
         </>
       )}
 
+      {loaded && <IndexPanel api={api} />}
       {loaded && (
         <Typography variant="body2" color="success.main">
           {t("assistant.source.loaded", { game: session.gameId, channel: session.channel, version: session.view?.version ?? "?" })}

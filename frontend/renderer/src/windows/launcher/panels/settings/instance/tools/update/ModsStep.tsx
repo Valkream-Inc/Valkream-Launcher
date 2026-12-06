@@ -10,6 +10,7 @@ import { Alert, Stack, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 
 import ModListPanel from "./ModListPanel";
+import ModpackBuilder from "./ModpackBuilder";
 import ModsListBlock from "./ModsListBlock";
 import type { UpdateApi } from "./use-update-session";
 
@@ -26,6 +27,7 @@ export default function ModsStep({ api }: { api: UpdateApi }) {
           <ModListPanel entry={entry} api={api} />
         </Stack>
       ))}
+      <ModpackBuilder api={api} />
       <ModsListBlock api={api} />
     </Stack>
   );

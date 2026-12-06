@@ -9,6 +9,7 @@ import { Alert, Button, Stack, TextField, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 
 import { contributorsOf, contributorsToJson, type ContributorDraft } from "./linked-json";
+import { Unavailable } from "./NotesStep";
 import type { UpdateApi } from "./use-update-session";
 
 const mono = { htmlInput: { spellCheck: false } } as const;
@@ -17,9 +18,9 @@ const KEYS = ["name", "avatar", "link", "roleFr", "roleEn"] as const;
 
 export default function ContributorsBlock({ api, file }: { api: UpdateApi; file: UpdateApi["session"]["contributors"] }) {
   const { t } = useTranslation();
-  if (!file?.link) return <Alert severity="info">{t("assistant.notes.notEditable", { what: t("assistant.contributors.title") })}</Alert>;
+  if (!file) return <Unavailable api={api} what={t("assistant.contributors.title")} name="contributors" template="[]" />;
   const list = contributorsOf(file.text);
-  if (!list) return <Alert severity="error">{t("assistant.notes.invalidJson", { file: file.link })}</Alert>;
+  if (!list) return <Alert severity="error">{t("assistant.notes.invalidJson", { file: file.link ?? "index" })}</Alert>;
   const write = (next: ContributorDraft[]) => api.setLinkedText("contributors", contributorsToJson(next));
   const move = (index: number, delta: number) => {
     const next = [...list];

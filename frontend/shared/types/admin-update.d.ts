@@ -117,6 +117,8 @@ export interface RemoteGameFiles {
   contributors?: RemoteTextFile;
   /** Liste de l'onglet Mods (`mods` de l'index). */
   mods?: RemoteTextFile;
+  /** Texte de l'index lui-même (les valeurs « en ligne » y sont écrites). */
+  index?: RemoteTextFile;
   /** Fichiers indiqués dans l'index mais illisibles : `nom : raison`. */
   errors: string[];
 }

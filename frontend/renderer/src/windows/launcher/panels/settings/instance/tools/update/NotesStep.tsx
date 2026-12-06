@@ -13,7 +13,7 @@ import ContributorsBlock from "./ContributorsBlock";
 import DateTimeField from "./DateTimeField";
 import { formatDate, localizedPart, maintenancePreview, notesOf, parseObject, withField, withLocalized, withNotes } from "./linked-json";
 import { buildPreChangelog, type EntryChange } from "./prechangelog";
-import type { LinkedText, UpdateApi } from "./use-update-session";
+import type { LinkedKey, LinkedText, UpdateApi } from "./use-update-session";
 
 const mono = { htmlInput: { spellCheck: false } } as const;
 
@@ -22,14 +22,20 @@ function Field({ label, value, onCommit, multiline = false, placeholder }: { lab
   return <TextField key={value} size="small" label={label} defaultValue={value} placeholder={placeholder} multiline={multiline} minRows={multiline ? 2 : undefined} maxRows={8} onBlur={(event) => event.target.value !== value && onCommit(event.target.value)} slotProps={mono} sx={{ flex: 1, minWidth: 220 }} />;
 }
 
-function Unavailable({ what }: { what: string }) {
+/** Valeur absente de l'index : proposition de la créer (dans l'index, donc « en ligne »). */
+export function Unavailable({ api, what, name, template }: { api: UpdateApi; what: string; name: LinkedKey; template: string }) {
   const { t } = useTranslation();
-  return <Alert severity="info">{t("assistant.notes.notEditable", { what })}</Alert>;
+  if (!api.session.index) return <Alert severity="info">{t("assistant.notes.notEditable", { what })}</Alert>;
+  return (
+    <Alert severity="info" action={<Button color="inherit" size="small" onClick={() => api.createInline(name, template)}>{t("assistant.notes.createInline")}</Button>}>
+      {t("assistant.notes.absent", { what })}
+    </Alert>
+  );
 }
 
 function NotesBlock({ api, file, version }: { api: UpdateApi; file: LinkedText | null; version: string }) {
   const { t } = useTranslation();
-  if (!file?.link) return <Unavailable what={t("assistant.notes.changelog")} />;
+  if (!file) return <Unavailable api={api} what={t("assistant.notes.changelog")} name="changelog" template="{}" />;
   const current = notesOf(file.text, version);
   const write = (fr: string, en: string) => api.setLinkedText("changelog", withNotes(file.text, version, fr, en));
   // Pré-changelog : jeu, configs, mods (ajoutés / mis à jour / retirés) d'après ce qui a changé dans l'assistant
@@ -58,9 +64,9 @@ function NotesBlock({ api, file, version }: { api: UpdateApi; file: LinkedText |
 
 function EventBlock({ api, file }: { api: UpdateApi; file: LinkedText | null }) {
   const { t, i18n } = useTranslation();
-  if (!file?.link) return <Unavailable what={t("assistant.notes.event")} />;
+  if (!file) return <Unavailable api={api} what={t("assistant.notes.event")} name="event" template="{}" />;
   const data = parseObject(file.text);
-  if (!data) return <Alert severity="error">{t("assistant.notes.invalidJson", { file: file.link })}</Alert>;
+  if (!data) return <Alert severity="error">{t("assistant.notes.invalidJson", { file: file.link ?? "index" })}</Alert>;
   const lang = i18n.language.startsWith("fr") ? "fr" : "en";
   const edit = (next: string) => api.setLinkedText("event", next);
   const name = localizedPart(data.name, lang) || localizedPart(data.name, "fr");
@@ -94,9 +100,9 @@ function EventBlock({ api, file }: { api: UpdateApi; file: LinkedText | null }) 
 
 function MaintenanceBlock({ api, file }: { api: UpdateApi; file: LinkedText | null }) {
   const { t, i18n } = useTranslation();
-  if (!file?.link) return <Unavailable what={t("assistant.notes.maintenance")} />;
+  if (!file) return <Unavailable api={api} what={t("assistant.notes.maintenance")} name="maintenance" template="{}" />;
   const data = parseObject(file.text);
-  if (!data) return <Alert severity="error">{t("assistant.notes.invalidJson", { file: file.link })}</Alert>;
+  if (!data) return <Alert severity="error">{t("assistant.notes.invalidJson", { file: file.link ?? "index" })}</Alert>;
   const lang = i18n.language.startsWith("fr") ? "fr" : "en";
   const edit = (next: string) => api.setLinkedText("maintenance", next);
   const status = maintenancePreview(data, Date.now());

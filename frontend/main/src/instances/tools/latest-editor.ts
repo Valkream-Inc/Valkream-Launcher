@@ -9,11 +9,12 @@
 
 import yaml from "yaml";
 
-import type { BumpPart, CommentedEntry, EditOp, EntryView, LatestChange, LatestView, LatestWarning } from "@shared/types";
+import type { BumpPart, GamePlatform, CommentedEntry, EditOp, EntryView, LatestChange, LatestView, LatestWarning } from "@shared/types";
 
 import { isObject } from "../../lib/format/guards.js";
 import { unknownOptions } from "../remote/entry-options.js";
 import { checkEntry } from "../remote/validate-entry.js";
+import { resolveVariants, STRUCTURAL_KEYS } from "../remote/variants.js";
 
 export const TIERS = ["game-base", "game-details"] as const;
 
@@ -223,6 +224,24 @@ const diffEntries = (before: Record<string, unknown>, after: Record<string, unkn
   return changes;
 };
 
+const PLATFORMS: readonly GamePlatform[] = ["win32", "linux", "darwin"];
+
+/**
+ * Problèmes d'une entrée, validés comme le launcher : pour CHAQUE plateforme, valeurs par plateforme résolues
+ * (`hash: { win32: …, linux: … }`, `depot: { win32: { id, manifest } }`) ; une plateforme sans `content` n'installe pas
+ * l'entrée, elle n'est donc pas validée. `path` vient de la config main : factice ici pour ne valider que ce que l'admin écrit.
+ */
+export const entryIssues = (value: Record<string, unknown>): string[] => {
+  const targeted = PLATFORMS.filter((platform) => value.content === undefined || resolveVariants(value.content, { platform }) !== undefined);
+  const contexts = targeted.length > 0 ? targeted.map((platform) => ({ platform })) : [{}];
+  const issues = new Set<string>();
+  for (const context of contexts) {
+    const resolved = resolveVariants(value, context, STRUCTURAL_KEYS) as Record<string, unknown>;
+    for (const message of checkEntry({ path: "entry", ...resolved }, "")) issues.add(message.replace(/^\.?/, ""));
+  }
+  return [...issues];
+};
+
 /** Résumé d'un fichier modifié par rapport à l'original : entrées, changements, alertes. */
 export const inspectLatest = (original: string, text: string): LatestView => {
   const before = (() => {
@@ -250,7 +269,7 @@ export const inspectLatest = (original: string, text: string): LatestView => {
       state: change?.kind === "added" ? "added" : change ? "changed" : "same",
       yaml: flat,
       // `path` vient de la config main : factice ici pour ne valider que ce que l'admin écrit
-      issues: checkEntry({ path: "entry", ...value }, "").map((message) => message.replace(/^\.?/, "")),
+      issues: entryIssues(value),
       unknown: unknownOptions(value),
     };
   });

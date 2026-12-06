@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 
 import { fail } from "../tool-helpers";
 import ThemedSelect, { Option } from "./ThemedSelect";
+import { Unavailable } from "./NotesStep";
 import { mergeModsList } from "./linked-json";
 import type { UpdateApi } from "./use-update-session";
 
@@ -34,9 +35,9 @@ export default function ModsListBlock({ api }: { api: UpdateApi }) {
   const [site, setSite] = useState("thunderstore");
   const [community, setCommunity] = useState(() => (api.session.gameId.split("-")[0] ?? "").toLowerCase());
   const [working, setWorking] = useState(false);
-  if (!file?.link) return <Alert severity="info">{t("assistant.notes.notEditable", { what: t("assistant.mods.listTitle") })}</Alert>;
+  if (!file) return <Unavailable api={api} what={t("assistant.mods.listTitle")} name="mods" template="[]" />;
   const list = parse(file.text);
-  if (!list) return <Alert severity="error">{t("assistant.notes.invalidJson", { file: file.link })}</Alert>;
+  if (!list) return <Alert severity="error">{t("assistant.notes.invalidJson", { file: file.link ?? "index" })}</Alert>;
   const write = (next: Item[]) => api.setLinkedText("mods", `${JSON.stringify(next, null, 2)}\n`);
   const move = (index: number, delta: number) => {
     const next = [...list];
