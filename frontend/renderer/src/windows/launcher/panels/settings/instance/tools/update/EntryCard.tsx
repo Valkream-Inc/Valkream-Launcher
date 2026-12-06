@@ -15,6 +15,7 @@ import type { EntryView } from "@shared/types";
 import { fail } from "../tool-helpers";
 import ThemedSelect, { Option } from "./ThemedSelect";
 import { ENTRY_TYPES, isServerLink, scalarString, simpleList, suggestLink } from "./entry-helpers";
+import { contentSlots, withPlatformSlot } from "./mod-helpers";
 import OptionsSection, { useOptionCatalog } from "./OptionsSection";
 import SteamVersionPanel from "./SteamVersionPanel";
 import { treePath, type UpdateApi } from "./use-update-session";
@@ -31,14 +32,22 @@ export default function EntryCard({ entry, api }: { entry: EntryView; api: Updat
   const [info, setInfo] = useState("");
   const [format, setFormat] = useState<"tar.gz" | "zip">("tar.gz");
 
+  // Emplacement visé : `all` (contenu unique) ou une plateforme (table par plateforme de `content` / `hash`)
+  const slotsInfo = contentSlots(entry.yaml.content);
+  const PLATFORMS = ["win32", "linux", "darwin"];
+  const choices = slotsInfo.perPlatform ? [...new Set([...slotsInfo.slots.map((item) => item.key), ...PLATFORMS])] : slotsInfo.slots.length === 0 ? ["all", ...PLATFORMS] : ["all"];
+  const [slotKey, setSlotKey] = useState(slotsInfo.perPlatform ? (slotsInfo.slots[0]?.key ?? "win32") : "all");
+  const slotValue = slotsInfo.slots.find((item) => item.key === slotKey)?.value;
+
   const ignoreLines = simpleList(entry.yaml.to_ignore) ?? [];
   const set = (name: string, yaml?: string) => apply([{ op: "set", ...ref, key: name, yaml }]);
 
   const chosenLink = (kind: "zip" | "manifest"): string => {
-    const current = scalarString(entry.yaml.content);
+    const current = typeof slotValue === "string" ? slotValue : scalarString(entry.yaml.content);
     if (link) return link;
     if (current && isServerLink(current)) return current;
-    const suggested = suggestLink(session.gameId, entry.entry, kind, entry.version);
+    const base = suggestLink(session.gameId, entry.entry, kind, entry.version);
+    const suggested = slotKey === "all" ? base : base.replace(/(\.[a-z.]+)$/, `-${slotKey}$1`);
     return kind === "zip" && format === "tar.gz" ? suggested.replace(/\.zip$/, ".tar.gz") : suggested;
   };
 
@@ -49,7 +58,7 @@ export default function EntryCard({ entry, api }: { entry: EntryView; api: Updat
       const zip = await window.electron_API.toolsBuildZip(ignoreLines, format);
       if (!zip) return;
       addExtra({ path: treePath(target), fromFile: zip.file }, t("assistant.entries.zipFile", { entry: entry.entry, count: zip.fileCount }));
-      if (await apply([{ op: "set", ...ref, key: "content", yaml: JSON.stringify(target) }, { op: "set", ...ref, key: "hash", yaml: zip.sha256 }]))
+      if (await apply([{ op: "set", ...ref, key: "content", yaml: withPlatformSlot(entry.yaml.content, slotKey, target) }, { op: "set", ...ref, key: "hash", yaml: withPlatformSlot(entry.yaml.hash, slotKey, zip.sha256) }]))
         setInfo(t("assistant.entries.zipDone", { count: zip.fileCount, size: (zip.size / 1048576).toFixed(1), hash: zip.sha256.slice(0, 12) }));
     } catch (error) {
       fail(error);
@@ -64,8 +73,8 @@ export default function EntryCard({ entry, api }: { entry: EntryView; api: Updat
       if (!summary) return;
       addExtra({ path: treePath(target), text: JSON.stringify(summary.manifest, null, 2) }, t("assistant.entries.manifestFile", { entry: entry.entry, count: summary.fileCount }));
       const ops = [
-        { op: "set" as const, ...ref, key: "content", yaml: JSON.stringify(target) },
-        { op: "set" as const, ...ref, key: "hash", yaml: summary.hash },
+        { op: "set" as const, ...ref, key: "content", yaml: withPlatformSlot(entry.yaml.content, slotKey, target) },
+        { op: "set" as const, ...ref, key: "hash", yaml: withPlatformSlot(entry.yaml.hash, slotKey, summary.hash) },
       ];
       // Jeux commerciaux (Steam) : seul le manifeste est publié, jamais les fichiers
       if (withFiles && entry.type === "hash_url") {
@@ -114,6 +123,14 @@ export default function EntryCard({ entry, api }: { entry: EntryView; api: Updat
               <Stack spacing={1}>
                 <Typography variant="subtitle2">{t(`assistant.entries.build.${entry.type}`)}</Typography>
                 <TextField size="small" label={t("assistant.entries.targetLink")} value={link} placeholder={entry.type === "zip_url" ? chosenLink("zip") : suggestLink(session.gameId, entry.entry, "manifest", entry.version)} onChange={(event) => setLink(event.target.value)} slotProps={mono} />
+                {choices.length > 1 && (
+                  <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 0.5 }}>
+                    <Typography variant="caption">{t("assistant.mods.platform")}</Typography>
+                    {choices.map((item) => (
+                      <Button key={item} size="small" variant={slotKey === item ? "contained" : "outlined"} onClick={() => { setSlotKey(item); setLink(""); setInfo(""); }}>{item}</Button>
+                    ))}
+                  </Stack>
+                )}
                 {entry.type === "zip_url" && (
                   <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
                     <Typography variant="caption">{t("assistant.entries.archiveFormat")}</Typography>

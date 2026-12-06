@@ -103,3 +103,11 @@ export const withContentSlots = (yamlText: string | undefined, assignments: Read
   if (!perPlatform) return JSON.stringify(assignments.all ?? Object.values(assignments)[0]);
   return JSON.stringify({ ...Object.fromEntries(slots.map((slot) => [slot.key, slot.value])), ...assignments });
 };
+
+/** Valeur d'une option (`content`, `hash`…) pour un emplacement : `all` remplace tout, une plateforme complète (ou crée) la table par plateforme. */
+export const withPlatformSlot = (yamlText: string | undefined, key: string, value: string): string => {
+  if (key === "all") return JSON.stringify(value);
+  const { perPlatform, slots } = contentSlots(yamlText);
+  const base = perPlatform ? Object.fromEntries(slots.map((slot) => [slot.key, slot.value])) : {};
+  return JSON.stringify({ ...base, [key]: value });
+};

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { contentSlots, dependenciesOf, modId, nextEntryVersion, updateDependencies, withContentSlots, withUpdatedDependencies } from "./mod-helpers";
+import { contentSlots, dependenciesOf, modId, nextEntryVersion, updateDependencies, withContentSlots, withPlatformSlot, withUpdatedDependencies } from "./mod-helpers";
 
 const latest = new Map([["A-Mod", "2.0.0"], ["B-Other", "1.1.0"]]);
 
@@ -52,5 +52,10 @@ describe("mods : saisie et liste complète", () => {
     const out = JSON.parse(withContentSlots(table, { win32: ["A-a-2"], darwin: ["A-a-2"] }));
     assert.deepEqual(out, { win32: ["A-a-2"], linux: "/games/x/l.json", darwin: ["A-a-2"] });
     assert.equal(withContentSlots('"/x.json"', { all: "/y.json" }), '"/y.json"');
+  });
+  it("withPlatformSlot : all remplace, plateforme crée ou complète la table", () => {
+    assert.equal(withPlatformSlot('{ win32: a }', "all", "x"), '"x"');
+    assert.deepEqual(JSON.parse(withPlatformSlot(undefined, "linux", "x")), { linux: "x" });
+    assert.deepEqual(JSON.parse(withPlatformSlot("{ win32: a }", "linux", "x")), { win32: "a", linux: "x" });
   });
 });
