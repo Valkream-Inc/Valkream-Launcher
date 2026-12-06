@@ -499,6 +499,7 @@ const fr: Messages = {
       list: { to_ignore: "À ignorer", gameFolderToRemove: "À supprimer", gameFolderToPreserve: "À conserver" },
       build: { zip_url: "Générer le zip depuis un dossier", hash_url: "Générer le manifeste depuis un dossier", steam_library: "Version Steam", depot_steam: "Version Steam (depot)", thunderstore_modpack_url: "Modpack Thunderstore", nexus_modpack_url: "Modpack Nexus", empty: "Entrée vide" },
       targetLink: "Lien de destination", badLink: "Le lien doit commencer par / (chemin du serveur).",
+      withZip: "Créer aussi l'archive du dossier (option zip : téléchargement groupé)",
       withFiles: "Écrire aussi le dossier tel quel (hash.json + fichiers)", filesFolder: "Choisir le dossier de « {{entry}} »",
       archiveFormat: "Format de l’archive", makeZip: "Choisir le dossier et créer l’archive", makeManifest: "Choisir le dossier et calculer le hash",
       zipFile: "Zip de « {{entry}} » ({{count}} fichiers)", zipDone: "Zip créé : {{count}} fichiers, {{size}} Mo ; lien et hash mis à jour.",

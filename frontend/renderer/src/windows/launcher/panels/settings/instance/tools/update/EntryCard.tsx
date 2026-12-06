@@ -32,6 +32,8 @@ export default function EntryCard({ entry, api }: { entry: EntryView; api: Updat
   const [withFiles, setWithFiles] = useState(false);
   const [info, setInfo] = useState("");
   const [archiving, setArchiving] = useState(false);
+  // hash_url : l'option `zip` (archive de tous les fichiers) est créée en même temps que le manifeste quand elle est demandée
+  const [withZip, setWithZip] = useState(entry.yaml.zip !== undefined);
   const [format, setFormat] = useState<"tar.gz" | "zip">("tar.gz");
 
   // Emplacement visé : `all` (contenu unique) ou une plateforme (table par plateforme de `content` / `hash`)
@@ -81,6 +83,21 @@ export default function EntryCard({ entry, api }: { entry: EntryView; api: Updat
         { op: "set" as const, ...ref, key: "content", yaml: withPlatformSlot(entry.yaml.content, slotKey, target) },
         { op: "set" as const, ...ref, key: "hash", yaml: withPlatformSlot(entry.yaml.hash, slotKey, summary.hash) },
       ];
+      if (withZip && entry.type === "hash_url") {
+        // Archive du même dossier (option `zip`) : le launcher en extrait les fichiers manquants quand c'est plus rapide que les télécharger un à un
+        const link = slotKey === "all" ? suggestLink(session.gameId, entry.entry, "zip") : suggestLink(session.gameId, entry.entry, "zip").replace(/(\.[a-z.]+)$/, `-${slotKey}$1`);
+        const archiveLink = format === "tar.gz" ? link.replace(/\.zip$/, ".tar.gz") : link;
+        setArchiving(true);
+        try {
+          const archive = await window.electron_API.toolsBuildZip(ignoreLines, format, summary.folder);
+          if (archive) {
+            addExtra({ path: treePath(archiveLink), fromFile: archive.file }, t("assistant.entries.zipFile", { entry: entry.entry, count: archive.fileCount }));
+            ops.push({ op: "set" as const, ...ref, key: "zip", yaml: withPlatformSlot(entry.yaml.zip, slotKey, archiveLink) });
+          }
+        } finally {
+          setArchiving(false);
+        }
+      }
       // Jeux commerciaux (Steam) : seul le manifeste est publié, jamais les fichiers
       if (withFiles && entry.type === "hash_url") {
         const folderLink = suggestLink(session.gameId, entry.entry, "files");
@@ -136,7 +153,7 @@ export default function EntryCard({ entry, api }: { entry: EntryView; api: Updat
                     ))}
                   </Stack>
                 )}
-                {entry.type === "zip_url" && (
+                {(entry.type === "zip_url" || (entry.type === "hash_url" && withZip)) && (
                   <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
                     <Typography variant="caption">{t("assistant.entries.archiveFormat")}</Typography>
                     {(["tar.gz", "zip"] as const).map((item) => (
@@ -144,6 +161,7 @@ export default function EntryCard({ entry, api }: { entry: EntryView; api: Updat
                     ))}
                   </Stack>
                 )}
+                {entry.type === "hash_url" && <FormControlLabel control={<Checkbox checked={withZip} onChange={(event) => setWithZip(event.target.checked)} />} label={t("assistant.entries.withZip")} />}
                 {entry.type === "hash_url" && <FormControlLabel control={<Checkbox checked={withFiles} onChange={(event) => setWithFiles(event.target.checked)} />} label={t("assistant.entries.withFiles")} />}
                 <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", rowGap: 1 }}>
                   {entry.type === "zip_url" ? (

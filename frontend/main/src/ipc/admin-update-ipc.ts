@@ -166,10 +166,16 @@ export default function registerAdminUpdateIpc(): void {
   });
 
   // Archive zip d'un dossier choisi (le `to_ignore` de l'entrée exclut des fichiers) : taille, nombre de fichiers, sha256
-  ipcMain.handle("tools:build-zip", async (event, ignore: unknown, format?: unknown): Promise<ZipSummary | null> => {
-    const picked = await dialog.showOpenDialog(window(), { properties: ["openDirectory"], title: "Dossier à mettre en archive" });
-    if (picked.canceled || !picked.filePaths[0]) return null;
-    const folder = picked.filePaths[0];
+  ipcMain.handle("tools:build-zip", async (event, ignore: unknown, format?: unknown, knownFolder?: unknown): Promise<ZipSummary | null> => {
+    // `knownFolder` : dossier déjà choisi (ex : celui qui vient d'être hashé) → pas de nouvelle boîte de dialogue
+    let folder: string;
+    if (typeof knownFolder === "string" && knownFolder && fs.existsSync(knownFolder) && fs.statSync(knownFolder).isDirectory()) {
+      folder = knownFolder;
+    } else {
+      const picked = await dialog.showOpenDialog(window(), { properties: ["openDirectory"], title: "Dossier à mettre en archive" });
+      if (picked.canceled || !picked.filePaths[0]) return null;
+      folder = picked.filePaths[0];
+    }
     const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "valkream-zip-")), `${path.basename(folder) || "archive"}${archiveExtension(format)}`);
     return { folder, file, ...(await buildArchive(folder, file, patterns(ignore), format, event.sender)) };
   });

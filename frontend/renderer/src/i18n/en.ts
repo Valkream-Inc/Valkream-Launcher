@@ -496,6 +496,7 @@ const en: Messages = {
       list: { to_ignore: "To ignore", gameFolderToRemove: "To delete", gameFolderToPreserve: "To preserve" },
       build: { zip_url: "Build the zip from a folder", hash_url: "Build the manifest from a folder", steam_library: "Steam version", depot_steam: "Steam version (depot)", thunderstore_modpack_url: "Thunderstore modpack", nexus_modpack_url: "Nexus modpack", empty: "Empty entry" },
       targetLink: "Destination link", badLink: "The link must start with / (server path).",
+      withZip: "Also create the folder archive (zip option: bulk download)",
       withFiles: "Also write the folder as is (hash.json + files)", filesFolder: "Pick the folder of \"{{entry}}\"",
       archiveFormat: "Archive format", makeZip: "Pick the folder and create the archive", makeManifest: "Pick the folder and compute the hash",
       zipFile: "Zip of \"{{entry}}\" ({{count}} files)", zipDone: "Zip created: {{count}} files, {{size}} MB; link and hash updated.",

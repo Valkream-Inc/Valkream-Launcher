@@ -49,7 +49,7 @@ const paxRecord = (key: string, value: string): Buffer => {
   return Buffer.from(`${length}${body}`, "utf8");
 };
 
-async function* entries(directory: string, files: string[], report: (file: string, size: number) => void): AsyncGenerator<Buffer> {
+async function* entries(directory: string, files: string[], progress: ReturnType<typeof progressTracker>): AsyncGenerator<Buffer> {
   for (const relative of files) {
     const source = path.join(directory, ...relative.split("/"));
     const stat = fs.statSync(source);
@@ -65,11 +65,12 @@ async function* entries(directory: string, files: string[], report: (file: strin
     let sent = 0;
     for await (const chunk of fs.createReadStream(source)) {
       sent += (chunk as Buffer).length;
+      progress.advance(relative, (chunk as Buffer).length);
       yield chunk as Buffer;
     }
     if (sent !== stat.size) throw new LocalizedError("err.invalidRequest", {});
     yield padding(stat.size);
-    report(relative, stat.size);
+    progress.complete(relative);
   }
   yield Buffer.alloc(BLOCK * 2);
 }
