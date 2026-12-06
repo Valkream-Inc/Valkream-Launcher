@@ -20,7 +20,9 @@ describe("tarGzFolder", () => {
       fs.writeFileSync(path.join(source, "é.txt"), "x");
       fs.writeFileSync(path.join(source, "debug.log"), "ignoré");
       const output = path.join(base, "out", "pack.tar.gz");
-      const result = await tarGzFolder(source, output, ["*.log"]);
+      const events: number[] = [];
+      const result = await tarGzFolder(source, output, ["*.log"], (progress) => events.push(progress.done));
+      assert.deepEqual(events, [1, 2, 3]);
       assert.equal(result.fileCount, 3);
       assert.equal(result.size, fs.statSync(output).size);
       assert.equal(result.sha256, createHash("sha256").update(fs.readFileSync(output)).digest("hex"));

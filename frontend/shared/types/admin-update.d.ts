@@ -127,6 +127,15 @@ export type OutputFile =
   | { path: string; fromFile: string }
   | { path: string; fromFolder: string; ignore?: string[] };
 
+/** Avancement de la création d'une archive (un évènement par fichier terminé). */
+export interface ArchiveProgress {
+  done: number;
+  total: number;
+  bytes: number;
+  totalBytes: number;
+  file: string;
+}
+
 /** Format des archives créées par l'assistant : `tar.gz` (par défaut, en flux) ou `zip`. */
 export type ArchiveFormat = "tar.gz" | "zip";
 

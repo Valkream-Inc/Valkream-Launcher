@@ -450,6 +450,7 @@ const fr: Messages = {
       name: "Nom", avatar: "Avatar (lien)", link: "Lien", roleFr: "Rôle (fr)", roleEn: "Rôle (en)", up: "Monter", down: "Descendre",
     },
     working: "Traitement…",
+    archive: { starting: "Préparation de l'archive…", progress: "{{done}}/{{total}} fichiers · {{bytes}} / {{totalBytes}} Mo · {{file}}" },
     mods: {
       platform: "Plateforme :",
       alsoApply: "Appliquer aussi à :",

@@ -14,6 +14,7 @@ import type { EntryView } from "@shared/types";
 
 import { fail } from "../tool-helpers";
 import ThemedSelect, { Option } from "./ThemedSelect";
+import ArchiveProgressBar from "./ArchiveProgressBar";
 import { ENTRY_TYPES, isServerLink, scalarString, simpleList, suggestLink } from "./entry-helpers";
 import { contentSlots, withPlatformSlot } from "./mod-helpers";
 import OptionsSection, { useOptionCatalog } from "./OptionsSection";
@@ -30,6 +31,7 @@ export default function EntryCard({ entry, api }: { entry: EntryView; api: Updat
   const [link, setLink] = useState("");
   const [withFiles, setWithFiles] = useState(false);
   const [info, setInfo] = useState("");
+  const [archiving, setArchiving] = useState(false);
   const [format, setFormat] = useState<"tar.gz" | "zip">("tar.gz");
 
   // Emplacement visé : `all` (contenu unique) ou une plateforme (table par plateforme de `content` / `hash`)
@@ -54,6 +56,7 @@ export default function EntryCard({ entry, api }: { entry: EntryView; api: Updat
   const useZip = async () => {
     const target = chosenLink("zip");
     if (!isServerLink(target)) return fail(new Error(t("assistant.entries.badLink")));
+    setArchiving(true);
     try {
       const zip = await window.electron_API.toolsBuildZip(ignoreLines, format);
       if (!zip) return;
@@ -62,6 +65,8 @@ export default function EntryCard({ entry, api }: { entry: EntryView; api: Updat
         setInfo(t("assistant.entries.zipDone", { count: zip.fileCount, size: (zip.size / 1048576).toFixed(1), hash: zip.sha256.slice(0, 12) }));
     } catch (error) {
       fail(error);
+    } finally {
+      setArchiving(false);
     }
   };
 
@@ -142,11 +147,12 @@ export default function EntryCard({ entry, api }: { entry: EntryView; api: Updat
                 {entry.type === "hash_url" && <FormControlLabel control={<Checkbox checked={withFiles} onChange={(event) => setWithFiles(event.target.checked)} />} label={t("assistant.entries.withFiles")} />}
                 <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", rowGap: 1 }}>
                   {entry.type === "zip_url" ? (
-                    <Button variant="contained" size="small" disabled={busy} onClick={useZip}>{t("assistant.entries.makeZip")}</Button>
+                    <Button variant="contained" size="small" disabled={busy || archiving} onClick={useZip}>{t("assistant.entries.makeZip")}</Button>
                   ) : (
                     <Button variant="contained" size="small" disabled={busy} onClick={useManifest}>{t("assistant.entries.makeManifest")}</Button>
                   )}
                 </Stack>
+                <ArchiveProgressBar active={archiving} />
                 {info && <Typography variant="caption" color="success.main">{info}</Typography>}
               </Stack>
             </Box>

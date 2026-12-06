@@ -16,6 +16,7 @@ import type { EditOp, EntryView, ModScanItem, ModScanResult, ModSource } from "@
 import { fail } from "../tool-helpers";
 import { isServerLink, scalarString, simpleList } from "./entry-helpers";
 import { dependenciesOf, nextEntryVersion, withDependencyList } from "./mod-helpers";
+import ArchiveProgressBar from "./ArchiveProgressBar";
 import { dependenciesFor, existingMap, removedFrom, rowsFromScan, withSource, type BuildRow } from "./modpack-builder";
 import { nextContentLink } from "./steam-version";
 import ThemedSelect, { Option } from "./ThemedSelect";
@@ -51,6 +52,7 @@ export default function ModpackBuilder({ api }: { api: UpdateApi }) {
   const [names, setNames] = useState<Record<ModSource, string>>(DEFAULT_NAMES);
   const [version, setVersion] = useState(() => nextEntryVersion(view.version));
   const [working, setWorking] = useState(false);
+  const [zipping, setZipping] = useState(false);
 
   const known = new Set(session.remote?.entryNames ?? []);
   const counts = useMemo(() => Object.fromEntries(SOURCES.map((source) => [source, rows.filter((row) => row.included && row.source === source).length])) as Record<ModSource, number>, [rows]);
@@ -128,7 +130,8 @@ export default function ModpackBuilder({ api }: { api: UpdateApi }) {
       if (counts.custom > 0) {
         const name = targetName("custom");
         const ref = { tier: TIER, entry: name };
-        const zip = await window.electron_API.toolsZipMods(rows.filter((row) => row.included && row.source === "custom").map((row) => row.item), "tar.gz");
+        setZipping(true);
+        const zip = await window.electron_API.toolsZipMods(rows.filter((row) => row.included && row.source === "custom").map((row) => row.item), "tar.gz").finally(() => setZipping(false));
         if (!zip) return;
         const link = `${dir}${next}-${name}.tar.gz`;
         addExtra({ path: treePath(link), fromFile: zip.file }, t("assistant.builder.zipFile", { entry: name, count: zip.fileCount }));
@@ -197,6 +200,7 @@ export default function ModpackBuilder({ api }: { api: UpdateApi }) {
                   <TextField size="small" label={t("assistant.mods.newVersion")} value={version} onChange={(event) => setVersion(event.target.value)} sx={{ width: 160 }} />
                   <Button variant="contained" disabled={working || editing || !version.trim() || SOURCES.some(invalidName) || rows.every((row) => !row.included)} onClick={generate}>{t("assistant.builder.generate")}</Button>
                 </Stack>
+                <ArchiveProgressBar active={zipping} />
               </>
             )}
           </>

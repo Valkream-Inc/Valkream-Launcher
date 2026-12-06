@@ -9,7 +9,7 @@ import { describe, it } from "node:test";
 import { zipFolder } from "./zip-writer.js";
 
 describe("zipFolder", () => {
-  it("archive lisible : contenu, sous-dossiers, motifs ignorés, hash de l'archive", () => {
+  it("archive lisible : contenu, sous-dossiers, motifs ignorés, hash de l'archive", async () => {
     const base = fs.mkdtempSync(path.join(os.tmpdir(), "zip-"));
     try {
       const source = path.join(base, "src");
@@ -19,7 +19,9 @@ describe("zipFolder", () => {
       fs.writeFileSync(path.join(source, "é accentué.txt"), "x");
       fs.writeFileSync(path.join(source, "debug.log"), "ignoré");
       const output = path.join(base, "out", "pack.zip");
-      const result = zipFolder(source, output, ["*.log"]);
+      const events: number[] = [];
+      const result = await zipFolder(source, output, ["*.log"], (progress) => events.push(progress.done));
+      assert.equal(events.at(-1), result.fileCount);
       assert.equal(result.fileCount, 3);
       assert.equal(result.size, fs.statSync(output).size);
       assert.equal(result.sha256, createHash("sha256").update(fs.readFileSync(output)).digest("hex"));
@@ -39,5 +41,5 @@ describe("zipFolder", () => {
       fs.rmSync(base, { recursive: true, force: true });
     }
   });
-  it("dossier absent : erreur", () => assert.throws(() => zipFolder("/nope/nope", "/tmp/x.zip")));
+  it("dossier absent : erreur", () => assert.rejects(() => zipFolder("/nope/nope", "/tmp/x.zip")));
 });

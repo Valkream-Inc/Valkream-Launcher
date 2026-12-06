@@ -15,7 +15,7 @@ import { Readable, Transform } from "stream";
 import zlib from "zlib";
 
 import { LocalizedError } from "../errors/localized-error.js";
-import { listFiles, type ZipResult } from "./zip-writer.js";
+import { listFiles, progressTracker, type ProgressCallback, type ZipResult } from "./zip-writer.js";
 
 const BLOCK = 512;
 
@@ -49,7 +49,7 @@ const paxRecord = (key: string, value: string): Buffer => {
   return Buffer.from(`${length}${body}`, "utf8");
 };
 
-async function* entries(directory: string, files: string[]): AsyncGenerator<Buffer> {
+async function* entries(directory: string, files: string[], report: (file: string, size: number) => void): AsyncGenerator<Buffer> {
   for (const relative of files) {
     const source = path.join(directory, ...relative.split("/"));
     const stat = fs.statSync(source);
@@ -69,12 +69,13 @@ async function* entries(directory: string, files: string[]): AsyncGenerator<Buff
     }
     if (sent !== stat.size) throw new LocalizedError("err.invalidRequest", {});
     yield padding(stat.size);
+    report(relative, stat.size);
   }
   yield Buffer.alloc(BLOCK * 2);
 }
 
 /** Crée `output` (`.tar.gz`) avec le contenu de `directory` (racine de l'archive = le dossier). */
-export const tarGzFolder = async (directory: string, output: string, ignore: readonly string[] = []): Promise<ZipResult> => {
+export const tarGzFolder = async (directory: string, output: string, ignore: readonly string[] = [], onProgress?: ProgressCallback): Promise<ZipResult> => {
   if (!fs.existsSync(directory) || !fs.statSync(directory).isDirectory()) throw new LocalizedError("err.folderMissing", { directory });
   const files = listFiles(directory, ignore);
   fs.mkdirSync(path.dirname(output), { recursive: true });
@@ -88,7 +89,7 @@ export const tarGzFolder = async (directory: string, output: string, ignore: rea
     },
   });
   try {
-    await pipeline(Readable.from(entries(directory, files)), zlib.createGzip({ level: 6 }), tap, fs.createWriteStream(output));
+    await pipeline(Readable.from(entries(directory, files, progressTracker(directory, files, onProgress))), zlib.createGzip({ level: 6 }), tap, fs.createWriteStream(output));
   } catch (error) {
     fs.rmSync(output, { force: true });
     throw error;

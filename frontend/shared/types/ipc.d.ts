@@ -15,6 +15,7 @@ import type {
   RemoteGameFiles,
   ZipSummary,
   ArchiveFormat,
+  ArchiveProgress,
   InstanceId,
   InstanceInfos,
   InstanceReport,
@@ -104,6 +105,8 @@ export interface ElectronAPI {
   toolsDepotExport(results: DepotVersionResult[], snippet: string): Promise<{ output: string } | null>;
   onToolsDepotProgress(callback: (data: DepotVersionsProgress) => void): void;
   removeToolsDepotProgressListeners(): void;
+  onToolsArchiveProgress(callback: (data: ArchiveProgress) => void): void;
+  removeToolsArchiveProgressListeners(): void;
   /** Écrit `hash.json` + `hash/` du dernier dossier hashé dans un dossier choisi. `null` si annulé. */
   toolsExportHash(ignore: string[]): Promise<{ output: string } | null>;
   /** Liste `Auteur-Nom-Version` (texte, JSON ou lien) → mods avec image, description et lien. `key` : chemin du tableau dans un JSON (ex : `dependencies`). Un lien de page Thunderstore donne le mod (+ ses dépendances si `withDependencies`, défaut oui). */
