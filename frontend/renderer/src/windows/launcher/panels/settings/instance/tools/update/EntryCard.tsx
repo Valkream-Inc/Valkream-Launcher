@@ -16,7 +16,6 @@ import { fail } from "../tool-helpers";
 import ThemedSelect, { Option } from "./ThemedSelect";
 import { ENTRY_TYPES, isServerLink, scalarString, simpleList, suggestLink } from "./entry-helpers";
 import OptionsSection, { useOptionCatalog } from "./OptionsSection";
-import ModListPanel from "./ModListPanel";
 import SteamVersionPanel from "./SteamVersionPanel";
 import { treePath, type UpdateApi } from "./use-update-session";
 
@@ -108,7 +107,7 @@ export default function EntryCard({ entry, api }: { entry: EntryView; api: Updat
             </>
           )}
 
-          {entry.type === "thunderstore_modpack_url" && <ModListPanel entry={entry} api={api} />}
+          {entry.type === "thunderstore_modpack_url" && <Typography variant="caption">{t("assistant.mods.inStep")}</Typography>}
 
           {(entry.type === "zip_url" || entry.type === "hash_url") && (
             <Box className="ua-card">

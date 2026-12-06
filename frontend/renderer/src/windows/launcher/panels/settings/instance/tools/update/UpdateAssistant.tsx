@@ -2,8 +2,8 @@
  * @author Valkream Team
  * @license MIT-NC
  *
- * Assistant de mise à jour (admin) : 1. source, 2. entrées, 3. notes / événement / maintenance / équipe,
- * 4. résumé et enregistrement. Chaque étape est un bloc des réglages (même habillage que le reste du launcher).
+ * Assistant de mise à jour (admin) : 1. source, 2. entrées, 3. mods, 4. notes / événement / maintenance / équipe,
+ * 5. résumé et enregistrement. Chaque étape est un bloc des réglages (même habillage que le reste du launcher).
  */
 
 import { Button, Step, StepButton, Stepper, Typography } from "@mui/material";
@@ -13,13 +13,14 @@ import { useTranslation } from "react-i18next";
 import SettingsBox from "../../../component/settings-box/settings-box";
 import SettingsTitle from "../../../component/settings-title/settings-title";
 import EntriesStep from "./EntriesStep";
+import ModsStep from "./ModsStep";
 import NotesStep from "./NotesStep";
 import SourceStep from "./SourceStep";
 import SummaryStep from "./SummaryStep";
 import { useUpdateSession } from "./use-update-session";
 import "./update-assistant.css";
 
-const STEPS = ["source", "entries", "notes", "summary"] as const;
+const STEPS = ["source", "entries", "mods", "notes", "summary"] as const;
 
 export default function UpdateAssistant() {
   const { t } = useTranslation();
@@ -32,6 +33,7 @@ export default function UpdateAssistant() {
   const pages: Record<(typeof STEPS)[number], ReactNode> = {
     source: <SourceStep api={api} />,
     entries: <EntriesStep api={api} />,
+    mods: <ModsStep api={api} />,
     notes: <NotesStep api={api} />,
     summary: <SummaryStep api={api} />,
   };

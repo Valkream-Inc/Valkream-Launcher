@@ -15,7 +15,9 @@ import type { BumpPart, Channel, LatestWarning, OutputFile, ToolsLinkCheck } fro
 import { archiveName } from "../../../../../../../instances/bump-latest";
 import { fail } from "../tool-helpers";
 import ThemedSelect, { Option } from "./ThemedSelect";
+import { buildReadme, readmeModsOf } from "./readme";
 import { notesOf } from "./linked-json";
+import { buildReadme, readmeModsOf } from "./readme";
 import { ALL_CHANNELS } from "./SourceStep";
 import { defaultLatestLink, treePath, type UpdateApi } from "./use-update-session";
 
@@ -29,6 +31,7 @@ export default function SummaryStep({ api }: { api: UpdateApi }) {
   const view = session.view;
   const [part, setPart] = useState<Part>("patch");
   const [archive, setArchive] = useState(true);
+  const [readme, setReadme] = useState(false);
   const [links, setLinks] = useState<ToolsLinkCheck[] | null>(null);
   const [saving, setSaving] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -69,6 +72,13 @@ export default function SummaryStep({ api }: { api: UpdateApi }) {
           const slash = path.lastIndexOf("/");
           files.push({ path: `${path.slice(0, slash + 1)}${archiveName(path.slice(slash + 1), previousVersion)}`, text: previous });
         }
+      }
+      if (readme) {
+        const notes = notesOf(session.changelog?.text ?? "", view?.version ?? "").fr;
+        files.push({
+          path: `games/${session.gameId}/README.md`,
+          text: buildReadme({ game: session.gameId, version: view?.version ?? "", channel: session.target, date: new Date().toISOString(), notes, mods: readmeModsOf(session.mods?.text ?? "") }),
+        });
       }
       for (const key of changedTexts) files.push({ path: treePath(session[key]!.link!), text: session[key]!.text });
       for (const { label: _label, ...file } of Object.values(session.extra)) files.push(file);
@@ -136,6 +146,7 @@ export default function SummaryStep({ api }: { api: UpdateApi }) {
         </ThemedSelect>
         {promoting && <Alert severity="info">{t("assistant.summary.promote", { from: session.channel, to: session.target })}</Alert>}
         {!session.remote?.channels[session.target] && <Alert severity="warning">{t("assistant.summary.channelUndeclared", { channel: session.target, link: defaultLatestLink(session.gameId, session.target) })}</Alert>}
+        <FormControlLabel control={<Checkbox checked={readme} onChange={(event) => setReadme(event.target.checked)} />} label={t("assistant.summary.readme")} />
         <FormControlLabel control={<Checkbox checked={archive} onChange={(event) => setArchive(event.target.checked)} />} label={t("assistant.summary.archive")} />
       </Stack>
 
