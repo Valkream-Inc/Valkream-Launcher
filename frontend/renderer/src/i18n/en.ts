@@ -153,7 +153,6 @@ const en: Messages = {
         "If you have any problem, do not hesitate to reach us on our Discord server.",
     },
     debug: {
-    launchCommand: "Command run by “Play”",
       text: "Opens the launcher console. ⚠️ For troubleshooting with support only.",
       button: "Open console",
       opened: "Console opened!",
@@ -350,6 +349,7 @@ const en: Messages = {
       "Cancelled after {{seconds}}s: {{ok}} succeeded, {{failed}} failed",
   },
   debug: {
+    launchCommand: "Command run by “Play”",
     search: "Search an entry…",
     toolbar: "Diagnostics toolbar",
     status: {

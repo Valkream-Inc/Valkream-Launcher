@@ -156,7 +156,6 @@ const fr: Messages = {
         "Si vous avez des problèmes, n'hésitez pas à nous joindre sur notre serveur Discord.",
     },
     debug: {
-    launchCommand: "Commande exécutée par « Jouer »",
       text: "Ouvre la console du launcher. ⚠️ Réservé au dépannage avec le support.",
       button: "Ouvrir la console",
       opened: "Console ouverte !",
@@ -353,6 +352,7 @@ const fr: Messages = {
       "Annulée après {{seconds}} s : {{ok}} réussie(s), {{failed}} en échec",
   },
   debug: {
+    launchCommand: "Commande exécutée par « Jouer »",
     search: "Rechercher une entrée…",
     toolbar: "Barre d'outils du diagnostic",
     status: {
