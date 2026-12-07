@@ -462,7 +462,7 @@ const en: Messages = {
       name: "Name", avatar: "Avatar (link)", link: "Link", roleFr: "Role (fr)", roleEn: "Role (en)", up: "Move up", down: "Move down",
     },
     working: "Working…",
-    archive: { starting: "Preparing the archive…", progress: "{{done}}/{{total}} files · {{bytes}} / {{totalBytes}} MB · {{file}}" },
+    archive: { quiet: "Writing a large file (the disk may slow down for a few seconds)…", starting: "Preparing the archive…", progress: "{{done}}/{{total}} files · {{bytes}} / {{totalBytes}} MB · {{file}}" },
     mods: {
       platform: "Platform:",
       alsoApply: "Also apply to:",

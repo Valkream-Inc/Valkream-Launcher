@@ -80,14 +80,28 @@ const copyFolder = (from: string, to: string, ignore: readonly string[], prefix 
 const archiveExtension = (format: unknown): string => (format === "zip" ? ".zip" : ".tar.gz");
 const buildArchive = async (directory: string, file: string, ignore: string[], format: unknown, sender?: WebContents) => {
   // Avancement envoyé à l'interface (au plus ~10 fois par seconde, et toujours le dernier fichier)
+  // (le dernier avancement est toujours envoyé, même retenu par la limite : sinon la barre semble figée sur un gros fichier)
   let last = 0;
-  const onProgress = (progress: ArchiveProgress): void => {
-    const now = Date.now();
-    if (now - last < 100 && progress.done < progress.total) return;
-    last = now;
+  let pending: ArchiveProgress | null = null;
+  let timer: NodeJS.Timeout | undefined;
+  const send = (progress: ArchiveProgress): void => {
+    last = Date.now();
+    pending = null;
     if (sender && !sender.isDestroyed()) sender.send("tools:archive-progress", progress);
   };
-  return format === "zip" ? zipFolder(directory, file, ignore, onProgress) : tarGzFolder(directory, file, ignore, onProgress);
+  const onProgress = (progress: ArchiveProgress): void => {
+    if (Date.now() - last >= 100 || progress.done >= progress.total) return send(progress);
+    pending = progress;
+    timer ??= setTimeout(() => {
+      timer = undefined;
+      if (pending) send(pending);
+    }, 100);
+  };
+  try {
+    return await (format === "zip" ? zipFolder(directory, file, ignore, onProgress) : tarGzFolder(directory, file, ignore, onProgress));
+  } finally {
+    clearTimeout(timer);
+  }
 };
 
 export default function registerAdminUpdateIpc(): void {

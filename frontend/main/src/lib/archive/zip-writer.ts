@@ -162,7 +162,7 @@ export const zipFolder = async (directory: string, output: string, ignore: reado
         },
       });
       const deflate = zlib.createDeflateRaw({ level: 6 });
-      pipeline(fs.createReadStream(source), tap, deflate, () => undefined);
+      pipeline(fs.createReadStream(source, { highWaterMark: 1024 * 1024 }), tap, deflate, () => undefined);
       for await (const chunk of deflate) {
         await write(chunk as Buffer);
         compressed += (chunk as Buffer).length;

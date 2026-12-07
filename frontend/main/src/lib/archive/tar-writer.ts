@@ -63,7 +63,7 @@ async function* entries(directory: string, files: string[], progress: ReturnType
     }
     yield header(name.length > 100 ? relative.slice(-50) : relative, stat.size, mtime, "0");
     let sent = 0;
-    for await (const chunk of fs.createReadStream(source)) {
+    for await (const chunk of fs.createReadStream(source, { highWaterMark: 1024 * 1024 })) {
       sent += (chunk as Buffer).length;
       progress.advance(relative, (chunk as Buffer).length);
       yield chunk as Buffer;
