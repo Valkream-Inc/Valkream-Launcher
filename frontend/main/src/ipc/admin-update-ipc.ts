@@ -29,7 +29,6 @@ import { tarGzFolder } from "../lib/archive/tar-writer.js";
 import { pipeline } from "stream/promises";
 import { listFiles, zipFolder, type ArchiveProgress } from "../lib/archive/zip-writer.js";
 import { classifyMods, scanModsFolder } from "../instances/tools/mods-scan.js";
-import { matchesAny } from "../lib/format/patterns.js";
 import { isObject } from "../lib/format/guards.js";
 import { resolveInside } from "../lib/fs/paths.js";
 import { noCache } from "../core/constants.js";
