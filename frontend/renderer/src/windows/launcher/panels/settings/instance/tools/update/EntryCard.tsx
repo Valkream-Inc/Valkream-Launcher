@@ -149,7 +149,7 @@ export default function EntryCard({ entry, api }: { entry: EntryView; api: Updat
             <Box className="ua-card">
               <Stack spacing={1}>
                 <Typography variant="subtitle2">{t(`assistant.entries.build.${entry.type}`)}</Typography>
-                <TextField size="small" label={t("assistant.entries.targetLink")} value={link} placeholder={entry.type === "zip_url" ? chosenLink("zip") : suggestLink(session.gameId, entry.entry, "manifest", entry.version)} onChange={(event) => setLink(event.target.value)} slotProps={mono} />
+                <TextField size="small" label={t("assistant.entries.targetLink")} value={link} placeholder={entry.type === "zip_url" ? chosenLink("zip") : suggestLink(session.gameId, session.target, entry.entry, "manifest", entry.version, slotKey)} onChange={(event) => setLink(event.target.value)} slotProps={mono} />
                 {choices.length > 1 && (
                   <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 0.5 }}>
                     <Typography variant="caption">{t("assistant.mods.platform")}</Typography>
