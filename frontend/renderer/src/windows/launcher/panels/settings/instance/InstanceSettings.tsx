@@ -281,7 +281,7 @@ export default function InstanceSettings({
         <SelectLanguage />
         <SelectLauncherTheme />
         <SelectLauncherBackgroundType />
-        <NexusKeySetting />
+        {isDevActive && <NexusKeySetting />}
       </SettingsTab>
 
       <SettingsTab id="game" activeTab={activeTab}>
