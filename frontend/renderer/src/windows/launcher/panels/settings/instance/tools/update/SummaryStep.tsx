@@ -14,6 +14,7 @@ import type { BumpPart, Channel, LatestWarning, OutputFile, ToolsLinkCheck } fro
 
 import { archiveName } from "../../../../../../../instances/bump-latest";
 import { fail } from "../tool-helpers";
+import ArchiveProgressBar from "./ArchiveProgressBar";
 import ThemedSelect, { Option } from "./ThemedSelect";
 import { notesOf } from "./linked-json";
 import { buildReadme, readmeModsOf } from "./readme";
@@ -179,6 +180,7 @@ export default function SummaryStep({ api }: { api: UpdateApi }) {
           <Button variant="contained" disabled={saving || busy || needsBump} onClick={save}>{t("assistant.summary.save")}</Button>
           <Button color="inherit" onClick={reset}>{t("assistant.summary.restart")}</Button>
         </Stack>
+        <ArchiveProgressBar active={saving} />
         {needsBump && (
           <Alert severity="error" action={<Button color="inherit" size="small" disabled={busy || part === "none"} onClick={bump}>{t("assistant.summary.bumpNow")}</Button>}>
             {t("assistant.summary.mustBump")}

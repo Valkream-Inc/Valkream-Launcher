@@ -26,7 +26,8 @@ import type {
 
 import { LocalizedError } from "../lib/errors/localized-error.js";
 import { tarGzFolder } from "../lib/archive/tar-writer.js";
-import { zipFolder, type ArchiveProgress } from "../lib/archive/zip-writer.js";
+import { pipeline } from "stream/promises";
+import { listFiles, zipFolder, type ArchiveProgress } from "../lib/archive/zip-writer.js";
 import { classifyMods, scanModsFolder } from "../instances/tools/mods-scan.js";
 import { matchesAny } from "../lib/format/patterns.js";
 import { isObject } from "../lib/format/guards.js";
@@ -66,21 +67,10 @@ const readIndexFile = async (value: unknown, name: string, errors: string[]): Pr
   return { text: JSON.stringify(value, null, 2) };
 };
 
-const copyFolder = (from: string, to: string, ignore: readonly string[], prefix = ""): void => {
-  fs.mkdirSync(to, { recursive: true });
-  for (const item of fs.readdirSync(from, { withFileTypes: true })) {
-    const relative = prefix ? `${prefix}/${item.name}` : item.name;
-    if (matchesAny(relative, ignore)) continue;
-    if (item.isDirectory()) copyFolder(path.join(from, item.name), path.join(to, item.name), ignore, relative);
-    else if (item.isFile()) fs.copyFileSync(path.join(from, item.name), path.join(to, item.name));
-  }
-};
-
 /** Format d'archive demandé : `.tar.gz` par défaut (en flux), `.zip` sur demande. */
 const archiveExtension = (format: unknown): string => (format === "zip" ? ".zip" : ".tar.gz");
-const buildArchive = async (directory: string, file: string, ignore: string[], format: unknown, sender?: WebContents) => {
-  // Avancement envoyé à l'interface (au plus ~10 fois par seconde, et toujours le dernier fichier)
-  // (le dernier avancement est toujours envoyé, même retenu par la limite : sinon la barre semble figée sur un gros fichier)
+/** Envoi de l'avancement à l'interface (au plus ~10 fois par seconde ; le dernier avancement est toujours envoyé, retenu au besoin). */
+const progressSender = (sender?: WebContents) => {
   let last = 0;
   let pending: ArchiveProgress | null = null;
   let timer: NodeJS.Timeout | undefined;
@@ -89,19 +79,34 @@ const buildArchive = async (directory: string, file: string, ignore: string[], f
     pending = null;
     if (sender && !sender.isDestroyed()) sender.send("tools:archive-progress", progress);
   };
-  const onProgress = (progress: ArchiveProgress): void => {
-    if (Date.now() - last >= 100 || progress.done >= progress.total) return send(progress);
-    pending = progress;
-    timer ??= setTimeout(() => {
-      timer = undefined;
-      if (pending) send(pending);
-    }, 100);
+  return {
+    onProgress(progress: ArchiveProgress): void {
+      if (Date.now() - last >= 100 || progress.done >= progress.total) return send(progress);
+      pending = progress;
+      timer ??= setTimeout(() => {
+        timer = undefined;
+        if (pending) send(pending);
+      }, 100);
+    },
+    stop: (): void => clearTimeout(timer),
   };
+};
+
+const buildArchive = async (directory: string, file: string, ignore: string[], format: unknown, sender?: WebContents) => {
+  const { onProgress, stop } = progressSender(sender);
   try {
     return await (format === "zip" ? zipFolder(directory, file, ignore, onProgress) : tarGzFolder(directory, file, ignore, onProgress));
   } finally {
-    clearTimeout(timer);
+    stop();
   }
+};
+
+/** Copie en flux (blocs de 1 Mo, sans bloquer le processus principal) avec les octets copiés au fil de l'eau. */
+const copyStream = async (from: string, to: string, onBytes: (count: number) => void): Promise<void> => {
+  fs.mkdirSync(path.dirname(to), { recursive: true });
+  const reader = fs.createReadStream(from, { highWaterMark: 1024 * 1024 });
+  reader.on("data", (chunk) => onBytes(chunk.length));
+  await pipeline(reader, fs.createWriteStream(to));
 };
 
 export default function registerAdminUpdateIpc(): void {
@@ -196,7 +201,7 @@ export default function registerAdminUpdateIpc(): void {
   });
 
   // Écrit les fichiers modifiés dans un dossier choisi, à leur place dans l'arborescence du serveur (`games/<id>/…`)
-  ipcMain.handle("tools:save-files", async (_event, files: unknown): Promise<{ directory: string; written: string[] } | null> => {
+  ipcMain.handle("tools:save-files", async (event, files: unknown): Promise<{ directory: string; written: string[] } | null> => {
     if (!Array.isArray(files) || files.length === 0) return null;
     const picked = await dialog.showOpenDialog(window(), {
       properties: ["openDirectory", "createDirectory"],
@@ -206,23 +211,51 @@ export default function registerAdminUpdateIpc(): void {
     if (picked.canceled || !picked.filePaths[0]) return null;
     const directory = picked.filePaths[0];
     lastOutput = directory;
-    const written: string[] = [];
+
+    // Plan : chaque fichier à écrire (texte, fichier, fichiers d'un dossier), validé avant toute écriture
+    type Job = { destination: string; raw: string; kind: "text"; text: string } | { destination: string; raw: string; kind: "copy"; source: string; size: number };
+    const jobs: Job[] = [];
+    const roots: string[] = [];
     for (const raw of files as OutputFile[]) {
       if (!isObject(raw) || typeof raw.path !== "string" || /(^|[\\/])\.\.([\\/]|$)/.test(raw.path))
         throw new LocalizedError("err.saveUnsafePath", { path: String((raw as { path?: unknown })?.path) });
       const destination = resolveInside(directory, raw.path);
-      if ("text" in raw && typeof raw.text === "string") {
-        fs.mkdirSync(path.dirname(destination), { recursive: true });
-        fs.writeFileSync(destination, raw.text);
-      } else if ("fromFile" in raw && typeof raw.fromFile === "string") {
-        fs.mkdirSync(path.dirname(destination), { recursive: true });
-        fs.copyFileSync(raw.fromFile, destination);
-      } else if ("fromFolder" in raw && typeof raw.fromFolder === "string") {
+      if ("text" in raw && typeof raw.text === "string") jobs.push({ destination, raw: raw.path, kind: "text", text: raw.text });
+      else if ("fromFile" in raw && typeof raw.fromFile === "string") jobs.push({ destination, raw: raw.path, kind: "copy", source: raw.fromFile, size: fs.statSync(raw.fromFile).size });
+      else if ("fromFolder" in raw && typeof raw.fromFolder === "string") {
+        roots.push(raw.path);
         fs.rmSync(destination, { recursive: true, force: true });
-        copyFolder(raw.fromFolder, destination, patterns(raw.ignore));
-      } else continue;
-      written.push(raw.path);
+        fs.mkdirSync(destination, { recursive: true });
+        for (const relative of listFiles(raw.fromFolder, patterns(raw.ignore))) {
+          const source = path.join(raw.fromFolder, ...relative.split("/"));
+          jobs.push({ destination: path.join(destination, ...relative.split("/")), raw: raw.path, kind: "copy", source, size: fs.statSync(source).size });
+        }
+      }
     }
+
+    const totalBytes = jobs.reduce((sum, job) => sum + (job.kind === "copy" ? job.size : 0), 0);
+    const { onProgress, stop } = progressSender(event.sender);
+    let done = 0;
+    let bytes = 0;
+    const report = (file: string): void => onProgress({ done, total: jobs.length, bytes, totalBytes, file });
+    try {
+      for (const job of jobs) {
+        if (job.kind === "text") {
+          fs.mkdirSync(path.dirname(job.destination), { recursive: true });
+          await fs.promises.writeFile(job.destination, job.text);
+        } else {
+          await copyStream(job.source, job.destination, (count) => {
+            bytes += count;
+            report(job.raw);
+          });
+        }
+        done += 1;
+        report(job.raw);
+      }
+    } finally {
+      stop();
+    }
+    const written = [...new Set([...jobs.map((job) => job.raw), ...roots])];
     return { directory, written };
   });
 }
