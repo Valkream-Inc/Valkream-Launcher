@@ -19,7 +19,7 @@ describe("prechangelog", () => {
     ];
     const mods = { "mods-thunderstore": { added: [{ id: "D-d", version: "3" }], removed: [{ id: "B-b", version: "1" }], updated: [{ id: "A-a", from: "1", to: "2" }] } };
     const fr = buildPreChangelog(entries, mods, "fr");
-    assert.match(fr, /\*\*Jeu\*\*\n- valheim 1\.0 → 1\.1 — mis à jour \(options : buildid\)/);
+    assert.match(fr, /\*\*Jeu\*\*\n- valheim 1\.0 → 1\.1 — mis à jour\n/);
     assert.match(fr, /\*\*Configurations\*\*\n- configs 2 → 3/);
     assert.match(fr, /- A-a 1 → 2 — mis à jour\n- B-b — retiré|- D-d 3 — ajouté\n- A-a 1 → 2 — mis à jour\n- B-b — retiré/);
     assert.doesNotMatch(fr, /mods-thunderstore —/);

@@ -61,11 +61,13 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
   const diffKey = `${entry.tier}|${entry.entry}|${slot?.key ?? "all"}`;
   const setModDiff = api.setModDiff;
   useEffect(() => {
-    setModDiff(diffKey, rows ? diffMods(origin, rows) : null);
-  }, [rows, origin, diffKey, setModDiff]);
+    setModDiff(diffKey, rows && !external ? diffMods(origin, rows) : null);
+  }, [rows, origin, diffKey, setModDiff, external]);
 
-  const supported = (link !== null && isServerLink(link)) || inline !== null;
-  const where = inline ? t("assistant.mods.whereInline") : link && isServerLink(link) ? t("assistant.mods.whereFile", { link }) : t("assistant.mods.whereOther");
+  // Lien externe (page de modpack Thunderstore / Hexium) : lecture seule, mais on liste les mods, leurs mises à jour et on génère l'onglet Mods
+  const external = inline === null && link !== null && /^https:\/\//i.test(link);
+  const supported = (link !== null && isServerLink(link)) || inline !== null || external;
+  const where = inline ? t("assistant.mods.whereInline") : link && isServerLink(link) ? t("assistant.mods.whereFile", { link }) : t("assistant.mods.whereExternal", { link: link ?? "" });
 
   const load = async (fresh = false) => {
     setWorking(true);
@@ -74,6 +76,15 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
         setRows(toRows(inline));
         setBaseline(toRows(inline).map((row) => row.id));
         setOrigin(toRows(inline));
+      } else if (external) {
+        // Page externe : ses dépendances forment la liste, comparées d'emblée aux dernières versions publiées
+        const result = await window.electron_API.toolsModUpdates(link!, apiName);
+        const loaded: Row[] = result.mods.map((mod) => ({ id: mod.id, version: mod.current, latest: mod.latest }));
+        setTemplate(null);
+        setRows(loaded);
+        setBaseline(loaded.map((row) => row.id));
+        setOrigin(loaded.map(({ id, version }) => ({ id, version })));
+        if (result.failed.length > 0) fail(new Error(result.failed.map((item) => `${item.id} : ${item.error}`).join("\n")));
       } else {
         // Une copie déjà préparée dans cette session prime sur la version en ligne
         const text = (fresh ? undefined : (session.extra[treePath(link!)] as { text?: string } | undefined)?.text) ?? (await window.electron_API.toolsFetchText(link!));
@@ -143,7 +154,7 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
   };
 
   const original = inline ? toLines(toRows(inline)) : template ? dependenciesOf(template, key) : [];
-  const dirty = rows !== null && JSON.stringify(toLines(rows)) !== JSON.stringify(original);
+  const dirty = !external && rows !== null && JSON.stringify(toLines(rows)) !== JSON.stringify(original);
   const outdated = rows?.filter((row) => row.latest && row.latest !== row.version) ?? [];
 
   // Liste de l'onglet Mods (mods.json du serveur) : les mods de cette entrée sont ajoutés / mis à jour, ceux retirés de l'entrée sont
@@ -209,6 +220,7 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
       <Stack spacing={1.25}>
         <Typography variant="subtitle2">{t("assistant.mods.title")}</Typography>
         <Typography variant="caption" sx={{ wordBreak: "break-all" }}>{where} · {nexus ? "Nexus Mods" : t("assistant.mods.api", { api: apiName })}</Typography>
+        {external && <Alert severity="info">{t("assistant.mods.externalNote")}</Alert>}
         {slotsInfo.perPlatform && (
           <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 1 }}>
             <Typography variant="caption">{t("assistant.mods.platform")}</Typography>

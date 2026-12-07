@@ -42,8 +42,8 @@ export interface EntryChange {
 type Lang = "fr" | "en";
 
 const WORDS = {
-  fr: { game: "Jeu", mods: "Mods", configs: "Configurations", other: "Autres", added: "ajouté", removed: "retiré", updated: "mis à jour", changed: "modifié", fields: "options" },
-  en: { game: "Game", mods: "Mods", configs: "Configuration", other: "Other", added: "added", removed: "removed", updated: "updated", changed: "changed", fields: "options" },
+  fr: { game: "Jeu", mods: "Mods", configs: "Configurations", other: "Autres", added: "ajouté", removed: "retiré", updated: "mis à jour", changed: "modifié" },
+  en: { game: "Game", mods: "Mods", configs: "Configuration", other: "Other", added: "added", removed: "removed", updated: "updated", changed: "changed" },
 } as const;
 
 const section = (entry: EntryChange): "game" | "configs" | "other" => (/config/i.test(entry.entry) ? "configs" : entry.tier === "game-base" ? "game" : "other");
@@ -51,8 +51,7 @@ const section = (entry: EntryChange): "game" | "configs" | "other" => (/config/i
 const label = (entry: EntryChange, lang: Lang): string => {
   const w = WORDS[lang];
   const version = entry.from && entry.to && entry.from !== entry.to ? ` ${entry.from} → ${entry.to}` : entry.to && entry.kind !== "removed" ? ` ${entry.to}` : "";
-  const fields = entry.fields.length > 0 ? ` (${w.fields} : ${entry.fields.join(", ")})` : "";
-  return `${entry.entry}${version} — ${w[entry.kind === "changed" ? (entry.from !== entry.to && entry.to ? "updated" : "changed") : entry.kind]}${fields}`;
+  return `${entry.entry}${version} — ${w[entry.kind === "changed" ? (entry.from !== entry.to && entry.to ? "updated" : "changed") : entry.kind]}`;
 };
 
 /** Notes dans la langue demandée ; chaîne vide quand rien n'a changé. */

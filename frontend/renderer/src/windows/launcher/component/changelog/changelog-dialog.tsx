@@ -26,7 +26,7 @@ export default function ChangelogDialog({ markdown, version, onClose }: Props) {
       onClose={onClose}
       type="info"
       title={version ? t("changelog.titleVersion", { version }) : t("changelog.title")}
-      message={<Box sx={{ maxHeight: "50vh", overflowY: "auto", textAlign: "left", pr: 1 }}>{markdown && <SimpleMarkdown source={markdown} />}</Box>}
+      message={<Box sx={{ maxHeight: "50vh", overflowY: "auto", textAlign: "left", pr: 1, "& .MuiTypography-root": { color: "inherit" } }}>{markdown && <SimpleMarkdown source={markdown} />}</Box>}
       buttons={[{ text: t("common.close"), action: onClose, variant: "main" }]}
     />
   );
