@@ -69,3 +69,40 @@ export const createIndexValue = (indexText: string, key: string, valueText: stri
   if (!isRecord(index) || value === undefined || index[key] !== undefined) return null;
   return dump({ ...index, [key]: value });
 };
+
+/** Valeur lue à `path` dans l'index (`undefined` si absente ou index illisible). */
+export const readIndex = (indexText: string, path: readonly string[]): unknown => {
+  let current: unknown = parseJson(indexText);
+  for (const key of path) {
+    if (!isRecord(current)) return undefined;
+    current = current[key];
+  }
+  return current;
+};
+
+/**
+ * Écrit (ou, avec `undefined`, retire) la valeur à `path`. Les objets intermédiaires sont créés au besoin et retirés
+ * quand ils deviennent vides ; `null` si l'index est illisible ou si un maillon du chemin n'est pas un objet.
+ */
+export const setIn = (indexText: string, path: readonly string[], value: unknown): string | null => {
+  const index = parseJson(indexText);
+  if (!isRecord(index) || path.length === 0) return null;
+  const write = (node: Json, depth: number): Json | null => {
+    const key = path[depth];
+    const next: Json = { ...node };
+    if (depth === path.length - 1) {
+      if (value === undefined) delete next[key];
+      else next[key] = value;
+      return next;
+    }
+    const child = node[key];
+    if (child !== undefined && !isRecord(child)) return null;
+    const written = write(isRecord(child) ? child : {}, depth + 1);
+    if (written === null) return null;
+    if (Object.keys(written).length === 0) delete next[key];
+    else next[key] = written;
+    return next;
+  };
+  const result = write(index, 0);
+  return result === null ? null : dump(result);
+};

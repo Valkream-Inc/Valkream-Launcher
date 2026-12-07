@@ -12,6 +12,8 @@ import { useTranslation } from "react-i18next";
 
 import SettingsBox from "../../../component/settings-box/settings-box";
 import SettingsTitle from "../../../component/settings-title/settings-title";
+import GameStep from "./GameStep";
+import IndexStep from "./IndexStep";
 import EntriesStep from "./EntriesStep";
 import ModsStep from "./ModsStep";
 import NotesStep from "./NotesStep";
@@ -20,7 +22,7 @@ import SummaryStep from "./SummaryStep";
 import { useUpdateSession } from "./use-update-session";
 import "./update-assistant.css";
 
-const STEPS = ["source", "entries", "mods", "notes", "summary"] as const;
+const STEPS = ["game", "index", "source", "entries", "mods", "notes", "summary"] as const;
 
 export default function UpdateAssistant() {
   const { t } = useTranslation();
@@ -28,9 +30,14 @@ export default function UpdateAssistant() {
   const [step, setStep] = useState(0);
   // « Recommencer » vide la session ET revient à la première étape
   const api = { ...session, reset: () => { session.reset(); setStep(0); } };
-  const ready = api.session.view !== null;
+  // Jeu → Index → Source : l'index suffit ; les étapes suivantes demandent un latest chargé
+  const hasIndex = api.session.index !== null;
+  const hasLatest = api.session.view !== null;
+  const reachable = (position: number): boolean => position === 0 || (position <= 2 ? hasIndex : hasLatest);
 
   const pages: Record<(typeof STEPS)[number], ReactNode> = {
+    game: <GameStep api={api} />,
+    index: <IndexStep api={api} />,
     source: <SourceStep api={api} />,
     entries: <EntriesStep api={api} />,
     mods: <ModsStep api={api} />,
@@ -46,8 +53,8 @@ export default function UpdateAssistant() {
           <Typography variant="body2">{t("assistant.intro")}</Typography>
           <Stepper nonLinear activeStep={step} alternativeLabel>
             {STEPS.map((id, index) => (
-              <Step key={id} completed={ready && index < step}>
-                <StepButton disabled={index > 0 && !ready} onClick={() => setStep(index)}>{t(`assistant.steps.${id}`)}</StepButton>
+              <Step key={id} completed={reachable(index) && index < step}>
+                <StepButton disabled={!reachable(index)} onClick={() => setStep(index)}>{t(`assistant.steps.${id}`)}</StepButton>
               </Step>
             ))}
           </Stepper>
@@ -55,7 +62,7 @@ export default function UpdateAssistant() {
       </SettingsBox>
       {/* Étapes gardées montées : on ne perd pas ce qui est saisi en naviguant. */}
       {STEPS.map((id, index) =>
-        index > 0 && !ready ? null : (
+        !reachable(index) ? null : (
           <div key={id} hidden={step !== index}>
             <SettingsTitle warn={false}>{index + 1}. {t(`assistant.steps.${id}`)}</SettingsTitle>
             <SettingsBox warn={false}>
@@ -66,7 +73,7 @@ export default function UpdateAssistant() {
       )}
       <div className="ua-nav">
         <Button variant="outlined" color="inherit" disabled={step === 0} onClick={() => setStep(step - 1)}>{t("assistant.previous")}</Button>
-        <Button variant="contained" disabled={step === STEPS.length - 1 || !ready} onClick={() => setStep(step + 1)}>{t("assistant.next")}</Button>
+        <Button variant="contained" disabled={step === STEPS.length - 1 || !reachable(step + 1)} onClick={() => setStep(step + 1)}>{t("assistant.next")}</Button>
       </div>
     </>
   );

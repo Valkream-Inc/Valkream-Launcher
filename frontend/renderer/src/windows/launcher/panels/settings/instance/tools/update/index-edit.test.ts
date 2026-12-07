@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { addChannel, createIndexValue, splitByChannel, writeIndexValue } from "./index-edit";
+import { addChannel, createIndexValue, readIndex, setIn, splitByChannel, writeIndexValue } from "./index-edit";
 
 const parse = (text: string | null) => JSON.parse(text as string) as Record<string, unknown>;
 
@@ -28,4 +28,13 @@ test("découpage par canal et création", () => {
   assert.equal(splitByChannel('{"event":{"stable":1}}', "event", "beta"), null);
   assert.deepEqual(parse(createIndexValue("{}", "mods", "[]")).mods, []);
   assert.equal(createIndexValue('{"mods":[]}', "mods", "[]"), null);
+});
+
+test("setIn crée, remplace et retire (objets vides nettoyés)", () => {
+  assert.deepEqual(parse(setIn("{}", ["server", "host"], "a.b")).server, { host: "a.b" });
+  assert.deepEqual(parse(setIn('{"enabled":{"win32":true}}', ["enabled", "linux"], true)).enabled, { win32: true, linux: true });
+  assert.equal("server" in parse(setIn('{"server":{"host":"x"}}', ["server", "host"], undefined)), false);
+  assert.equal(setIn('{"mods":"/a"}', ["mods", "beta"], "/b"), null);
+  assert.equal(readIndex('{"a":{"b":3}}', ["a", "b"]), 3);
+  assert.equal(readIndex("{", ["a"]), undefined);
 });

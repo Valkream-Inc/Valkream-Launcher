@@ -6,12 +6,12 @@
  */
 
 import { Button, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { Channel, InstanceSummary } from "@shared/types";
+import type { Channel } from "@shared/types";
 
 import { fail } from "../tool-helpers";
-import IndexPanel from "./IndexPanel";
+import { addChannel, readIndex } from "./index-edit";
 import ThemedSelect, { Option } from "./ThemedSelect";
 import type { UpdateApi } from "./use-update-session";
 
@@ -22,23 +22,20 @@ type Origin = "online" | "file" | "paste";
 export default function SourceStep({ api }: { api: UpdateApi }) {
   const { t } = useTranslation();
   const { session, busy, load } = api;
-  const [games, setGames] = useState<InstanceSummary[]>([]);
-  const [gameId, setGameId] = useState("");
-  const [channel, setChannel] = useState<Channel>("stable");
+  const gameId = session.gameId;
+  const declared = Object.keys((readIndex(session.index?.text ?? "{}", ["channels"]) as Record<string, unknown> | undefined) ?? {});
+  const [channel, setChannel] = useState<Channel>((declared[0] as Channel | undefined) ?? "stable");
   const [origin, setOrigin] = useState<Origin>("online");
   const [pasted, setPasted] = useState("");
 
-  useEffect(() => {
-    window.electron_API
-      .getInstances()
-      .then((list) => {
-        setGames(list);
-        setGameId((current) => current || list[0]?.id || "");
-      })
-      .catch(fail);
-  }, []);
-
   const loaded = session.view !== null;
+
+  /** Un canal choisi mais absent de l'index y est déclaré (le latest est alors à fournir : fichier ou texte collé). */
+  const declare = () => {
+    if (declared.includes(channel) || !session.index) return;
+    const next = addChannel(session.index.text, channel, `/games/${gameId}/${channel}/latest.${channel}.yml`);
+    if (next !== null) api.setIndexText(next);
+  };
 
   const fromOnline = async () => {
     try {
@@ -56,6 +53,7 @@ export default function SourceStep({ api }: { api: UpdateApi }) {
     try {
       const remote = await window.electron_API.toolsRemoteGame(gameId, channel).catch(() => null);
       await load(text, remote, gameId, channel);
+      declare();
     } catch (error) {
       fail(error);
     }
@@ -73,13 +71,6 @@ export default function SourceStep({ api }: { api: UpdateApi }) {
   return (
     <Stack spacing={1.5}>
       <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", rowGap: 1 }}>
-        <ThemedSelect size="small" sx={{ minWidth: 240 }} label={t("assistant.source.game")} value={gameId} onChange={(event) => setGameId(event.target.value)}>
-          {games.map((game) => (
-            <Option key={game.id} value={game.id}>
-              {game.id}
-            </Option>
-          ))}
-        </ThemedSelect>
         <ThemedSelect size="small" sx={{ minWidth: 140 }} label={t("assistant.source.channel")} value={channel} onChange={(event) => setChannel(event.target.value as Channel)}>
           {ALL_CHANNELS.map((item) => (
             <Option key={item} value={item}>
@@ -114,7 +105,6 @@ export default function SourceStep({ api }: { api: UpdateApi }) {
         </>
       )}
 
-      {loaded && <IndexPanel api={api} />}
       {loaded && (
         <Typography variant="body2" color="success.main">
           {t("assistant.source.loaded", { game: session.gameId, channel: session.channel, version: session.view?.version ?? "?" })}

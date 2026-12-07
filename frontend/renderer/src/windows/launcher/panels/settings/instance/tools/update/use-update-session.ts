@@ -103,7 +103,7 @@ export const useUpdateSession = () => {
       setBusy(true);
       try {
         const result = await window.electron_API.toolsLatestEdit({ original: text, text, ops: [] });
-        setSession({
+        setSession((current) => ({
           ...EMPTY,
           gameId,
           channel,
@@ -118,8 +118,9 @@ export const useUpdateSession = () => {
           changelog: linked(remote?.changelog),
           contributors: linked(remote?.contributors),
           mods: linked(remote?.mods),
-          index: linked(remote?.index) && { ...linked(remote?.index)!, link: remote!.indexLink },
-        });
+          // Un index déjà modifié à l'étape Index du même jeu n'est pas écrasé par la version en ligne
+          index: current.gameId === gameId && current.index ? current.index : linked(remote?.index) && { ...linked(remote?.index)!, link: remote!.indexLink },
+        }));
         return true;
       } catch (error) {
         fail(error);
@@ -130,6 +131,12 @@ export const useUpdateSession = () => {
     },
     [],
   );
+
+  /** Choisit le jeu : seul son index est chargé (étape Index) ; le latest vient ensuite (étape Source). */
+  const selectGame = useCallback((gameId: string, remote: RemoteGameFiles) => {
+    const index = linked(remote.index);
+    setSession({ ...EMPTY, gameId, remote, index: index && { ...index, link: remote.indexLink } });
+  }, []);
 
   /** Un fichier lié est modifié tel quel ; une valeur « en ligne » est réécrite dans l'index (valeur du canal courant). */
   const setLinkedText = useCallback((key: LinkedKey, text: string) => {
@@ -181,7 +188,7 @@ export const useUpdateSession = () => {
     [session.remote, session.target, session.gameId],
   );
 
-  return { session, busy, patch, apply, load, setLinkedText, createInline, setIndexText, addExtra, removeExtra, setModDiff, reset, targetLink };
+  return { session, busy, patch, apply, load, selectGame, setLinkedText, createInline, setIndexText, addExtra, removeExtra, setModDiff, reset, targetLink };
 };
 
 export type UpdateApi = ReturnType<typeof useUpdateSession>;
