@@ -46,6 +46,8 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
   const apiName = hexium ? "hexium" : "thunderstore";
   // Nexus : lignes `jeu-idMod-idFichier` (id = `jeu-idMod`, version = idFichier) ; pas de recherche de mises à jour ni de liste d'affichage ici
   const nexus = entry.type === "nexus_modpack_url";
+  // Lien externe (page de modpack Thunderstore / Hexium) : lecture seule, mais on liste les mods, leurs mises à jour et on génère l'onglet Mods
+  const external = inline === null && link !== null && /^https:\/\//i.test(link);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [template, setTemplate] = useState<string | null>(null);
   const [version, setVersion] = useState(() => nextEntryVersion(entry.version));
@@ -64,8 +66,6 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
     setModDiff(diffKey, rows && !external ? diffMods(origin, rows) : null);
   }, [rows, origin, diffKey, setModDiff, external]);
 
-  // Lien externe (page de modpack Thunderstore / Hexium) : lecture seule, mais on liste les mods, leurs mises à jour et on génère l'onglet Mods
-  const external = inline === null && link !== null && /^https:\/\//i.test(link);
   const supported = (link !== null && isServerLink(link)) || inline !== null || external;
   const where = inline ? t("assistant.mods.whereInline") : link && isServerLink(link) ? t("assistant.mods.whereFile", { link }) : t("assistant.mods.whereExternal", { link: link ?? "" });
 
