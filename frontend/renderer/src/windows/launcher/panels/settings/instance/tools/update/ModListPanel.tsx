@@ -78,7 +78,7 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
         setOrigin(toRows(inline));
       } else if (external) {
         // Page externe : ses dépendances forment la liste, comparées d'emblée aux dernières versions publiées
-        const result = await window.electron_API.toolsModUpdates(link!, apiName);
+        const result = await window.electron_API.toolsModUpdates(link!, apiName, key);
         const loaded: Row[] = result.mods.map((mod) => ({ id: mod.id, version: mod.current, latest: mod.latest }));
         setTemplate(null);
         setRows(loaded);
