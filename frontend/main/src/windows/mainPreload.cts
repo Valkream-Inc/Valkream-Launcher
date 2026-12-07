@@ -61,6 +61,7 @@ const electronAPI: ElectronAPI = {
   removeToolsArchiveProgressListeners: () => ipcRenderer.removeAllListeners("tools:archive-progress"),
   removeToolsDepotProgressListeners: () => ipcRenderer.removeAllListeners("tools:depot-progress"),
   toolsExportHash: (ignore) => ipcRenderer.invoke("tools:export-hash", ignore),
+  nexusValidateKey: (key) => ipcRenderer.invoke("nexus:validate-key", key),
   toolsModsList: (source, apiUrl, key, withDependencies, community) =>
     ipcRenderer.invoke(
       "tools:mods-list",

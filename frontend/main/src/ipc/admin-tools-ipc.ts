@@ -27,7 +27,7 @@ import { baseUrl } from "../core/constants.js";
 import SettingsManager, { isValidSetting } from "../core/settings.js";
 import { buildSettingsExport, parseSettingsImport } from "../lib/settings/settings-transfer.js";
 import { classifyLink, resolveLinkUrl } from "../instances/remote/link.js";
-import { nexusGetJson } from "../instances/install/providers/nexus.js";
+import { nexusGetJson, parseNexusRef } from "../instances/install/providers/nexus.js";
 import { hashAnyFile } from "../instances/tools/hash-file.js";
 import {
   exportHashFolder,
@@ -207,6 +207,27 @@ export default function registerAdminToolsIpc(): void {
     async (event, source: unknown, apiChoice?: unknown, key?: unknown): Promise<ModUpdatesResult> => {
       let text = String(source ?? "").trim();
       const fetchJson = async (url: string) => JSON.parse(await httpGetText(url, { timeout: 10_000 })) as unknown;
+      // Nexus : lignes `jeu-idMod-idFichier`, comparées au fichier principal actuel du mod (clé API du joueur)
+      if (apiChoice === "nexus") {
+        const apiKey = await SettingsManager.getSetting("nexusApiKey");
+        const nexusJson = (url: string) => nexusGetJson(url, apiKey);
+        const result: ModUpdatesResult = { mods: [], failed: [], updatedList: [] };
+        for (const line of text.split(/\r?\n/).map((item) => item.trim()).filter(Boolean)) {
+          const ref = parseNexusRef(line);
+          const id = `${ref.game}-${ref.mod}`;
+          try {
+            const latest = parseNexusRef(await nexusItemFromPage({ game: ref.game, mod: ref.mod }, nexusJson)).file;
+            result.mods.push({ id, current: ref.file, latest, outdated: latest !== ref.file });
+            result.updatedList.push(`${id}-${latest}`);
+          } catch (error) {
+            // Clé absente / refusée : inutile d'insister mod par mod
+            if (error instanceof LocalizedError && (error.key === "err.nexusKeyMissing" || error.key === "err.nexusKeyInvalid")) throw error;
+            result.failed.push({ id, error: error instanceof Error ? error.message : String(error) });
+            result.updatedList.push(line);
+          }
+        }
+        return result;
+      }
       // Page d'un modpack Thunderstore / Hexium : ses dépendances forment la liste à vérifier
       const page = parsePackagePage(text);
       if (page) {

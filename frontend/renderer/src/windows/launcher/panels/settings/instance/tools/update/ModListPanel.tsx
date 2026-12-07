@@ -97,7 +97,7 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
     if (!rows) return;
     setWorking(true);
     try {
-      const result = await window.electron_API.toolsModUpdates(toLines(rows).join("\n"), apiName);
+      const result = await window.electron_API.toolsModUpdates(toLines(rows).join("\n"), nexus ? "nexus" : apiName);
       const latest = new Map(result.mods.map((mod) => [mod.id, mod.latest]));
       setRows(rows.map((row) => ({ ...row, latest: latest.get(row.id) })));
       if (result.failed.length > 0) fail(new Error(result.failed.map((item) => `${item.id} : ${item.error}`).join("\n")));
@@ -109,20 +109,26 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
   };
 
   const add = async () => {
-    const parsed = parseModInput(input);
+    // Nexus : une page de mod (nexusmods.com/<jeu>/mods/<id>) suffit, le fichier principal actuel est choisi via l'API
+    const page = nexus ? /nexusmods\.com\/([a-z0-9_]+)\/mods\/(\d+)/i.exec(input) : null;
+    const parsed = page ? { id: `${page[1].toLowerCase()}-${page[2]}`, version: undefined as string | undefined } : parseModInput(input);
     if (!parsed || !rows) return;
     if (rows.some((row) => row.id === parsed.id)) {
       fail(new Error(t("assistant.mods.already", { id: parsed.id })));
       return;
     }
-    if (nexus && !parsed.version) {
+    if (nexus && !parsed.version && !page) {
       fail(new Error(t("assistant.mods.nexusNeedsFile")));
       return;
     }
     setWorking(true);
     try {
       let found = parsed.version;
-      if (!found) {
+      if (!found && nexus) {
+        const result = await window.electron_API.toolsModUpdates(`${parsed.id}-0`, "nexus");
+        found = result.mods[0]?.latest;
+        if (!found) throw new Error(result.failed[0]?.error ?? t("assistant.mods.notFound", { id: parsed.id }));
+      } else if (!found) {
         const [verdict] = await window.electron_API.toolsClassifyMods([parsed.id]);
         found = (hexium ? verdict.hexium ?? verdict.thunderstore : verdict.thunderstore ?? verdict.hexium) ?? undefined;
         if (!found) throw new Error(t("assistant.mods.notFound", { id: parsed.id }));
@@ -147,7 +153,7 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
     if (!rows || !modsFile) return;
     setWorking(true);
     try {
-      const generated = await window.electron_API.toolsModsList(toLines(rows).join("\n"), apiName, undefined, undefined, community.trim() || undefined);
+      const generated = await window.electron_API.toolsModsList(toLines(rows).join("\n"), nexus ? "nexus" : apiName, undefined, undefined, community.trim() || undefined);
       const current = rows.map((row) => row.id);
       const merged = mergeModsList(modsFile.text, generated.mods as unknown as Record<string, unknown>[], baseline.filter((id) => !current.includes(id)));
       if (merged === null) throw new Error(t("assistant.mods.listInvalid"));
@@ -222,7 +228,7 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
             <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 1 }}>
               <Chip size="small" label={t("assistant.mods.count", { count: rows.length })} />
               {outdated.length > 0 && <Chip size="small" color="warning" label={t("assistant.mods.outdated", { count: outdated.length })} />}
-              {!nexus && <Button size="small" disabled={working} onClick={check}>{t("assistant.mods.check")}</Button>}
+              {<Button size="small" disabled={working} onClick={check}>{t("assistant.mods.check")}</Button>}
               {outdated.length > 0 && <Button size="small" onClick={() => setRows(rows.map((row) => (row.latest ? { ...row, version: row.latest } : row)))}>{t("assistant.mods.updateAll")}</Button>}
               <Button size="small" disabled={working} onClick={() => load(true)}>{t("assistant.mods.reload")}</Button>
               {outdated.length > 0 && <Button size="small" onClick={() => setSelected(Object.fromEntries(outdated.map((row) => [row.id, true])))}>{t("assistant.mods.selectOutdated")}</Button>}
@@ -244,13 +250,12 @@ export default function ModListPanel({ entry, api }: { entry: EntryView; api: Up
             )}
             <Stack direction="row" spacing={1} sx={{ alignItems: "flex-start", flexWrap: "wrap", rowGap: 1 }}>
               <TextField size="small" label={t("assistant.mods.addLabel")} value={input} onChange={(event) => setInput(event.target.value)} helperText={t("assistant.mods.addHelp")} sx={{ flex: 1, minWidth: 260 }} slotProps={{ htmlInput: { spellCheck: false } }} />
-              <Button variant="outlined" size="small" sx={{ mt: 0.5 }} disabled={working || !parseModInput(input)} onClick={add}>{t("assistant.entries.add")}</Button>
+              <Button variant="outlined" size="small" sx={{ mt: 0.5 }} disabled={working || !(parseModInput(input) || (nexus && /nexusmods\.com\/[a-z0-9_]+\/mods\/\d+/i.test(input)))} onClick={add}>{t("assistant.entries.add")}</Button>
             </Stack>
-            {nexus ? (
-              <Typography variant="caption">{t("assistant.mods.nexusHelp")}</Typography>
-            ) : modsFile ? (
+            {nexus && <Typography variant="caption">{t("assistant.mods.nexusHelp")}</Typography>}
+            {modsFile ? (
               <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 1 }}>
-                <TextField size="small" label={t("assistant.mods.community")} value={community} onChange={(event) => setCommunity(event.target.value)} sx={{ width: 150 }} slotProps={{ htmlInput: { spellCheck: false } }} />
+                {!nexus && <TextField size="small" label={t("assistant.mods.community")} value={community} onChange={(event) => setCommunity(event.target.value)} sx={{ width: 150 }} slotProps={{ htmlInput: { spellCheck: false } }} />}
                 <Button variant="outlined" size="small" disabled={working} onClick={generate}>{t("assistant.mods.refresh")}</Button>
                 <Typography variant="caption" sx={{ wordBreak: "break-all" }}>{t("assistant.mods.listHelp", { link: modsFile.link ?? t("assistant.mods.inlineIndex") })}</Typography>
               </Stack>

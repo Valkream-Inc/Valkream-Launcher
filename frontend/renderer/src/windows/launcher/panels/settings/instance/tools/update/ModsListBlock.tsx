@@ -49,7 +49,7 @@ export default function ModsListBlock({ api }: { api: UpdateApi }) {
   const add = async () => {
     setWorking(true);
     try {
-      const result = await window.electron_API.toolsModsList(input.trim(), site === "hexium" ? "hexium" : "thunderstore", undefined, false, community.trim() || undefined);
+      const result = await window.electron_API.toolsModsList(input.trim(), site === "hexium" || site === "nexus" ? site : "thunderstore", undefined, false, community.trim() || undefined);
       const merged = mergeModsList(file.text, result.mods as unknown as Record<string, unknown>[]);
       if (merged === null) throw new Error(t("assistant.mods.listInvalid"));
       api.setLinkedText("mods", merged);
@@ -71,6 +71,7 @@ export default function ModsListBlock({ api }: { api: UpdateApi }) {
         <ThemedSelect size="small" sx={{ minWidth: 140 }} label="API" value={site} onChange={(event) => setSite(event.target.value)}>
           <Option value="thunderstore">Thunderstore</Option>
           <Option value="hexium">Hexium</Option>
+          <Option value="nexus">Nexus Mods</Option>
         </ThemedSelect>
         <TextField size="small" sx={{ width: 130 }} label={t("assistant.mods.community")} value={community} onChange={(event) => setCommunity(event.target.value)} slotProps={{ htmlInput: { spellCheck: false } }} />
         <Button variant="contained" size="small" disabled={working || !input.trim()} onClick={add}>{t("assistant.mods.addAny")}</Button>

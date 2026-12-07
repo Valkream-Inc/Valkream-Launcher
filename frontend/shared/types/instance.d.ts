@@ -490,7 +490,7 @@ export interface DepotOptions {
 
 export interface InstanceSyncResult {
   installed: string[];
-  failed: { name: string; error: string; steamIssue?: SteamSourceIssue }[];
+  failed: { name: string; error: string; steamIssue?: SteamSourceIssue; /** Clé API Nexus absente ou refusée : le launcher propose de la saisir. */ nexusKey?: "missing" | "invalid" }[];
   /** Le jeu est-il jouable après cette synchronisation ? */
   works: boolean;
   /** L'utilisateur a annulé : les entrées restantes n'ont pas été traitées (ce n'est pas un échec). */

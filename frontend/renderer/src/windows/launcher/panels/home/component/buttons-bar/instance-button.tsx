@@ -16,6 +16,7 @@ import StopIcon from "@mui/icons-material/Stop";
 import { Box, ButtonBase, IconButton, Stack, Tooltip } from "@mui/material";
 import type { InstanceSyncProgress, SteamSourceIssue } from "@shared/types";
 
+import NexusKeyDialog from "../../../../component/nexus-key/nexus-key-dialog";
 import Popup from "../../../../component/popup/popup";
 
 import { instanceText } from "@/src/i18n";
@@ -91,6 +92,7 @@ export default function InstanceButton() {
   const [steamOpen, setSteamOpen] = useState(false);
   // Échecs d'installation autres que Steam : détaillés dans un popup (jamais sur le bouton)
   const [syncErrors, setSyncErrors] = useState<string[]>([]);
+  const [nexusKey, setNexusKey] = useState<"missing" | "invalid" | null>(null);
   const [depotState, setDepotState] = useState<DepotRunState>({
     running: false,
     percent: null,
@@ -223,6 +225,10 @@ export default function InstanceButton() {
         );
         setSteamOpen(true);
         notify(t("notify.actionTitle"), t("notify.steamAction"));
+      } else if (result.failed.some((item) => item.nexusKey)) {
+        // Clé Nexus absente ou refusée : popup de saisie avec tutoriel, l'installation reprend ensuite
+        setNexusKey(result.failed.find((item) => item.nexusKey)?.nexusKey ?? "missing");
+        notify(t("notify.actionTitle"), t("settings.nexusKey.notify"));
       } else if (result.failed.length > 0) {
         error(actionName, result.failed.map((item) => item.name).join(", "));
         // Erreur parlante : première entrée en échec avec sa cause (les autres sont dans le popup)
@@ -507,7 +513,7 @@ export default function InstanceButton() {
 
   // Popups et téléchargement de fond : l'accueil reste monté (changer de thème / ouvrir les réglages ne les ferme pas)
   const hasOpenDialog =
-    isWelcomeOpen || syncErrors.length > 0 || steamIssue !== null || depotState.running;
+    isWelcomeOpen || syncErrors.length > 0 || nexusKey !== null || steamIssue !== null || depotState.running;
   useEffect(() => {
     setKeepAlive("instance-button", hasOpenDialog);
     return () => setKeepAlive("instance-button", false);
@@ -546,6 +552,15 @@ export default function InstanceButton() {
             ))}
           </Box>
         }
+      />
+      <NexusKeyDialog
+        open={nexusKey !== null}
+        reason={nexusKey}
+        onClose={() => setNexusKey(null)}
+        onSaved={() => {
+          setNexusKey(null);
+          handleInstall();
+        }}
       />
       <ChangelogDialog markdown={changelog?.markdown ?? null} version={changelog?.version} onClose={() => setChangelog(null)} />
       <SteamSourceDialog

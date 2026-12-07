@@ -545,10 +545,15 @@ export class InstanceInstaller {
                   language: lang,
                 })
               : undefined;
+          const nexusKey =
+            error instanceof LocalizedError && (error.key === "err.nexusKeyMissing" || error.key === "err.nexusKeyInvalid")
+              ? error.key === "err.nexusKeyMissing" ? "missing" : "invalid"
+              : undefined;
           result.failed.push({
             name: item.name,
             error: message,
             ...(steamIssue ? { steamIssue } : {}),
+            ...(nexusKey ? { nexusKey } : {}),
           });
           emit({
             ...common,

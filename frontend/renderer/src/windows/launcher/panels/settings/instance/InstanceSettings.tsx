@@ -281,15 +281,7 @@ export default function InstanceSettings({
         <SelectLanguage />
         <SelectLauncherTheme />
         <SelectLauncherBackgroundType />
-
-        {isAdminActive && (
-          <>
-            <SettingsTitle warn={true} scope="global">
-              {t("instance.dangerZone")}
-            </SettingsTitle>
-            <NexusKeySetting />
-          </>
-        )}
+        <NexusKeySetting />
       </SettingsTab>
 
       <SettingsTab id="game" activeTab={activeTab}>
