@@ -1,25 +1,25 @@
 {
   "schemaVersion": 1,
   "id": "Valheim-Valkream-v3",
-  "requiredSpaceMb": 6000,
+  "requiredSpaceMb": 7000,
   "enabled": {
     "win32": true,
-    "linux": false,
-    "darwin": false
+    "linux": true,
+    "darwin": true
   },
   "channels": {
-    "beta": "/games/Valheim-Valkream-v3/beta/latest/latest.beta.yml"
+    "stable": "/games/Valheim-Valkream-v3/stable/latest/latest.stable.yml"
   },
   "event": {
-    "beta": "/games/Valheim-Valkream-v3/beta/latest/config/event.beta.config.json"
+    "stable": "/games/Valheim-Valkream-v3/stable/latest/config/event.stable.config.json"
   },
   "maintenance": {
-    "beta": "/games/Valheim-Valkream-v3/beta/latest/config/maintenance.beta.config.json"
+    "stable": "/games/Valheim-Valkream-v3/stable/latest/config/maintenance.stable.config.json"
   },
   "contributors": {
-    "beta": "/games/Valheim-Valkream-v3/beta/latest/config/contributors.beta.config.json"
+    "stable": "/games/Valheim-Valkream-v3/stable/latest/config/contributors.stable.config.json"
   },
   "mods": {
-    "beta": "/games/Valheim-Valkream-v3/beta/latest/config/mods.beta.config.json"
+    "stable": "/games/Valheim-Valkream-v3/stable/latest/config/mods.stable.config.json"
   }
 }
