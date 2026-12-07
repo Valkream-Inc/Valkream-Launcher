@@ -8,7 +8,7 @@
 
 import { Accordion, AccordionDetails, AccordionSummary, Box, Button, Checkbox, Chip, FormControlLabel, Stack, TextField, Typography } from "@mui/material";
 import { enqueueSnackbar } from "notistack";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { EntryView } from "@shared/types";
 
@@ -110,8 +110,15 @@ export default function EntryCard({ entry, api }: { entry: EntryView; api: Updat
     }
   };
 
+  // Contrôlé (l'état de l'entrée change quand on la modifie) : ouverte dès qu'elle est modifiée ou ajoutée
+  const [expanded, setExpanded] = useState(entry.state !== "same");
+  const unchanged = entry.state === "same";
+  useEffect(() => {
+    if (!unchanged) setExpanded(true);
+  }, [unchanged]);
+
   return (
-    <Accordion disableGutters defaultExpanded={entry.state !== "same"} variant="outlined" className={`ua-entry ${entry.state === "changed" ? "ua-changed" : entry.state === "added" ? "ua-added" : ""}`}>
+    <Accordion disableGutters expanded={expanded} onChange={(_event, value) => setExpanded(value)} variant="outlined" className={`ua-entry ${entry.state === "changed" ? "ua-changed" : entry.state === "added" ? "ua-added" : ""}`}>
       <AccordionSummary>
         <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 0.5 }}>
           <Typography sx={{ fontWeight: 700 }}>{entry.tier} › {entry.entry}</Typography>
