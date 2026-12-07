@@ -33,18 +33,16 @@ import ButtonOpenAppData from "../settings-list/global/button-open-appdata";
 import ButtonUninstallGlobal from "../settings-list/global/button-uninstall-global";
 import GamesRootSetting from "../settings-list/global/games-root-setting";
 import NexusKeySetting from "../settings-list/global/nexus-key-setting";
+import SelectDownloadLimit from "../settings-list/global/select-download-limit";
 import SelectLanguage from "../settings-list/global/select-language";
 import SelectLauncherBackgroundType from "../settings-list/global/select-launcher-background-type";
 import SelectLauncherTheme from "../settings-list/global/select-launcher-theme";
-import ToggleRollbackBackups from "../settings-list/global/toggle-rollback-backups";
 import ToggleBeta from "../settings-list/global/toggle-beta";
-import InstanceChangelogTab from "./InstanceChangelogTab";
-import { useRepair } from "./use-repair";
-import ToggleOld from "../settings-list/global/toggle-old";
 import ToggleDev from "../settings-list/global/toggle-dev";
 import ToggleMusic from "../settings-list/global/toggle-music";
-import SelectDownloadLimit from "../settings-list/global/select-download-limit";
 import ToggleNotifications from "../settings-list/global/toggle-notifications";
+import ToggleOld from "../settings-list/global/toggle-old";
+import ToggleRollbackBackups from "../settings-list/global/toggle-rollback-backups";
 import Instance_ButtonOpenGame from "../settings-list/instance/instance-button-open-game";
 import Instance_ButtonUninstallGame from "../settings-list/instance/instance-button-uninstall-game";
 import Instance_CustomSettings, {
@@ -54,11 +52,13 @@ import Instance_SelectLauncherBehavior from "../settings-list/instance/instance-
 import type { InstanceSettingValues } from "../settings-list/instance/instance-setting.types";
 import Instance_ToggleLaunchSteam from "../settings-list/instance/instance-toggle-launch-steam";
 import type { GameSettingsProps } from "../settings.types";
+import InstanceChangelogTab from "./InstanceChangelogTab";
 import InstanceContributorsTab from "./InstanceContributorsTab";
 import InstanceHelpTab from "./InstanceHelpTab";
 import InstanceModsTab from "./InstanceModsTab";
 import RollbackSection from "./RollbackSection";
 import { useInstanceReport } from "./use-instance-report";
+import { useRepair } from "./use-repair";
 
 interface Props extends GameSettingsProps {
   instanceId: InstanceId;
@@ -156,7 +156,11 @@ export default function InstanceSettings({
   const hasChangelog = Object.keys(report?.changelog ?? {}).length > 0;
   useEffect(() => {
     if (!report) return;
-    const empty: Record<string, boolean> = { mods: !hasMods, contributors: !hasContributors, changelog: !hasChangelog };
+    const empty: Record<string, boolean> = {
+      mods: !hasMods,
+      contributors: !hasContributors,
+      changelog: !hasChangelog,
+    };
     if (empty[activeTab]) changeTab("general");
   }, [report, hasMods, hasContributors, hasChangelog, activeTab]);
 
@@ -167,8 +171,7 @@ export default function InstanceSettings({
 
   // Pendant une action (installation…), on ne reste pas sur les onglets qui modifient le jeu
   useEffect(() => {
-    if (busy && ["tools", "debug"].includes(activeTab))
-      changeTab("general");
+    if (busy && ["tools", "debug"].includes(activeTab)) changeTab("general");
   }, [busy]);
 
   if (!renderConfig) {
@@ -185,7 +188,11 @@ export default function InstanceSettings({
     channel,
     // Tant que les réglages de CETTE installation ne sont pas chargés, on n'affiche pas ceux de la précédente
     values: loadedFor === settingsKey ? values : ({} as InstanceSettingValues),
-    onChange: (next: InstanceSettingValues | ((previous: InstanceSettingValues) => InstanceSettingValues)) => {
+    onChange: (
+      next:
+        | InstanceSettingValues
+        | ((previous: InstanceSettingValues) => InstanceSettingValues),
+    ) => {
       setValues(next);
       void reload({ silent: true }); // une entrée `optional` peut avoir changé d'état
     },
@@ -211,7 +218,9 @@ export default function InstanceSettings({
         <NavButton id="general" label="General" active={false} />
         <NavButton id="launcher" label="Launcher" active={false} />
         <NavButton id="game" label="Game" active={false} />
-        {hasChangelog && <NavButton id="changelog" label={t("changelog.tab")} active={false} />}
+        {hasChangelog && (
+          <NavButton id="changelog" label={t("changelog.tab")} active={false} />
+        )}
         {hasMods && <NavButton id="mods" label="Mods" active={false} />}
         {hasContributors && (
           <NavButton
@@ -281,7 +290,7 @@ export default function InstanceSettings({
         <SelectLanguage />
         <SelectLauncherTheme />
         <SelectLauncherBackgroundType />
-        {isDevActive && <NexusKeySetting />}
+        {isAdminActive && <NexusKeySetting />}
       </SettingsTab>
 
       <SettingsTab id="game" activeTab={activeTab}>
@@ -295,7 +304,11 @@ export default function InstanceSettings({
         {error && <Typography color="error">{error}</Typography>}
         {!busy && report && report.summary.modified > 0 && (
           <SettingsBox warn={true} text={t("game.repairText")}>
-            <Button variant="contained" color="warning" onClick={() => void repair()}>
+            <Button
+              variant="contained"
+              color="warning"
+              onClick={() => void repair()}
+            >
               {t("debug.repair")}
             </Button>
           </SettingsBox>
@@ -388,14 +401,18 @@ export default function InstanceSettings({
         <SettingsTitle warn={true} scope="advanced">
           Dev
         </SettingsTitle>
-        {!busy && (
-          <Instance_ButtonOpenGame id={instanceId} channel={channel} />
-        )}
+        <ButtonDebug />
+        <ButtonOpenAppData />
+        {!busy && <Instance_ButtonOpenGame id={instanceId} channel={channel} />}
         {!busy && <ToggleBeta />}
         {!busy && isAdminActive && <ToggleRollbackBackups />}
-        {!busy && !report?.launchOnly && <RollbackSection id={instanceId} channel={channel} onChanged={reload} />}
-        <ButtonOpenAppData />
-        <ButtonDebug />
+        {!busy && isAdminActive && !report?.launchOnly && (
+          <RollbackSection
+            id={instanceId}
+            channel={channel}
+            onChanged={reload}
+          />
+        )}
       </SettingsTab>
 
       {/* Tools : outils de préparation du remote (hash de dossier, liste de mods) */}

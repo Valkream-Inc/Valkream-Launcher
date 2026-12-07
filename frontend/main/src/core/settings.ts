@@ -9,8 +9,8 @@ import type { SettingKey, Settings } from "@shared/types";
 
 import { setErrorLanguage } from "../lib/errors/localized-error.js";
 import type { Lang } from "../lib/errors/messages.js";
-import { SettingsStore } from "../lib/settings/settings-store.js";
 import { transfers } from "../lib/net/transfer-control.js";
+import { SettingsStore } from "../lib/settings/settings-store.js";
 import DirsManager from "./dirs.js";
 
 const THEMES = ["old", "modern", "futuristic"];
@@ -28,9 +28,19 @@ export const isValidSetting = (key: SettingKey, value: unknown): boolean => {
     case "nexusApiKey":
       return typeof value === "string";
     case "settingsZoom":
-      return typeof value === "number" && Number.isFinite(value) && value >= 0.5 && value <= 3;
+      return (
+        typeof value === "number" &&
+        Number.isFinite(value) &&
+        value >= 0.5 &&
+        value <= 3
+      );
     case "downloadLimitKbps":
-      return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 10_000_000;
+      return (
+        typeof value === "number" &&
+        Number.isInteger(value) &&
+        value >= 0 &&
+        value <= 10_000_000
+      );
     case "musicEnabled":
     case "notificationsEnabled":
     case "betaEnabled":
@@ -52,12 +62,14 @@ class SettingsManager {
     downloadLimitKbps: 0,
     betaEnabled: false,
     oldEnabled: true,
-    rollbackBackups: true,
+    rollbackBackups: false,
     launcherTheme: "modern",
     backgroundType: "video",
     nexusApiKey: "",
     settingsZoom: 1,
-    language: Intl.DateTimeFormat().resolvedOptions().locale.startsWith("fr") ? "fr" : "en",
+    language: Intl.DateTimeFormat().resolvedOptions().locale.startsWith("fr")
+      ? "fr"
+      : "en",
   };
   private readonly store: SettingsStore<Settings>;
   private readonly ready: Promise<void>;
@@ -80,15 +92,21 @@ class SettingsManager {
 
   async getSetting<K extends SettingKey>(setting: K): Promise<Settings[K]> {
     await this.ready;
-    if (this.defaultSettings[setting] === undefined) throw new Error(`Setting "${setting}" does not exist.`);
+    if (this.defaultSettings[setting] === undefined)
+      throw new Error(`Setting "${setting}" does not exist.`);
     return this.store.get(setting);
   }
 
-  async setSetting<K extends SettingKey>(setting: K, value: Settings[K]): Promise<boolean> {
+  async setSetting<K extends SettingKey>(
+    setting: K,
+    value: Settings[K],
+  ): Promise<boolean> {
     await this.ready;
-    if (this.defaultSettings[setting] === undefined) throw new Error(`Setting "${setting}" does not exist.`);
+    if (this.defaultSettings[setting] === undefined)
+      throw new Error(`Setting "${setting}" does not exist.`);
     this.store.set(setting, value);
-    if (setting === "downloadLimitKbps") transfers.setLimit(Number(value) * 1024);
+    if (setting === "downloadLimitKbps")
+      transfers.setLimit(Number(value) * 1024);
     if (setting === "language") this.language = value === "en" ? "en" : "fr";
     return true;
   }
