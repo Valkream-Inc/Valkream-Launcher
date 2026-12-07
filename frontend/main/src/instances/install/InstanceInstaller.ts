@@ -31,7 +31,7 @@ import { locateSteamGame, type SteamGame } from "../local/steam/steam-library.js
 import type { ParamResolver } from "../remote/ParamResolver.js";
 import { removeWithPlan } from "./files/fs-ops.js";
 import { commitStaged } from "./files/staging.js";
-import { abandonEntryBackup, beginEntryBackup, clearRollbacks, type EntryBackup, finishEntryBackup } from "./files/rollback.js";
+import { abandonEntryBackup, beginEntryBackup, clearRollbacks, type EntryBackup, finishEntryBackup, pinEntry } from "./files/rollback.js";
 import {
   clearGameSourceDir,
   DEPOT_DIR,
@@ -106,6 +106,11 @@ export interface SyncOptions {
   repair?: boolean;
   onProgress?: (progress: InstanceSyncProgress) => void;
   signal?: AbortSignal;
+  /**
+   * Installe une seule entrée telle qu'elle est dans un autre latest (ancienne version archivée), même si elle est à jour,
+   * puis l'épingle : le remote propose toujours sa version actuelle (« Mettre à jour quand même » lève l'épinglage).
+   */
+  only?: { entry: string; releaseLink: string };
 }
 
 /** Octets libres du disque qui contient `directory` (ou son premier parent existant). */
@@ -153,13 +158,15 @@ export class InstanceInstaller {
   async sync(
     id: string,
     channel: Channel,
-    { onProgress, signal, repair = false }: SyncOptions = {},
+    { onProgress, signal, repair = false, only }: SyncOptions = {},
   ): Promise<InstanceSyncResult> {
     const { inspector, resolver, platform, io } = this.options;
     inspector.invalidate(id);
     const providers = this.options.providers ?? DEFAULT_PROVIDERS;
 
-    const loaded = await inspector.load(id, channel);
+    const loaded = await inspector.load(id, channel, only ? { releaseLink: only.releaseLink } : undefined);
+    // Ce que le remote déclare aujourd'hui pour l'entrée choisie (épinglage après installation)
+    const declaredNow = only ? await inspector.load(id, channel) : undefined;
     const { installDir } = loaded.locations;
     // « Launch only » : rien à installer
     if (loaded.config.launchOnly) return { installed: [], failed: [], works: true };
@@ -236,7 +243,9 @@ export class InstanceInstaller {
             state.entries[name],
             settings,
           );
-          if (row.status === "invalid") {
+          if (only) {
+            if (name === only.entry) todo.push(row.status === "invalid" ? { name, entry, tier, error: entryErrors.join(" ; ") } : { name, entry, tier });
+          } else if (row.status === "invalid") {
             todo.push({ name, entry, tier, error: entryErrors.join(" ; ") });
           } else if (row.pendingRemoval) {
             todo.push({ name, entry, tier, remove: true });
@@ -507,6 +516,10 @@ export class InstanceInstaller {
               entryDir: path.relative(installDir, entryDir).split(path.sep).join("/"),
             });
             backup = undefined;
+          }
+          if (only) {
+            const now = declaredNow?.release?.[item.tier]?.[item.name];
+            if (now && (String(now.version) !== String(item.entry.version) || now.hash !== item.entry.hash)) pinEntry(installDir, item.name, String(now.version), now.hash);
           }
           result.installed.push(item.name);
           emit({ ...common, step: "done" });

@@ -42,6 +42,8 @@ const electronAPI: ElectronAPI = {
     ipcRenderer.invoke("instances:status", id, channel),
   getInstanceReport: (id, channel, options) =>
     ipcRenderer.invoke("instances:report", id, channel, options),
+  getOldVersion: (id, channel, version) => ipcRenderer.invoke("instances:old-version", id, channel, version),
+  installOldVersion: (id, channel, version, entry) => ipcRenderer.invoke("instances:install-old", id, channel, version, entry),
   getRollbackState: (id, channel) => ipcRenderer.invoke("instances:rollback-state", id, channel),
   rollbackEntry: (id, channel, entry) => ipcRenderer.invoke("instances:rollback", id, channel, entry),
   unpinEntry: (id, channel, entry) => ipcRenderer.invoke("instances:rollback-unpin", id, channel, entry),

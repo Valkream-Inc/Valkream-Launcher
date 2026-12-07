@@ -104,6 +104,14 @@ const fr: Messages = {
     done: "« {{entry}} » est revenu à la version précédente.",
     unpinned: "« {{entry}} » sera mis à jour au prochain lancement.",
     failed: "Impossible de revenir en arrière.",
+    old: {
+      text: "Installer une entrée dans la version d'une ancienne version publiée (admin). Le remote propose toujours la version actuelle : l'entrée est épinglée, « Mettre à jour quand même » la remet à jour.",
+      version: "Ancienne version (ex : 3.0.12)", search: "Voir ses entrées",
+      row: "{{entry}} : {{version}} dans cette version · installée {{installed}} · proposée {{current}}",
+      install: "Installer cette version", confirmTitle: "Installer une ancienne version ?",
+      confirmText: "« {{entry}} » sera installé en version {{version}} (la version proposée est {{current}}). Les fichiers modifiés sont mis de côté : « Revenir à la version précédente » les remet.",
+      done: "« {{entry}} » est installé en version {{version}}.",
+    },
   },
   game: {
     repairText: "Des fichiers du jeu sont modifiés ou manquants. Réparer les retélécharge.",

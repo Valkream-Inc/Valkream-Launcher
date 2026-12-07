@@ -101,6 +101,14 @@ const en: Messages = {
     done: "\"{{entry}}\" is back to the previous version.",
     unpinned: "\"{{entry}}\" will be updated at next launch.",
     failed: "Could not go back.",
+    old: {
+      text: "Install an entry as it was in a previously published version (admin). The remote still offers the current version: the entry is pinned, \"Update anyway\" updates it again.",
+      version: "Previous version (e.g. 3.0.12)", search: "Show its entries",
+      row: "{{entry}}: {{version}} in this version · installed {{installed}} · offered {{current}}",
+      install: "Install this version", confirmTitle: "Install a previous version?",
+      confirmText: "\"{{entry}}\" will be installed at version {{version}} (the offered version is {{current}}). Replaced files are set aside: \"Go back to the previous version\" restores them.",
+      done: "\"{{entry}}\" is installed at version {{version}}.",
+    },
   },
   game: {
     repairText: "Some game files are modified or missing. Repair downloads them again.",

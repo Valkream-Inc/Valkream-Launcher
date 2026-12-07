@@ -320,6 +320,16 @@ export interface RollbackInfo {
   added: number;
 }
 
+/** Une entrée d'une ancienne version archivée. */
+export interface OldVersionInfo {
+  entry: string;
+  /** Version de l'entrée dans l'ancienne version. */
+  version: string;
+  installedVersion?: string;
+  /** Version que le remote propose aujourd'hui. */
+  currentVersion?: string;
+}
+
 export interface RollbackState {
   /** Mises à jour que l'on peut annuler. */
   available: RollbackInfo[];

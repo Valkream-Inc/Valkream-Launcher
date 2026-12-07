@@ -55,6 +55,8 @@ export interface LoadedInstance {
   config: InstanceMainConfig;
   locations: InstallLocations;
   release: ReleaseConfig | undefined;
+  /** Lien du latest du canal (donné par l'index). */
+  releaseLink?: string;
   /** Erreurs de validation du latest.yml (`latest.<niveau>.<entrée>.<champ> : …`). */
   releaseErrors: string[];
   releaseSource: "online" | "cache" | "none";
@@ -95,7 +97,8 @@ export class InstanceInspector {
   }
 
   /** Charge ce que le remote déclare pour un canal (index, latest.yml, mods, contributeurs). */
-  async load(id: string, channel: Channel): Promise<LoadedInstance> {
+  /** `releaseLink` : lit ce latest (ancienne version archivée) à la place de celui du canal. */
+  async load(id: string, channel: Channel, override?: { releaseLink?: string }): Promise<LoadedInstance> {
     const { configs, resolver, platform, rootPath } = this.options;
     const config = configs.find((item) => item.id === id);
     if (!config) throw new LocalizedError("err.unknownInstance", { id });
@@ -135,6 +138,8 @@ export class InstanceInspector {
 
     // 2. latest.yml du canal (jeu « launch only » : aucun, rien n'est installé).
     if (config.launchOnly) return loaded;
+    loaded.releaseLink = releaseLink;
+    if (override?.releaseLink) releaseLink = override.releaseLink;
     if (!releaseLink) {
       errors.push(`le canal « ${channel} » n'est pas proposé par le remote`);
       return loaded;

@@ -21,6 +21,7 @@ import type {
   InstanceInfos,
   InstanceReport,
   RollbackState,
+  OldVersionInfo,
   InstanceSettingValue,
   InstanceStatus,
   DeprecatedInstall,
@@ -156,6 +157,10 @@ export interface ElectronAPI {
   /** Pause / reprise des téléchargements en cours ; renvoie l'état de pause appliqué. */
   setTransfersPaused(paused: boolean): Promise<boolean>;
   /** Retours en arrière possibles pour cette installation. */
+  /** Entrées d'une ancienne version archivée sur le serveur (admin). */
+  getOldVersion(id: InstanceId, channel: Channel, version: string): Promise<OldVersionInfo[]>;
+  /** Installe une entrée dans la version d'une ancienne version archivée, puis l'épingle (admin). */
+  installOldVersion(id: InstanceId, channel: Channel, version: string, entry: string): Promise<InstanceSyncResult>;
   getRollbackState(id: InstanceId, channel: Channel): Promise<RollbackState>;
   /** Remet l'entrée à la version d'avant sa dernière mise à jour. */
   rollbackEntry(id: InstanceId, channel: Channel, entry: string): Promise<void>;

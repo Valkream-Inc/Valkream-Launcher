@@ -175,6 +175,7 @@ Quand une entrée est mise à jour (version ou hash différent, même dossier), 
 
 - **Revenir en arrière** (Réglages → Jeu) : supprime les fichiers ajoutés, remet les fichiers remplacés, rétablit l'état installé, puis épingle l'entrée (`rolledBack`) : le remote propose encore la version quittée, mais l'entrée reste « à jour » tant qu'on ne change rien.
 - **Mettre à jour quand même** : retire l'épingle, l'entrée redevient « à mettre à jour ».
+- **Installer une ancienne version d'une entrée** (onglet Dev, admin) : saisir la version (ex : `3.0.12`) ; le launcher lit le latest archivé (`<dossier du latest>/history/latest.<version>.yml`, sinon à côté du latest), liste ses entrées (version archivée / installée / proposée) et installe celle choisie telle qu'elle était. Même mécanisme que le retour en arrière : les fichiers remplacés sont mis de côté (« Revenir à la version précédente » les remet) et l'entrée est épinglée (`rolledBack`), le remote continue de proposer sa version actuelle jusqu'à « Mettre à jour quand même ». Les fichiers de la version doivent encore être sur le serveur (voir « Anciennes versions publiées » de l'assistant).
 - Code : `main/src/instances/install/files/rollback.ts`, IPC `getRollbackState` / `rollbackEntry` / `unpinEntry`, interface `RollbackSection.tsx`.
 
 ## Annulation, espace disque, journal

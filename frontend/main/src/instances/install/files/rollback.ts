@@ -219,3 +219,12 @@ export const unpinEntry = (installDir: string, entry: string): void => {
   delete installed.rolledBack;
   writeInstallState(installDir, state);
 };
+
+/** Épingle une entrée installée dans une version choisie : le remote propose encore `version`, elle reste « à jour ». */
+export const pinEntry = (installDir: string, entry: string, version: string, hash?: string): void => {
+  const state = readInstallState(installDir);
+  const installed = state.entries[entry];
+  if (!installed) return;
+  installed.rolledBack = { version, ...(hash !== undefined ? { hash } : {}) };
+  writeInstallState(installDir, state);
+};
