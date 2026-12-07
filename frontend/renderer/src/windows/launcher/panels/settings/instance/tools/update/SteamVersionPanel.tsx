@@ -95,7 +95,7 @@ export default function SteamVersionPanel({ entry, api }: { entry: EntryView; ap
           contentBase: "/games/x/hash",
         });
         const [result] = output.results;
-        const content = nextContentLink(row.content, entry.version, version.trim(), { gameId: session.gameId, entry: entry.entry, platform: row.platform });
+        const content = nextContentLink(row.content, entry.version, version.trim(), { gameId: session.gameId, channel: session.target, entry: entry.entry, platform: row.platform });
         addExtra({ path: treePath(content), text: JSON.stringify(result.files, null, 2) }, t("assistant.steam.manifestFile", { entry: entry.entry, platform: row.platform, count: result.fileCount }));
         updates.push({ platform: row.platform, depotId: row.depotId, manifest: row.manifest.trim(), content, hash: result.hash, buildid: row.newBuildid.trim() || buildid.trim() || undefined });
         setFinished((previous) => [...previous, row.platform]);

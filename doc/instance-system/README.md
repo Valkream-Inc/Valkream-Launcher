@@ -413,3 +413,18 @@ Pendant le déplacement (copie fichier par fichier si autre volume), la progress
 - **Valeurs écrites dans l'index** (notes, mods, événement, maintenance, contributeurs sans lien) : elles sont éditées comme les fichiers liés et réécrites dans `index.config.json` (valeur du canal courant si l'index les décline par canal ; une table par plateforme / langue n'est jamais écrasée). Une valeur absente peut être créée dans l'index. L'assistant commence par **Jeu** (chargement de l'index), puis **Index** (plateformes, espace disque, serveur de jeu, canaux et leur latest, liens des notes / événement / maintenance / contributeurs / mods, déclinables par canal), puis **Canal et source** (canal à modifier, origine du latest).
 - Les liens des fichiers qui vont être publiés par la session ne sont pas vérifiés (404 normal). Les entrées par plateforme sont validées après résolution (`entryIssues`), plus de faux « hash : sha256 hexadécimal attendu ».
 - Le générateur de modpacks depuis un dossier est dans l'étape Mods.
+
+### Rangement des fichiers de version (par défaut de l'assistant)
+
+```
+games/<jeu>/
+  index.config.json
+  <canal>/                       stable, beta…
+    latest.yml                   version en ligne (lien de l'index)
+    history/latest.<version>.yml ancien latest archivé (quelques Ko : retour en arrière = le recopier)
+    config/                      notes, événement, maintenance, contributeurs, mods du canal
+    <entrée>/<version>/          tout ce que produit UNE version d'une entrée :
+      <entrée>-<version>[-<plateforme>].tar.gz|zip, .hash.json, .mods.json, files/
+```
+
+Une entrée inchangée garde son dossier de version (son lien ne bouge pas) : seule une entrée modifiée crée un nouveau dossier, donc une ancienne version ne coûte que ce qu'elle est seule à utiliser. Supprimer une ancienne version = supprimer son latest archivé et les dossiers que rien d'autre n'utilise : l'étape **Jeu** de l'assistant liste les anciennes versions, la place libérée par chacune, les fichiers orphelins, et supprime la sélection (la version en ligne est protégée). Les liens déjà présents dans un latest ne sont jamais déplacés ; seules les nouvelles versions utilisent ce rangement.

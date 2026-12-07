@@ -12,6 +12,7 @@ import type {
   LatestEditRequest,
   LatestEditResult,
   OutputFile,
+  PublishedVersionsReport,
   RemoteGameFiles,
   ZipSummary,
   ArchiveFormat,
@@ -134,6 +135,10 @@ export interface ElectronAPI {
   /** Archive zip d'un dossier choisi (`ignore` = motifs du `to_ignore`) : taille et sha256 ; `null` si annulé. */
   toolsBuildZip(ignore: string[], format?: ArchiveFormat, folder?: string): Promise<ZipSummary | null>;
   /** Écrit les fichiers dans un dossier choisi, à leur place dans l'arborescence du serveur. */
+  /** Choix du dossier du serveur puis analyse des versions publiées d'un jeu (`null` si annulé). */
+  toolsVersionsScan(gameId: string): Promise<PublishedVersionsReport | null>;
+  /** Supprime des versions (leur latest et ce qu'elles seules utilisent) et, si demandé, les fichiers orphelins. */
+  toolsVersionsDelete(directory: string, gameId: string, versions: string[], orphans: boolean): Promise<{ deleted: number; freed: number }>;
   toolsSaveFiles(files: OutputFile[]): Promise<{ directory: string; written: string[] } | null>;
   /** Vérifie que les liens de téléchargement d'un `latest.yml` (texte + nom de fichier) répondent. */
   toolsCheckLinks(file: { name: string; text: string }): Promise<ToolsLinkCheck[]>;

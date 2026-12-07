@@ -33,7 +33,7 @@ export default function SourceStep({ api }: { api: UpdateApi }) {
   /** Un canal choisi mais absent de l'index y est déclaré (le latest est alors à fournir : fichier ou texte collé). */
   const declare = () => {
     if (declared.includes(channel) || !session.index) return;
-    const next = addChannel(session.index.text, channel, `/games/${gameId}/${channel}/latest.${channel}.yml`);
+    const next = addChannel(session.index.text, channel, `/games/${gameId}/${channel}/latest.yml`);
     if (next !== null) api.setIndexText(next);
   };
 

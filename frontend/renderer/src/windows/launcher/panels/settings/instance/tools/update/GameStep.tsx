@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import type { InstanceSummary } from "@shared/types";
 
 import { fail } from "../tool-helpers";
+import VersionsPanel from "./VersionsPanel";
 import ThemedSelect, { Option } from "./ThemedSelect";
 import type { UpdateApi } from "./use-update-session";
 
@@ -60,6 +61,7 @@ export default function GameStep({ api }: { api: UpdateApi }) {
         </Button>
       </Stack>
       {session.index && session.gameId === gameId && <Typography variant="body2" color="success.main">{t("assistant.game.loaded", { game: session.gameId })}</Typography>}
+      {session.index && session.gameId === gameId && <VersionsPanel api={api} />}
     </Stack>
   );
 }

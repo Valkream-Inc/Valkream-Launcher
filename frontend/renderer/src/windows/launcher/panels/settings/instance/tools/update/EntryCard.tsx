@@ -50,9 +50,8 @@ export default function EntryCard({ entry, api }: { entry: EntryView; api: Updat
     const current = typeof slotValue === "string" ? slotValue : scalarString(entry.yaml.content);
     if (link) return link;
     if (current && isServerLink(current)) return current;
-    const base = suggestLink(session.gameId, entry.entry, kind, entry.version);
-    const suggested = slotKey === "all" ? base : base.replace(/(\.[a-z.]+)$/, `-${slotKey}$1`);
-    return kind === "zip" && format === "tar.gz" ? suggested.replace(/\.zip$/, ".tar.gz") : suggested;
+    const platform = slotKey === "all" ? "all" : slotKey;
+    return suggestLink(session.gameId, session.target, entry.entry, kind === "zip" ? (format === "tar.gz" ? "tar" : "zip") : "manifest", entry.version, platform);
   };
 
   const useZip = async () => {
@@ -85,8 +84,7 @@ export default function EntryCard({ entry, api }: { entry: EntryView; api: Updat
       ];
       if (withZip && entry.type === "hash_url") {
         // Archive du même dossier (option `zip`) : le launcher en extrait les fichiers manquants quand c'est plus rapide que les télécharger un à un
-        const link = slotKey === "all" ? suggestLink(session.gameId, entry.entry, "zip") : suggestLink(session.gameId, entry.entry, "zip").replace(/(\.[a-z.]+)$/, `-${slotKey}$1`);
-        const archiveLink = format === "tar.gz" ? link.replace(/\.zip$/, ".tar.gz") : link;
+        const archiveLink = suggestLink(session.gameId, session.target, entry.entry, format === "tar.gz" ? "tar" : "zip", entry.version, slotKey);
         setArchiving(true);
         try {
           const archive = await window.electron_API.toolsBuildZip(ignoreLines, format, summary.folder);
@@ -100,7 +98,7 @@ export default function EntryCard({ entry, api }: { entry: EntryView; api: Updat
       }
       // Jeux commerciaux (Steam) : seul le manifeste est publié, jamais les fichiers
       if (withFiles && entry.type === "hash_url") {
-        const folderLink = suggestLink(session.gameId, entry.entry, "files");
+        const folderLink = suggestLink(session.gameId, session.target, entry.entry, "files", entry.version, slotKey);
         addExtra({ path: treePath(folderLink), fromFolder: summary.folder, ignore: ignoreLines }, t("assistant.entries.filesFolder", { entry: entry.entry }));
         ops.push({ op: "set" as const, ...ref, key: "hash-folder", yaml: JSON.stringify(folderLink) });
       }

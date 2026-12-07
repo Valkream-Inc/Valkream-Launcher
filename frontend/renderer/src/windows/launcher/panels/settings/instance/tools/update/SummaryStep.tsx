@@ -75,7 +75,7 @@ export default function SummaryStep({ api }: { api: UpdateApi }) {
         if (previous && previousVersion) {
           const path = treePath(targetLink);
           const slash = path.lastIndexOf("/");
-          files.push({ path: `${path.slice(0, slash + 1)}${archiveName(path.slice(slash + 1), previousVersion)}`, text: previous });
+          files.push({ path: `${path.slice(0, slash + 1)}history/${archiveName(path.slice(slash + 1), previousVersion)}`, text: previous });
         }
       }
       if (readme) {

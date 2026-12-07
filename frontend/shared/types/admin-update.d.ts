@@ -95,6 +95,13 @@ export interface LatestEditResult {
 }
 
 /** Un fichier de l'arborescence du serveur (`games/<id>/…`), lu en ligne. */
+/** Versions publiées d'un jeu (dossier du serveur analysé). */
+export interface PublishedVersionsReport {
+  directory: string;
+  versions: { version: string; file: string; date: number; current: boolean; exclusive: string[]; size: number }[];
+  orphans: { files: string[]; size: number };
+}
+
 export interface RemoteTextFile {
   /** Lien tel que déclaré dans l'index (`/games/<id>/config/event.json`), absent si la valeur est écrite dans l'index. */
   link?: string;

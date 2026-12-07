@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { fileSlug, isServerLink, listToYaml, scalarString, simpleList, suggestLink } from "./entry-helpers";
+import { fileSlug, isServerLink, listToYaml, scalarString, simpleList, suggestLink, versionFolder } from "./entry-helpers";
 
 describe("simpleList", () => {
   it("liste à tirets, liste en ligne, vide", () => {
@@ -26,9 +26,11 @@ describe("autres aides", () => {
     assert.equal(scalarString("[a]"), null);
   });
   it("liens par défaut", () => {
-    assert.equal(suggestLink("G", "mods pack", "zip", "1.2.0"), "/games/G/mods-pack-1.2.0.zip");
-    assert.equal(suggestLink("G", "game", "manifest"), "/games/G/hash/game.json");
-    assert.equal(suggestLink("G", "game", "files"), "/games/G/hash/game/");
+    assert.equal(suggestLink("G", "stable", "mods pack", "zip", "1.2.0"), "/games/G/stable/mods-pack/1.2.0/mods-pack-1.2.0.zip");
+    assert.equal(suggestLink("G", "beta", "mods", "tar", "2", "linux"), "/games/G/beta/mods/2/mods-2-linux.tar.gz");
+    assert.equal(suggestLink("G", "stable", "game", "manifest", "1.0.3", "win32"), "/games/G/stable/game/1.0.3/game-1.0.3-win32.hash.json");
+    assert.equal(suggestLink("G", "stable", "game", "files", "1.0.3"), "/games/G/stable/game/1.0.3/files/");
+    assert.equal(versionFolder("G", "stable", "a b", "1.0"), "/games/G/stable/a-b/1.0/");
     assert.equal(fileSlug("../é"), "entry");
     assert.equal(fileSlug("a..b"), "a.b");
   });

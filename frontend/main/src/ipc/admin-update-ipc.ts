@@ -27,6 +27,7 @@ import type {
 import { LocalizedError } from "../lib/errors/localized-error.js";
 import { tarGzFolder } from "../lib/archive/tar-writer.js";
 import { pipeline } from "stream/promises";
+import { analyzeVersions, deletionPlan, type TreeFile, type TreeText } from "../instances/tools/versions.js";
 import { listFiles, zipFolder, type ArchiveProgress } from "../lib/archive/zip-writer.js";
 import { classifyMods, scanModsFolder } from "../instances/tools/mods-scan.js";
 import { isObject } from "../lib/format/guards.js";
@@ -200,6 +201,65 @@ export default function registerAdminUpdateIpc(): void {
   });
 
   // Écrit les fichiers modifiés dans un dossier choisi, à leur place dans l'arborescence du serveur (`games/<id>/…`)
+  /** Lecture du dossier `games/<jeu>/` : fichiers (async, un gros dossier ne bloque pas l'application) et textes des latest + index. */
+  const readTree = async (root: string): Promise<{ files: TreeFile[]; texts: TreeText[] }> => {
+    const files: TreeFile[] = [];
+    const walk = async (current: string, prefix: string): Promise<void> => {
+      for (const item of await fs.promises.readdir(current, { withFileTypes: true })) {
+        const relative = prefix ? `${prefix}/${item.name}` : item.name;
+        if (item.isDirectory()) await walk(path.join(current, item.name), relative);
+        else if (item.isFile()) {
+          const stat = await fs.promises.stat(path.join(current, item.name));
+          files.push({ path: relative, size: stat.size, mtime: stat.mtimeMs });
+        }
+      }
+    };
+    await walk(root, "");
+    const texts: TreeText[] = [];
+    for (const file of files) {
+      if (file.path === "index.config.json" || /(^|\/)latest[^/]*\.ya?ml$/i.test(file.path)) {
+        texts.push({ path: file.path, text: await fs.promises.readFile(path.join(root, ...file.path.split("/")), "utf8") });
+      }
+    }
+    return { files, texts };
+  };
+
+  /** Dossier `games/<jeu>` d'un dossier racine choisi par la personne (ex : `backend/public`). */
+  const gameRoot = (directory: string, gameId: string): string => {
+    if (!/^[A-Za-z0-9._-]+$/.test(gameId)) throw new LocalizedError("err.invalidRequest", {});
+    const root = path.join(directory, "games", gameId);
+    if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) throw new LocalizedError("err.folderMissing", { directory: root });
+    return root;
+  };
+
+  ipcMain.handle("tools:versions-scan", async (_event, gameId: unknown) => {
+    const picked = await dialog.showOpenDialog(window(), { properties: ["openDirectory"], title: "Dossier du serveur (celui qui contient « games », ex : backend/public)", defaultPath: lastOutput });
+    if (picked.canceled || !picked.filePaths[0]) return null;
+    const directory = picked.filePaths[0];
+    lastOutput = directory;
+    const { files, texts } = await readTree(gameRoot(directory, String(gameId)));
+    return { directory, ...analyzeVersions(files, texts, String(gameId)) };
+  });
+
+  ipcMain.handle("tools:versions-delete", async (_event, directory: unknown, gameId: unknown, versions: unknown, orphans: unknown) => {
+    const root = gameRoot(String(directory), String(gameId));
+    const { files, texts } = await readTree(root);
+    const plan = deletionPlan(files, texts, String(gameId), Array.isArray(versions) ? versions.map(String) : [], orphans === true);
+    const sizes = new Map(files.map((file) => [file.path, file.size]));
+    let freed = 0;
+    for (const relative of plan) {
+      const target = resolveInside(root, relative);
+      await fs.promises.rm(target, { force: true });
+      freed += sizes.get(relative) ?? 0;
+      // Dossiers devenus vides (jusqu'au dossier du jeu)
+      for (let folder = path.dirname(target); folder !== root && folder.startsWith(root); folder = path.dirname(folder)) {
+        if ((await fs.promises.readdir(folder)).length > 0) break;
+        await fs.promises.rmdir(folder);
+      }
+    }
+    return { deleted: plan.length, freed };
+  });
+
   ipcMain.handle("tools:save-files", async (event, files: unknown): Promise<{ directory: string; written: string[] } | null> => {
     if (!Array.isArray(files) || files.length === 0) return null;
     const picked = await dialog.showOpenDialog(window(), {

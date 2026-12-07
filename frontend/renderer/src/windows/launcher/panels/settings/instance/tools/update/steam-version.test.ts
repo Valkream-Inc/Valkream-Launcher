@@ -19,7 +19,7 @@ describe("steam-version", () => {
   });
   it("lien suivant : la version est remplacée", () => {
     assert.equal(nextContentLink("/games/V/hash/valheim-1.0.30-win32.hash.json", "1.0.30", "1.0.31", { gameId: "V", entry: "valheim", platform: "win32" }), "/games/V/hash/valheim-1.0.31-win32.hash.json");
-    assert.equal(nextContentLink(undefined, "", "1.0.31", { gameId: "V", entry: "valheim", platform: "linux" }), "/games/V/hash/valheim-1.0.31-linux.hash.json");
+    assert.equal(nextContentLink(undefined, "", "1.0.31", { gameId: "V", entry: "valheim", platform: "linux" }), "/games/V/stable/valheim/1.0.31/valheim-1.0.31-linux.hash.json");
   });
   it("ne remplace que les plateformes retéléchargées", () => {
     const state = readSteam(yaml, "steam_library");

@@ -10,7 +10,7 @@
 import { parse } from "yaml";
 import type { EditOp } from "@shared/types";
 
-import { fileSlug } from "./entry-helpers";
+import { suggestLink } from "./entry-helpers";
 
 export const STEAM_PLATFORMS = ["win32", "linux", "darwin"] as const;
 export type SteamPlatform = (typeof STEAM_PLATFORMS)[number];
@@ -81,12 +81,13 @@ export const readSteam = (yaml: Record<string, string>, type: string): SteamStat
   };
 };
 
-/** Lien du hash.json d'une plateforme pour la nouvelle version : l'ancien lien dont la version est remplacée, sinon un lien par défaut. */
-export const nextContentLink = (oldLink: string | undefined, oldVersion: string, newVersion: string, fallback: { gameId: string; entry: string; platform: string }): string => {
+/**
+ * Lien du hash.json d'une plateforme pour la nouvelle version : l'ancien lien dont la version est remplacée (le dossier de
+ * version change aussi), sinon le lien par défaut du dossier de la nouvelle version.
+ */
+export const nextContentLink = (oldLink: string | undefined, oldVersion: string, newVersion: string, fallback: { gameId: string; channel?: string; entry: string; platform: string }): string => {
   if (oldLink && oldVersion && oldVersion !== newVersion && oldLink.includes(oldVersion)) return oldLink.split(oldVersion).join(newVersion);
-  const name = `${fileSlug(fallback.entry)}-${fileSlug(newVersion)}${fallback.platform === "all" ? "" : `-${fallback.platform}`}.hash.json`;
-  const slash = oldLink ? oldLink.lastIndexOf("/") : -1;
-  return slash > 0 ? `${oldLink!.slice(0, slash + 1)}${name}` : `/games/${fallback.gameId}/hash/${name}`;
+  return suggestLink(fallback.gameId, fallback.channel ?? "stable", fallback.entry, "manifest", newVersion, fallback.platform);
 };
 
 export interface SteamUpdate {

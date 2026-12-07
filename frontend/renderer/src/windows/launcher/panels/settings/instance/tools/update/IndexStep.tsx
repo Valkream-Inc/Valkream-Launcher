@@ -107,7 +107,7 @@ export default function IndexStep({ api }: { api: UpdateApi }) {
               ))}
             </TextField>
             <Button size="small" variant="outlined" disabled={!newChannel} onClick={() => {
-              const next = addChannel(text, newChannel, `/games/${session.gameId}/${newChannel}/latest.${newChannel}.yml`);
+              const next = addChannel(text, newChannel, `/games/${session.gameId}/${newChannel}/latest.yml`);
               if (next !== null) api.setIndexText(next);
               setNewChannel("");
             }}>
@@ -166,7 +166,7 @@ export default function IndexStep({ api }: { api: UpdateApi }) {
                 ))}
                 <Stack direction="row" spacing={1} sx={{ pl: 2, flexWrap: "wrap" }}>
                   {missing.map((item) => (
-                    <Button key={item} size="small" variant="outlined" onClick={() => write([key, item], `/games/${session.gameId}/config/${key}.${item}.json`)}>+ {item}</Button>
+                    <Button key={item} size="small" variant="outlined" onClick={() => write([key, item], `/games/${session.gameId}/${item}/config/${key}.json`)}>+ {item}</Button>
                   ))}
                 </Stack>
               </Stack>

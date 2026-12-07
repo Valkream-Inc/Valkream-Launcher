@@ -71,7 +71,7 @@ const linked = (file: RemoteTextFile | undefined): LinkedText | null => (file ? 
 export const treePath = (link: string): string => link.replace(/^\/+/, "");
 
 /** Lien par défaut du latest d'un canal quand l'index ne le donne pas. */
-export const defaultLatestLink = (gameId: string, channel: Channel): string => `/games/${gameId}/${channel === "stable" ? "latest.yml" : `latest.${channel}.yml`}`;
+export const defaultLatestLink = (gameId: string, channel: Channel): string => `/games/${gameId}/${channel}/latest.yml`;
 
 export const useUpdateSession = () => {
   const [session, setSession] = useState<UpdateSession>(EMPTY);

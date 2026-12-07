@@ -75,12 +75,30 @@ export const scalarString = (yamlText: string | undefined): string | null => {
 /** Nom sûr pour un fichier généré à partir d'un nom d'entrée. */
 export const fileSlug = (name: string): string => name.replace(/[^A-Za-z0-9._-]+/g, "-").replace(/\.{2,}/g, ".").replace(/^[-.]+|[-.]+$/g, "") || "entry";
 
-/** Lien par défaut d'un fichier produit pour une entrée. */
-export const suggestLink = (gameId: string, entry: string, kind: "zip" | "manifest" | "files", version?: string): string => {
+/**
+ * Dossier d'une version d'une entrée : `/games/<jeu>/<canal>/<entrée>/<version>/`. Tout ce qu'une version produit (archive,
+ * manifeste, fichiers) y vit : supprimer une ancienne version = supprimer ce dossier ; une entrée inchangée garde le sien.
+ */
+export const versionFolder = (gameId: string, channel: string, entry: string, version?: string): string =>
+  `/games/${gameId}/${channel}/${fileSlug(entry)}/${fileSlug(version || "0")}/`;
+
+/** Lien par défaut d'un fichier produit pour une entrée (`platform` : un fichier par plateforme, sinon `all`). */
+export const suggestLink = (
+  gameId: string,
+  channel: string,
+  entry: string,
+  kind: "zip" | "tar" | "manifest" | "files" | "mods",
+  version?: string,
+  platform = "all",
+): string => {
   const slug = fileSlug(entry);
-  if (kind === "zip") return `/games/${gameId}/${slug}${version ? `-${fileSlug(version)}` : ""}.zip`;
-  if (kind === "manifest") return `/games/${gameId}/hash/${slug}.json`;
-  return `/games/${gameId}/hash/${slug}/`;
+  const suffix = platform === "all" ? "" : `-${platform}`;
+  const base = `${versionFolder(gameId, channel, entry, version)}${slug}-${fileSlug(version || "0")}${suffix}`;
+  if (kind === "zip") return `${base}.zip`;
+  if (kind === "tar") return `${base}.tar.gz`;
+  if (kind === "manifest") return `${base}.hash.json`;
+  if (kind === "mods") return `${base}.mods.json`;
+  return `${versionFolder(gameId, channel, entry, version)}files${suffix}/`;
 };
 
 /** Un lien de fichier du serveur : `/chemin` sans `..`, ou URL https. */

@@ -18,6 +18,7 @@ import { isServerLink, scalarString, simpleList } from "./entry-helpers";
 import { dependenciesOf, nextEntryVersion, withDependencyList } from "./mod-helpers";
 import ArchiveProgressBar from "./ArchiveProgressBar";
 import { dependenciesFor, existingMap, removedFrom, rowsFromScan, withSource, type BuildRow } from "./modpack-builder";
+import { suggestLink } from "./entry-helpers";
 import { nextContentLink } from "./steam-version";
 import ThemedSelect, { Option } from "./ThemedSelect";
 import { treePath, type UpdateApi } from "./use-update-session";
@@ -30,11 +31,9 @@ const TIER = "game-details";
 const isHexium = (entry: EntryView): boolean => (scalarString(entry.yaml["api-url"]) ?? "").includes("hexium");
 const isOptional = (entry: EntryView): boolean => "optional" in entry.yaml;
 
-const dirOf = (link: string): string => link.slice(0, link.lastIndexOf("/") + 1);
-
 export default function ModpackBuilder({ api }: { api: UpdateApi }) {
   const { t } = useTranslation();
-  const { session, busy: editing, apply, addExtra, targetLink } = api;
+  const { session, busy: editing, apply, addExtra } = api;
   const view = session.view!;
   const modpacks = view.entries.filter((entry) => entry.type === "thunderstore_modpack_url" && !isOptional(entry));
   const zips = view.entries.filter((entry) => entry.type === "zip_url" && entry.tier === TIER);
@@ -101,7 +100,6 @@ export default function ModpackBuilder({ api }: { api: UpdateApi }) {
     setWorking(true);
     try {
       const ops: EditOp[] = [];
-      const dir = dirOf(targetLink);
       const next = version.trim();
       for (const source of ["thunderstore", "hexium"] as const) {
         if (counts[source] === 0) continue;
@@ -118,7 +116,7 @@ export default function ModpackBuilder({ api }: { api: UpdateApi }) {
         if (entry && oldLink === null) {
           ops.push({ op: "set", ...ref, key: "content", yaml: JSON.stringify(list) });
         } else {
-          const link = oldLink ? nextContentLink(oldLink, entry!.version, next, { gameId: session.gameId, entry: name, platform: "all" }) : `${dir}${next}-${name}.mods.json`;
+          const link = oldLink ? nextContentLink(oldLink, entry!.version, next, { gameId: session.gameId, channel: session.target, entry: name, platform: "all" }) : suggestLink(session.gameId, session.target, name, "mods", next);
           const template = oldLink && isServerLink(oldLink) ? await jsonOf(oldLink) : null;
           const json = withDependencyList(template, scalarString(entry?.yaml.key) ?? "dependencies", list, next, name);
           if (!json) throw new Error(t("assistant.mods.badJson"));
@@ -133,7 +131,7 @@ export default function ModpackBuilder({ api }: { api: UpdateApi }) {
         setZipping(true);
         const zip = await window.electron_API.toolsZipMods(rows.filter((row) => row.included && row.source === "custom").map((row) => row.item), "tar.gz").finally(() => setZipping(false));
         if (!zip) return;
-        const link = `${dir}${next}-${name}.tar.gz`;
+        const link = suggestLink(session.gameId, session.target, name, "tar", next);
         addExtra({ path: treePath(link), fromFile: zip.file }, t("assistant.builder.zipFile", { entry: name, count: zip.fileCount }));
         if (!view.entries.some((item) => item.tier === TIER && item.entry === name)) ops.push({ op: "add", ...ref, type: "zip_url" });
         ops.push({ op: "set", ...ref, key: "version", yaml: JSON.stringify(next) }, { op: "set", ...ref, key: "content", yaml: JSON.stringify(link) }, { op: "set", ...ref, key: "hash", yaml: JSON.stringify(zip.sha256) });
