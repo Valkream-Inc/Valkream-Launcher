@@ -15,10 +15,13 @@ import path from "path";
 
 import type { DepotStepName, DepotVersionResult } from "@shared/types";
 
-import { downloadWithDepot } from "../install/depot/depot-download.js";
+import { downloadWithDepot, type DepotAccountStore } from "../install/depot/depot-download.js";
 import type { DepotRunner } from "../install/depot/depot-runner.js";
 import { hashFolder } from "./hash-folder.js";
 import { LocalizedError } from "../../lib/errors/localized-error.js";
+
+/** Dossier de travail créé par DepotDownloader dans le jeu : jamais hashé. */
+const DEPOT_WORK_PATTERN = ".DepotDownloader/**";
 
 export interface DepotVersionSpec {
   manifest: string;
@@ -60,6 +63,8 @@ export interface DepotVersionsInput {
   signal?: AbortSignal;
   onLine?: (line: string) => void;
   onStep?: (step: DepotStepName) => void;
+  /** Compte Steam mémorisé (session DepotDownloader réutilisée d'une version à l'autre). */
+  account?: DepotAccountStore;
   /** Avancement : version `index` (0-based) sur `total`, phase en cours et pourcentage de la phase. */
   onVersion?: (info: { index: number; total: number; manifest: string; phase: "download" | "hash"; percent?: number }) => void;
 }
@@ -85,10 +90,11 @@ export const generateDepotVersions = async (input: DepotVersionsInput): Promise<
         signal: input.signal,
         onLine: input.onLine,
         onStep: input.onStep,
+        account: input.account,
         onPercent: (percent) => input.onVersion?.({ index, total, manifest: version.manifest, phase: "download", percent }),
       });
       input.onVersion?.({ index, total, manifest: version.manifest, phase: "hash", percent: 0 });
-      const hashed = await hashFolder(dir, input.ignore, (done, count) =>
+      const hashed = await hashFolder(dir, [...new Set([...input.ignore, DEPOT_WORK_PATTERN])], (done, count) =>
         input.onVersion?.({ index, total, manifest: version.manifest, phase: "hash", percent: count ? (done / count) * 100 : 100 }),
       );
       results.push({ ...version, hash: hashed.hash, fileCount: hashed.fileCount, totalBytes: hashed.totalBytes, files: hashed.manifest });

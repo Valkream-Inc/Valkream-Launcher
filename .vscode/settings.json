@@ -31,6 +31,21 @@
 
   // json for package
   "json.schemaDownload.enable": true,
+  // Autocomplétion et validation des index de jeux (doc/schemas)
+  "json.schemas": [
+    { "fileMatch": ["**/games/*/index.config.json"], "url": "./doc/schemas/index.config.schema.json" },
+    { "fileMatch": ["**/games/**/event*.config.json", "**/games/**/event.json"], "url": "./doc/schemas/event.schema.json" },
+    { "fileMatch": ["**/games/**/maintenance*.config.json", "**/games/**/maintenance.json"], "url": "./doc/schemas/maintenance.schema.json" },
+    { "fileMatch": ["**/games/**/contributors*.config.json", "**/games/**/contributors.json"], "url": "./doc/schemas/contributors.schema.json" },
+    { "fileMatch": ["**/games/**/mods*.config.json", "**/games/**/mods.json"], "url": "./doc/schemas/mods.schema.json" },
+    { "fileMatch": ["**/games/**/changelog*.json"], "url": "./doc/schemas/changelog.schema.json" },
+    { "fileMatch": ["**/games/**/*.hash.json", "**/games/**/hash-*.json", "**/games/**/hash.json"], "url": "./doc/schemas/hash.schema.json" },
+    { "fileMatch": ["**/games/**/*.mods.json"], "url": "./doc/schemas/modpack.schema.json" }
+  ],
+  // Idem pour les releases (extension YAML de Red Hat)
+  "yaml.schemas": {
+    "./doc/schemas/latest.schema.json": ["**/games/*/latest*.yml", "**/games/*/*/latest*.yml"]
+  },
 
   // Aucun artefact Yarn / build dans la recherche ni dans le watcher.
   "search.exclude": {

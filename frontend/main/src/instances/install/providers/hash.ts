@@ -35,14 +35,17 @@ import { copyFileWithProgress } from "../../../lib/fs/copy-progress.js";
 import { resolveInside } from "../../../lib/fs/paths.js";
 import { matchesAny, normalizeRelative } from "../../../lib/format/patterns.js";
 import { shouldWriteFile } from "../files/preserve.js";
-import { commitStaged, stageFile } from "../files/staging.js";
+import { stageFile } from "../files/staging.js";
 import { fetchArchive } from "./archive.js";
 import { createGlobalProgress } from "./global-progress.js";
 import { progressOf } from "../state/progress.js";
 import type { Provider, ProviderContext } from "./types.js";
 
-/** Téléchargements simultanés de fichiers individuels. */
-const DOWNLOAD_CONCURRENCY = 4;
+/**
+ * Fichiers préparés en parallèle (les transferts réellement simultanés sont régulés par
+ * la porte adaptative de `downloadFile` : elle monte tant que le serveur suit et recule sur 429).
+ */
+const DOWNLOAD_CONCURRENCY = 16;
 
 /** Requêtes de taille simultanées (HEAD) avant le téléchargement. */
 const SIZE_CONCURRENCY = 8;
@@ -82,11 +85,6 @@ const createHashProvider = (source: "remote" | "steam" | "depot"): Provider => a
   const folderLink = entry["hash-folder"];
   const baseUrl = folderLink !== undefined ? String(folderLink).replace(/\/*$/, "/") : undefined;
   const steamGame = source !== "remote" ? await context.steam() : null;
-  if (source !== "remote" && !steamGame) {
-    throw new GameSourceError(source === "depot" ? "err.depotRequired" : "err.steamMissing", { name }, "missing", {
-      expectedBuild: entry.buildid,
-    });
-  }
   const mismatched: string[] = [];
   fs.mkdirSync(entryDir, { recursive: true });
 
@@ -118,6 +116,18 @@ const createHashProvider = (source: "remote" | "steam" | "depot"): Provider => a
     }
     verified += existing[index];
     if (shouldWriteFile(file, plan, exists)) toFetch.push(item);
+  }
+
+  // Source de jeu absente alors qu'il reste des fichiers à fournir : on dit lesquels (mise à jour par différence :
+  // DepotDownloader ne téléchargera que ceux-là, les fichiers déjà identiques au hash en ligne ne bougent pas).
+  if (source !== "remote" && !steamGame && toFetch.length > 0) {
+    context.onSourceNeeded?.(
+      toFetch.map(([file]) => file),
+      wanted.length,
+    );
+    throw new GameSourceError(source === "depot" ? "err.depotRequired" : "err.steamMissing", { name }, "missing", {
+      expectedBuild: entry.buildid,
+    });
   }
 
   // Un fichier vérifié rejoint le dossier de préparation ; la bascule dans l'entrée se fait à la fin.
@@ -246,8 +256,8 @@ const createHashProvider = (source: "remote" | "steam" | "depot"): Provider => a
 
     let bytes = 0;
     await io.download(resolver.urlOf(baseUrl + encodePath(file)), partial, signal, (transfer) => {
-      bytes = transfer.processed ?? bytes;
-      if (transfer.total) progress.expect(file, transfer.total);
+      bytes = transfer.processedBytes;
+      if (transfer.totalBytes > 0) progress.expect(file, transfer.totalBytes);
       progress.update(file, (transfer.percent / 100) * 0.9, bytes);
     });
 
@@ -264,7 +274,7 @@ const createHashProvider = (source: "remote" | "steam" | "depot"): Provider => a
 
   // Tout est prêt et vérifié : bascule.
   beforeCommit();
-  commitStaged(stage, entryDir, (relative, destination) => {
+  context.commit(stage, (relative, destination) => {
     const expected = expectedByFile.get(relative);
     if (expected) hashes.remember(destination, expected);
   });

@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, it } from "node:test";
 
 import { buildLaunchArgs } from "./launch-args.js";
-import { planLaunch } from "./launch.js";
+import { describeLaunchPlan, planLaunch } from "./launch.js";
 import { ensureSteamRunning } from "../steam/steam.js";
 
 const locations = { installDir: "/d", executable: "/d/game/run.exe" };
@@ -20,6 +20,11 @@ describe("planLaunch", () => {
     const plan = planLaunch({ steamAppId: 892970 }, locations, { launchSteam: true }, yes);
     assert.equal(plan.kind, "executable");
     assert.equal(plan.kind === "executable" && plan.ensureSteam, true);
+  });
+
+  it("launch only : toujours lancé par Steam, sans exécutable ni réglage ; sans steamAppId : erreur", () => {
+    assert.deepEqual(planLaunch({ steamAppId: 7, launchOnly: true }, { installDir: "/d" }, {}, yes), { kind: "steam", url: "steam://rungameid/7" });
+    assert.throws(() => planLaunch({ launchOnly: true }, { installDir: "/d" }, {}, yes));
   });
 
   it("launchSteam sans steamAppId : ignoré", () => {
@@ -130,5 +135,27 @@ describe("ensureSteamRunning", () => {
   it("ne bloque jamais : délai dépassé → timeout", async () => {
     const world = make(-1);
     assert.equal(await ensureSteamRunning(world.deps, { timeoutMs: 100, pollMs: 50 }), "timeout");
+  });
+});
+
+describe("describeLaunchPlan", () => {
+  it("commande, arguments (quotés si besoin) et dossier de travail ; URL pour un lancement Steam", () => {
+    const text = describeLaunchPlan({ kind: "executable", path: "C:/Mes jeux/run.exe", cwd: "C:/Mes jeux", args: ["-name", "Jean Luc"], ensureSteam: true });
+    assert.equal(text, '"C:/Mes jeux/run.exe" -name "Jean Luc"\n(cwd : C:/Mes jeux — Steam démarré avant)');
+    assert.equal(describeLaunchPlan({ kind: "steam", url: "steam://rungameid/1" }), "steam://rungameid/1");
+  });
+
+  it("fournit l'adresse du serveur aux arguments (connexion directe)", () => {
+    const plan = planLaunch(
+      {
+        server: { host: "play.exemple.fr", port: 2456 },
+        launchArgs: ["+connect", "{serverAddress}", { when: "autoConnect", args: ["-host", "{serverHost}", "-port", "{serverPort}"] }],
+      },
+      locations,
+      { autoConnect: true },
+      yes,
+    );
+    assert.ok(plan.kind === "executable");
+    assert.deepEqual(plan.args, ["+connect", "play.exemple.fr:2456", "-host", "play.exemple.fr", "-port", "2456"]);
   });
 });

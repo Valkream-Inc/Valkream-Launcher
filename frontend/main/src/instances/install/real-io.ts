@@ -10,7 +10,6 @@ import fs from "fs";
 import path from "path";
 
 import { assertArchiveWithinLimits } from "../../lib/archive/archive-limits.js";
-import { formatBytes } from "../../lib/format/format-bytes.js";
 import { normalizeRelative } from "../../lib/format/patterns.js";
 import { isPathInside } from "../../lib/fs/paths.js";
 import { downloadFile } from "../../lib/net/download-file.js";
@@ -27,12 +26,10 @@ export const realInstallIO: InstallIO = {
       destination,
       (processed, total, percent, speed) =>
         onProgress?.({
-          processedBytes: formatBytes(processed),
-          totalBytes: formatBytes(total),
+          processedBytes: processed,
+          totalBytes: total,
           percent,
-          speed: formatBytes(speed),
-          processed,
-          total,
+          speed,
         }),
       signal,
     );
@@ -96,6 +93,23 @@ export const realInstallIO: InstallIO = {
           .on("error", reject);
       });
     }
+  },
+
+  async uncompressedSize(zipPath, { folderInZip, accept }) {
+    const prefix = folderInZip ? normalizeRelative(folderInZip) : "";
+    const { default: unzipper } = await import("unzipper");
+    const directory = await unzipper.Open.file(zipPath);
+    let total = 0;
+    for (const file of directory.files) {
+      if (file.type === "Directory") continue;
+      let relative = normalizeRelative(file.path);
+      if (prefix !== "") {
+        if (relative !== prefix && !relative.startsWith(prefix + "/")) continue;
+        relative = relative.slice(prefix.length + 1);
+      }
+      if (relative !== "" && accept(relative)) total += file.uncompressedSize;
+    }
+    return total;
   },
 
   streamExtract: streamExtractTarGz,

@@ -1,0 +1,3 @@
+[
+  { "id": "Auteur-MonMod", "name": "Mon mod", "icon": "/games/Exemple-Complet/config/monmod.png", "description": { "fr": "Ajoute des choses.", "en": "Adds things." }, "link": "https://thunderstore.io/package/Auteur/MonMod/" }
+]

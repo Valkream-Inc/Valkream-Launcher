@@ -39,6 +39,7 @@ const DATA_OPTIONS = [
   "to_ignore",
   "optional",
   "dependencies",
+  "api-urls",
 ] as const;
 
 /** Sans valeur pour la plateforme, l'entrée n'est pas proposée. */

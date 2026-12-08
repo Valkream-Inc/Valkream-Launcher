@@ -36,7 +36,25 @@ describe("exemples d'instances", () => {
   check("valheim-alpha-steam", "latest.alpha.yml", {
     valheim: "game", bepinex: "game", "mods-thunderstore": "game/BepInEx/plugins",
   });
+  check("valheim-valkream-v2", "latest.yml", {
+    valheim: "game", bepinex: "game", configs: "game/BepInEx/config",
+    "mods-thunderstore": "game/BepInEx/plugins", "mods-admin": "game/BepInEx/plugins",
+    "mods-boostfps": "game/BepInEx/plugins", "mods-boostgraphic": "game/BepInEx/plugins",
+  });
   check("minecraft-java", "latest.yml", { java: "java", minecraft: "game", mods: "game/mods" });
+
+  check("tout-en-un", "latest.yml", { game: "game", configs: "game/BepInEx/config", mods: "game/BepInEx/plugins" });
+
+  it("tout-en-un : index valide et fichiers liés présents", () => {
+    const folder = path.join(examples, "tout-en-un");
+    const index = JSON.parse(fs.readFileSync(path.join(folder, "index.config.json"), "utf8"));
+    const result = validateRemoteIndex(index, "Exemple-Complet");
+    assert.equal(result.ok, true, result.errors.join(" | "));
+    for (const file of ["event.json", "maintenance.json", "contributors.json", "mods.json", "changelog.json", "changelog-1.2.0.md"])
+      assert.ok(fs.existsSync(path.join(folder, "config", file)), file);
+    for (const file of ["event.json", "maintenance.json", "contributors.json", "mods.json", "changelog.json"])
+      JSON.parse(fs.readFileSync(path.join(folder, "config", file), "utf8"));
+  });
 
   it("minecraft-java : index valide", () => {
     const index = JSON.parse(fs.readFileSync(path.join(examples, "minecraft-java/index.config.json"), "utf8"));

@@ -22,7 +22,7 @@ describe("createGlobalProgress", () => {
     progress.finish("c");
     progress.finish("d");
     assert.equal(seen.at(-1)?.percent, 100);
-    assert.equal(seen.at(-1)?.processed, 400);
+    assert.equal(seen.at(-1)?.processedBytes, 400);
   });
 
   it("le pourcentage ne recule pas quand le total grandit", () => {
@@ -46,8 +46,8 @@ describe("createGlobalProgress : pondéré par les octets", () => {
     progress.update("petit", 0, 0);
     // 450 / 1000 octets = 45 % (et non 25 % par fichier)
     assert.equal(seen.at(-1)?.percent, 45);
-    assert.equal(seen.at(-1)?.total, 1000);
-    assert.doesNotMatch(seen.at(-1)?.totalBytes ?? "", /^~/);
+    assert.equal(seen.at(-1)?.totalBytes, 1000);
+    assert.equal(seen.at(-1)?.approximate, undefined);
     progress.finish("gros", 900);
     progress.finish("petit", 100);
     assert.equal(seen.at(-1)?.percent, 100);
@@ -58,8 +58,8 @@ describe("createGlobalProgress : pondéré par les octets", () => {
     const progress = createGlobalProgress((p) => seen.push(p), () => 4);
     progress.expect("a", 100);
     progress.update("a", 1, 100);
-    assert.match(seen.at(-1)?.totalBytes ?? "", /^~/);
-    assert.equal(seen.at(-1)?.total, 400); // 4 unités estimées à 100 octets
+    assert.equal(seen.at(-1)?.approximate, true);
+    assert.equal(seen.at(-1)?.totalBytes, 400); // 4 unités estimées à 100 octets
     assert.equal(seen.at(-1)?.percent, 25);
   });
 
@@ -68,22 +68,21 @@ describe("createGlobalProgress : pondéré par les octets", () => {
     const progress = createGlobalProgress((p) => seen.push(p), () => 2);
     progress.skip();
     assert.equal(seen.at(-1)?.percent, 50);
-    assert.equal(seen.at(-1)?.totalBytes, "");
-    assert.equal(seen.at(-1)?.total, undefined);
+    assert.equal(seen.at(-1)?.totalBytes, 0);
   });
 });
 
 it("lock : le total ne change plus quand une taille arrive en retard", () => {
-  const reports: { total?: number }[] = [];
+  const reports: { totalBytes?: number }[] = [];
   const progress = createGlobalProgress((t) => reports.push(t), () => 3);
   progress.expect("a", 100);
   progress.expect("b", 100);
   progress.lock(); // « c » inconnu : estimé à 100
   progress.update("c", 0.5, 10);
-  const before = reports.at(-1)?.total;
+  const before = reports.at(-1)?.totalBytes;
   progress.expect("c", 5000);
   progress.update("c", 0.6, 20);
-  assert.equal(reports.at(-1)?.total, before);
+  assert.equal(reports.at(-1)?.totalBytes, before);
   progress.finish("c", 20);
-  assert.equal(reports.at(-1)?.total, before);
+  assert.equal(reports.at(-1)?.totalBytes, before);
 });

@@ -76,7 +76,7 @@ describe("variantes canal / plateforme / langue", () => {
     });
   });
 
-  it("18 combinaisons canal × plateforme × langue", () => {
-    assert.equal(allVariantContexts().length, 18);
+  it("24 combinaisons canal × plateforme × langue", () => {
+    assert.equal(allVariantContexts().length, 24);
   });
 });

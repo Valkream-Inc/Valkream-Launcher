@@ -19,7 +19,7 @@ import type {
 
 import { LocalizedError } from "../errors/localized-error.js";
 import { consoleStreamAnswer } from "../format/console-stream.js";
-import { formatBytes } from "../format/format-bytes.js";
+import { formatBytes, formatBytesPerSecond } from "../format/format-bytes.js";
 import {
   completePartial,
   discardPartial,
@@ -27,11 +27,15 @@ import {
   resumePoint,
   validatorOf,
 } from "./download-resume.js";
+import { gateFor } from "./adaptive-gate.js";
 import { HttpError, httpGet } from "./http.js";
+import { transfers } from "./transfer-control.js";
 
 const REQUEST_TIMEOUT = 10 * 1000;
 const STALL_TIMEOUT = 30 * 1000;
 const MAX_OTHER_RETRIES = 5;
+/** Ralentissements (429 / 503) tolérés avant d'abandonner : le serveur demande d'attendre, on attend. */
+const MAX_THROTTLE_RETRIES = 30;
 const PROGRESS_INTERVAL = 100;
 
 const NETWORK_ERROR_CODES = new Set([
@@ -178,18 +182,25 @@ const attemptDownload = async (
 
     const counter = new Transform({
       transform(chunk: Buffer, _encoding, done) {
-        armStall();
-        transferred += chunk.length;
-        const now = Date.now();
-        if (now - lastReport >= PROGRESS_INTERVAL) {
-          const speed = ((transferred - lastBytes) * 1000) / (now - lastReport);
-          const percent =
-            totalSize > 0 ? Math.floor((transferred / totalSize) * 1000) / 10 : 0;
-          void callback(transferred, totalSize, percent, speed);
-          lastReport = now;
-          lastBytes = transferred;
-        }
-        done(null, chunk);
+        // Pause / limite de débit : on patiente avant d'écrire ; pendant l'attente le garde-fou d'inactivité est suspendu
+        clearTimeout(stallTimer);
+        transfers.waitForTurn(chunk.length, signal).then(
+          () => {
+            armStall();
+            transferred += chunk.length;
+            const now = Date.now();
+            if (now - lastReport >= PROGRESS_INTERVAL) {
+              const speed = ((transferred - lastBytes) * 1000) / (now - lastReport);
+              const percent =
+                totalSize > 0 ? Math.floor((transferred / totalSize) * 1000) / 10 : 0;
+              void callback(transferred, totalSize, percent, speed);
+              lastReport = now;
+              lastBytes = transferred;
+            }
+            done(null, chunk);
+          },
+          (error: Error) => done(error),
+        );
       },
     });
 
@@ -220,12 +231,14 @@ const downloadFile = async (
     consoleStreamAnswer(
       `📥 Téléchargement du fichier ${path.basename(destPath)} : ${percent}% ` +
         `(${formatBytes(downloadedBytes)} / ${formatBytes(totalBytes)}) ` +
-        `à ${formatBytes(speed)}/s`,
+        `à ${formatBytesPerSecond(speed)}`,
     ),
   signal?: AbortSignal,
   { stallTimeoutMs = STALL_TIMEOUT, retryDelayMs = 1000 }: DownloadOptions = {},
 ): Promise<void> => {
   let otherRetryCount = 0;
+  let throttleCount = 0;
+  const gate = gateFor(downloadUrl);
 
   while (true) {
     if (signal?.aborted)
@@ -233,6 +246,7 @@ const downloadFile = async (
         `Download aborted before starting retry for ${downloadUrl}`,
       );
 
+    await gate.acquire(); // concurrence adaptative : monte tant que le serveur suit, baisse sur 429
     try {
       await attemptDownload(
         downloadUrl,
@@ -242,9 +256,24 @@ const downloadFile = async (
         stallTimeoutMs,
       );
       completePartial(destPath);
+      gate.success();
       return;
     } catch (err) {
       const { message, code } = err as NetworkErrorLike;
+
+      // 429 / 503 : le serveur demande de ralentir. La porte réduit le débit et fait patienter (Retry-After),
+      // le partiel est gardé et ne compte pas dans les autres tentatives.
+      if (
+        !signal?.aborted &&
+        err instanceof HttpError &&
+        (err.status === 429 || err.status === 503) &&
+        throttleCount < MAX_THROTTLE_RETRIES
+      ) {
+        throttleCount++;
+        gate.throttled(err.retryAfterMs);
+        console.log(`⚠️  Serveur surchargé (${err.status}) pour ${downloadUrl}, ralentissement puis reprise...`);
+        continue;
+      }
 
       // Annulation volontaire (ou erreur définitive) : pas de retry
       if (signal?.aborted || isFatalHttpError(err)) throw err;
@@ -270,6 +299,8 @@ const downloadFile = async (
       }
 
       throw err;
+    } finally {
+      gate.release();
     }
   }
 };

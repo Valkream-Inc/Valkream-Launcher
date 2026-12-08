@@ -34,6 +34,8 @@ import * as MainWindow from "../windows/mainWindow.js";
 import * as UpdateWindow from "../windows/updateWindow.js";
 
 import registerAdminToolsIpc from "./admin-tools-ipc.js";
+import registerNexusIpc from "./nexus-ipc.js";
+import registerAdminUpdateIpc from "./admin-update-ipc.js";
 import registerDepotToolsIpc from "./depot-tools-ipc.js";
 import InstanceIpcHandlers from "./instance-ipc.js";
 import { LocalizedError } from "../lib/errors/localized-error.js";
@@ -70,6 +72,8 @@ class IpcHandlers {
     // jeux : un seul canal IPC pour toutes les instances
     InstanceIpcHandlers();
     registerAdminToolsIpc();
+    registerAdminUpdateIpc();
+    registerNexusIpc();
     registerDepotToolsIpc();
 
     // update  windows

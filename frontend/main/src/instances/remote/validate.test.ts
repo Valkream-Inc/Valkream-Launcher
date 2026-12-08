@@ -76,6 +76,33 @@ describe("validateRemoteIndex", () => {
   });
 });
 
+describe("maintenance de l'index", () => {
+  const index = (maintenance: unknown) => ({ schemaVersion: 1, id: "g", enabled: { win32: true }, maintenance });
+  it("accepte une maintenance planifiée ou sans dates", () => {
+    assert.equal(validateRemoteIndex(index({ enabled: true, description: "d", end_date: "2026-12-01T20:00:00Z" }), "g").ok, true);
+    assert.equal(validateRemoteIndex(index({ enabled: true, description: "d", start_date: "2026-12-01T18:00:00Z", end_date: "2026-12-01T20:00:00Z" }), "g").ok, true);
+  });
+  it("refuse une date illisible ou un début après la fin", () => {
+    assert.match(validateRemoteIndex(index({ enabled: true, start_date: "demain" }), "g").errors.join(), /start_date : date ISO/);
+    assert.match(validateRemoteIndex(index({ enabled: true, start_date: "2026-12-02T00:00:00Z", end_date: "2026-12-01T00:00:00Z" }), "g").errors.join(), /doit précéder/);
+  });
+});
+
+describe("changelog de l'index", () => {
+  const index = (changelog: unknown) => ({ schemaVersion: 1, id: "g", enabled: { win32: true }, changelog });
+  it("accepte un lien, ou un objet version → texte, lien ou { fr, en }", () => {
+    assert.equal(validateRemoteIndex(index("/games/g/changelog.json"), "g").ok, true);
+    assert.equal(validateRemoteIndex(index({ "1.2.0": "## Nouveautés", "1.1.0": "/games/g/1.1.0.md", "1.0.0": { fr: "Début", en: "Start" } }), "g").ok, true);
+    assert.equal(validateRemoteIndex(index({ stable: "/games/g/changelog.json", beta: "/games/g/changelog.beta.json" }), "g").ok, true);
+  });
+  it("refuse version mal formée, notes vides ou langue inconnue", () => {
+    assert.match(validateRemoteIndex(index({ "v1": "x" }), "g").errors.join(), /version X0\.X1\.X2 attendue/);
+    assert.match(validateRemoteIndex(index({ "1.0.0": "  " }), "g").errors.join(), /non vide attendu/);
+    assert.match(validateRemoteIndex(index({ "1.0.0": { de: "x" } }), "g").errors.join(), /non vide attendu/);
+    assert.match(validateRemoteIndex(index(["a"]), "g").errors.join(), /changelog/);
+  });
+});
+
 describe("paramètres par canal", () => {
   it("accepte une valeur par canal (lien ou données) pour les quatre champs", () => {
     const index = {
@@ -173,6 +200,17 @@ describe("validateReleaseConfig", () => {
 
     const badHash = { ...withFolder, content: { "/toto/x": "pas-un-hash" } };
     assert.match(errorsOf(validateReleaseConfig({ version: "0.0.0", "game-base": { v: badHash } })), /sha256 attendu/);
+  });
+
+  it("thunderstore : api-urls par mod (Auteur-Nom → URL http(s)), réservé à thunderstore", () => {
+    const base = { ...validEntry(), type: "thunderstore_modpack_url", content: ["Au-ModA-1.0.0"] };
+    const ok = errorsOf(validateReleaseConfig({ version: "0.0.0", "game-details": { mods: { ...base, "api-urls": { "Au-ModA": "https://hexium.gg" } } } }));
+    assert.doesNotMatch(ok, /api-urls/);
+    const bad = errorsOf(validateReleaseConfig({ version: "0.0.0", "game-details": { mods: { ...base, "api-urls": { "Au-ModA-1.0.0": "https://hexium.gg", "Au-ModB": "ftp://x" } } } }));
+    assert.match(bad, /api-urls\.Au-ModA-1\.0\.0 : « Auteur-Nom » attendu/);
+    assert.match(bad, /api-urls\.Au-ModB : URL http\(s\) attendue/);
+    const wrongType = errorsOf(validateReleaseConfig({ version: "0.0.0", "game-details": { mods: { ...validEntry(), "api-urls": { "Au-ModA": "https://hexium.gg" } } } }));
+    assert.match(wrongType, /api-urls : réservé à thunderstore_modpack_url/);
   });
 
   it("thunderstore : liste Auteur-Nom-Version et api-url https", () => {

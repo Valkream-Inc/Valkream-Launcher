@@ -48,6 +48,18 @@ export interface InstanceMainConfig {
    * vérification de possession) et le lien vers la page du jeu dans les réglages.
    */
   steamAppId?: number;
+  /**
+   * Jeu « launch only » : rien n'est téléchargé en local, le launcher ne fait que lancer le jeu Steam
+   * (`steamAppId` obligatoire) et l'afficher dans la palette de jeux Valkream (serveur, événement, maintenance,
+   * mods et contributeurs de l'index). Pas de `latest.yml`, pas d'installation, pas de réglages propres au jeu.
+   */
+  launchOnly?: boolean;
+  /**
+   * Affiche le bouton « Rejoindre » (`steam://connect/hôte:port`) dans les détails du serveur.
+   * À activer pour un jeu Steam que Steam sait connecter directement ; sinon (lancement par
+   * `command` / `launchArgs`) c'est « Jouer » qui connecte. Défaut : non.
+   */
+  launchInServerDetails?: boolean;
   /** Valeurs des réglages tant que le joueur n'en a pas choisi une (`launchSteam`, `launcherBehavior`…). */
   defaultSettings?: Readonly<Record<string, InstanceSettingValue>>;
 }

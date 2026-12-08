@@ -6,6 +6,8 @@
  * Les erreurs de configuration destinées aux administrateurs restent en français.
  */
 
+import { formatSize } from "../format/format-size.js";
+
 export type Lang = "fr" | "en";
 
 const MESSAGES = {
@@ -58,7 +60,12 @@ const MESSAGES = {
     "err.zipLinkMissing": "{{name}} : pas de lien d'archive pour la plateforme {{platform}}",
     "err.zipHashInvalid": "{{name}} : l'archive téléchargée est corrompue ou modifiée (sha256 attendu {{expected}}…, reçu {{actual}}…)",
     "err.latestUnavailable": "latest.yml indisponible",
-    "err.diskSpace": "espace disque insuffisant : {{free}} Mo libres, {{needed}} Mo nécessaires",
+    "err.diskSpace": "espace disque insuffisant : {{free|size}} libres, {{needed|size}} nécessaires",
+    "err.diskSpaceFor": "espace disque insuffisant pour « {{name}} » : {{free|size}} libres, {{needed|size}} nécessaires (archive + fichiers extraits ; l'archive est supprimée ensuite). Libère de la place ou choisis un autre disque.",
+    "err.notArchive": "le serveur n'a pas renvoyé une archive .tar.gz / .tar valide (type reçu : {{type}}, début du contenu : « {{start}} »). Vérifie le lien et que le fichier existe sur le serveur.",
+    "err.rollbackNone": "aucune version précédente à restaurer pour « {{entry}} ».",
+    "err.rollbackFailed": "« {{entry}} » : retour à la version précédente impossible ({{reason}}). Fermez le jeu s'il est lancé, puis réessayez.",
+    "err.diskFull": "le disque est plein : libère de la place puis relance (le téléchargement reprendra)",
     "err.entryInvalid": "entrée invalide : {{error}}",
     "err.typeUnsupported": "type « {{type}} » non pris en charge",
     "err.settingName": "Nom de réglage invalide : {{name}}",
@@ -76,6 +83,10 @@ const MESSAGES = {
     "err.httpsRequired": "HTTPS obligatoire : {{url}}",
     "err.jsonArray": "La liste JSON doit être un tableau de chaînes : si elle est dans un objet, indiquez sa clé (ex : dependencies)",
     "err.folderMissing": "Dossier introuvable : {{directory}}",
+    "err.zipFileTooLarge": "Fichier trop gros pour une archive (1 Go max) : {{file}}",
+    "err.zipTooLarge": "Archive trop grosse (4 Go max)",
+    "err.invalidRequest": "Demande invalide",
+    "err.saveUnsafePath": "Chemin d'enregistrement refusé : {{path}}",
     "err.launchArg": "argument de lancement « {{template}} » : réglage « {{name}} » inconnu",
     "err.noExecutable": "Aucun exécutable déclaré pour cette plateforme",
     "err.executableMissing": "Exécutable introuvable : {{path}}",
@@ -88,6 +99,7 @@ const MESSAGES = {
     "err.depotUnavailable": "DepotDownloader n'est pas disponible sur cette plateforme",
     "err.appdataMissing": "Le dossier AppData n'existe pas !",
     "err.invalidUrl": "URL invalide",
+    "err.maintenance": "Maintenance en cours : le lancement est bloqué jusqu'à sa fin.",
     "err.nexusNoFile": "Aucun fichier téléchargeable trouvé pour le mod Nexus {{mod}}",
     "err.nexusListInvalid": "Liste Nexus invalide : une ligne par mod au format jeu-idMod-idFichier (ex : valheim-1234-5678) ou un lien de page nexusmods.com",
     "err.nexusReference": "Référence Nexus invalide : {{item}} (attendu : jeu-idMod-idFichier, ex : valheim-1234-5678)",
@@ -97,7 +109,7 @@ const MESSAGES = {
     "err.nexusNoLink": "Nexus Mods n'a fourni aucun lien de téléchargement pour {{name}}",
     "err.nexusArchiveFormat": "{{name}} : seules les archives .zip sont prises en charge (pas .7z ni .rar)",
     "err.packageNotFound": "Mod Thunderstore introuvable ou sans version : {{name}}",
-    "err.fileTooLarge": "Fichier trop volumineux (maximum {{max}})",
+    "err.fileTooLarge": "Fichier trop volumineux (maximum {{max|size}})",
     "err.pickFolder": "Choisissez d'abord un dossier à hasher",
     "err.sameOutput": "La sortie doit être différente du dossier source",
     "err.rootAbsolute": "Le nouveau dossier doit être un chemin absolu",
@@ -106,7 +118,7 @@ const MESSAGES = {
     "err.rootMoving": "Le dossier des jeux est en cours de déplacement : patientez avant de lancer, installer ou modifier un jeu",
     "err.rootBusy": "Une installation est en cours : réessayez quand elle est terminée",
     "err.rootNotEmpty": "Le dossier {{target}} n'est pas vide",
-    "err.archiveFiles": "archive refusée : {{count}} fichiers (maximum {{max}})",
+    "err.archiveFiles": "archive refusée : {{count}} fichiers (maximum {{max|size}})",
     "err.archiveTooMany": "archive refusée : plus de {{max}} fichiers",
     "err.archiveSize": "archive refusée : taille décompressée supérieure à {{max}} octets",
     "err.tarSize": "archive tar invalide : taille illisible",
@@ -165,7 +177,12 @@ const MESSAGES = {
     "err.zipLinkMissing": "{{name}}: no archive link for platform {{platform}}",
     "err.zipHashInvalid": "{{name}}: the downloaded archive is corrupted or modified (expected sha256 {{expected}}…, got {{actual}}…)",
     "err.latestUnavailable": "latest.yml unavailable",
-    "err.diskSpace": "not enough disk space: {{free}} MB free, {{needed}} MB needed",
+    "err.diskSpace": "not enough disk space: {{free|size}} free, {{needed|size}} needed",
+    "err.diskSpaceFor": "not enough disk space for “{{name}}”: {{free|size}} free, {{needed|size}} needed (archive + extracted files; the archive is deleted afterwards). Free some space or pick another drive.",
+    "err.notArchive": "the server did not return a valid .tar.gz / .tar archive (received type: {{type}}, content starts with: “{{start}}”). Check the link and that the file exists on the server.",
+    "err.rollbackNone": "no previous version to restore for “{{entry}}”.",
+    "err.rollbackFailed": "“{{entry}}”: could not go back to the previous version ({{reason}}). Close the game if it is running, then try again.",
+    "err.diskFull": "the disk is full: free some space then retry (the download will resume)",
     "err.entryInvalid": "invalid entry: {{error}}",
     "err.typeUnsupported": "type “{{type}}” not supported",
     "err.settingName": "Invalid setting name: {{name}}",
@@ -183,6 +200,10 @@ const MESSAGES = {
     "err.httpsRequired": "HTTPS required: {{url}}",
     "err.jsonArray": "The JSON list must be an array of strings: if it is inside an object, give its key (e.g. dependencies)",
     "err.folderMissing": "Folder not found: {{directory}}",
+    "err.zipFileTooLarge": "File too large for an archive (1 GB max): {{file}}",
+    "err.zipTooLarge": "Archive too large (4 GB max)",
+    "err.invalidRequest": "Invalid request",
+    "err.saveUnsafePath": "Save path refused: {{path}}",
     "err.launchArg": "launch argument “{{template}}”: unknown setting “{{name}}”",
     "err.noExecutable": "No executable declared for this platform",
     "err.executableMissing": "Executable not found: {{path}}",
@@ -195,6 +216,7 @@ const MESSAGES = {
     "err.depotUnavailable": "DepotDownloader is not available on this platform",
     "err.appdataMissing": "The AppData folder does not exist!",
     "err.invalidUrl": "Invalid URL",
+    "err.maintenance": "Maintenance in progress: launching is blocked until it ends.",
     "err.nexusNoFile": "No downloadable file found for Nexus mod {{mod}}",
     "err.nexusListInvalid": "Invalid Nexus list: one line per mod as game-modId-fileId (e.g. valheim-1234-5678) or a nexusmods.com page link",
     "err.nexusReference": "Invalid Nexus reference: {{item}} (expected: game-modId-fileId, e.g. valheim-1234-5678)",
@@ -204,7 +226,7 @@ const MESSAGES = {
     "err.nexusNoLink": "Nexus Mods provided no download link for {{name}}",
     "err.nexusArchiveFormat": "{{name}}: only .zip archives are supported (not .7z or .rar)",
     "err.packageNotFound": "Thunderstore mod not found or without version: {{name}}",
-    "err.fileTooLarge": "File too large (maximum {{max}})",
+    "err.fileTooLarge": "File too large (maximum {{max|size}})",
     "err.pickFolder": "Choose a folder to hash first",
     "err.sameOutput": "The output must differ from the source folder",
     "err.rootAbsolute": "The new folder must be an absolute path",
@@ -213,7 +235,7 @@ const MESSAGES = {
     "err.rootMoving": "The games folder is being moved: wait before launching, installing or changing a game",
     "err.rootBusy": "An installation is in progress: try again when it is finished",
     "err.rootNotEmpty": "The folder {{target}} is not empty",
-    "err.archiveFiles": "archive refused: {{count}} files (maximum {{max}})",
+    "err.archiveFiles": "archive refused: {{count}} files (maximum {{max|size}})",
     "err.archiveTooMany": "archive refused: more than {{max}} files",
     "err.archiveSize": "archive refused: uncompressed size above {{max}} bytes",
     "err.tarSize": "invalid tar archive: unreadable size",
@@ -228,8 +250,14 @@ const MESSAGES = {
 export type MessageKey = keyof (typeof MESSAGES)["fr"];
 export type Translate = (key: MessageKey, vars?: Record<string, string | number>) => string;
 
+/**
+ * Variables `{{nom}}` ; filtre `{{nom|size}}` : l'octet brut est affiché en taille lisible dans la langue du message
+ * (la valeur reste un nombre, donc le message se traduit correctement quel que soit le moment où il est créé).
+ */
 export const translate = (lang: Lang, key: MessageKey, vars: Record<string, string | number> = {}): string =>
-  MESSAGES[lang][key].replace(/{{\s*(\w+)\s*}}/g, (_, name: string) => String(vars[name] ?? ""));
+  MESSAGES[lang][key].replace(/{{\s*(\w+)(?:\|(size))?\s*}}/g, (_, name: string, filter?: string) =>
+    filter === "size" ? formatSize(Number(vars[name]), lang) : String(vars[name] ?? ""),
+  );
 
 export const translator = (lang: Lang): Translate => (key, vars) => translate(lang, key, vars);
 

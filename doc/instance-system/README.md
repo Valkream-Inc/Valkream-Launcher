@@ -64,7 +64,7 @@ frontend/
 ## Lancement : Steam et arguments
 
 - **`steamAppId`** (config main) : sa présence active le réglage `launchSteam` (absent de l'interface pour un jeu sans app Steam) et le bouton « Page Steam du jeu » (`steam://store/<id>`). Avec `launchSteam` actif, le launcher **démarre Steam s'il ne tourne pas** (`steam://open/main`, puis attente de son démarrage, 30 s au plus et sans jamais bloquer le lancement) pour que la vérification de possession du jeu fonctionne, **puis lance l'exécutable de l'instance**. Un jeu sans `executable` déclaré est lancé par Steam (`steam://rungameid/<id>`).
-- **`launchArgs`** (config main, déclinable par plateforme) : arguments passés à l'exécutable, éventuellement selon les réglages. Un argument est une chaîne (toujours, `{réglage}` remplacé par sa valeur) ou `{ when, equals?, args }` (ajoutés si le réglage est actif, ou égal à `equals`). Les arguments sont transmis en tableau, jamais via un shell.
+- **`launchArgs`** (config main, déclinable par plateforme) : arguments passés à l'exécutable, éventuellement selon les réglages. Un argument est une chaîne (toujours, `{réglage}` remplacé par sa valeur) ou `{ when, equals?, args }` (ajoutés si le réglage est actif, ou égal à `equals`). Les arguments sont transmis en tableau, jamais via un shell. Le serveur du jeu est aussi disponible : `{serverHost}`, `{serverPort}` et `{serverAddress}` (`hôte:port`), pour lancer le jeu directement connecté (ex : `{ when: "autoConnect", args: ["+connect", "{serverAddress}"] }`, avec une case `autoConnect` dans `customGamesSettings`).
 - **`command`** : commande lancée à la place de `executable`, avec `launchCwd` (dossier relatif à l'instance) ; le fichier du jeu passe dans `launchArgs`. `java` = commande du PATH ; **avec un séparateur** (`java/bin/javaw.exe`) = programme installé dans l'instance (ex : un JRE téléchargé par une entrée `java` dans `/java`), résolu depuis sa racine et obligatoire. Exemples complets (Valheim alpha via Steam, Minecraft avec Java dans `/java`) : `doc/instance-system/examples/`.
 - **Curseur** (config render) : `{ type: "slider", settingsName: "ram", label, min, max, step, unit, default }` ; la valeur numérique est enregistrée au relâchement et utilisable dans `launchArgs`. Exemple pour un jeu Java :
 
@@ -141,7 +141,9 @@ Quand `steam_library` échoue (jeu introuvable ou fichiers d'une autre version),
 
 **Migrer un jeu vers `steam_library`** (ex : 7 Days to Die) : sur une installation Steam propre de la bonne version, `yarn build:manifest <dossier-du-jeu> <sortie> --manifest-only --ignore <motifs locaux> --latest latest.yml --entry game-base.sevendtod` écrit seulement `hash.json` (aucun fichier du jeu copié) et le `hash` de l'entrée. Servez `hash.json`, puis passez l'entrée en `type: steam_library` avec `content` pointant dessus, et retirez les zips du jeu du serveur.
 
-Règles de sécurité appliquées : pas de mot de passe côté launcher (QR, stdin fermé, aucun `-username` / `-password`) ; `appId` pris dans la config main, `depot` / `manifest` strictement numériques, arguments en tableau (pas de shell), dossier de sortie forcé dans l'installation ; le dossier téléchargé n'est pas cru : chaque fichier est vérifié par le manifeste de hash. Un écran d'information (outil, version, emplacements, QR, vérifications) s'affiche avant la première utilisation.
+**Mises à jour par différence (v4 → v5)** : avant de demander le jeu à DepotDownloader, le launcher compare le hash en ligne de chaque fichier (manifeste de la version) au hash du fichier déjà installé. Seuls les fichiers absents ou différents sont écrits dans `<installation>/.depot/filelist.txt` et passés à DepotDownloader (`-filelist`) : le reste du jeu n'est pas retéléchargé et rien n'est conservé ensuite (pas de seconde copie du jeu, `.depot` est supprimé après la copie vérifiée). Le launcher ne copie alors que ces fichiers (chacun vérifié par son hash) ; les fichiers inchangés ne bougent pas. Garde-fous : première installation ou plus de 90 % de fichiers à changer = téléchargement complet ; si un fichier listé manque dans le dossier téléchargé (coupure), le dossier est oublié et DepotDownloader est relancé.
+
+**Session mémorisée** : DepotDownloader n'enregistre sa session que sous le nom du compte et ne la réutilise que si `-username <compte>` accompagne `-remember-password`. Après la première connexion par QR, le launcher lit le nom du compte dans la sortie (`Logging '<compte>' into Steam3…`), le garde dans `<données>/tools/depot-account.txt` (le nom seulement, ni mot de passe ni jeton) et le repasse aux téléchargements suivants, jeu comme outils : plus de QR à rescanner. Si la session est refusée ou expirée, le compte est oublié et le QR revient. Règles de sécurité appliquées : pas de mot de passe côté launcher (stdin fermé, aucun `-password` ; `-username` seulement avec un nom de compte validé issu de la sortie de l'outil) ; `appId` pris dans la config main, `depot` / `manifest` strictement numériques, arguments en tableau (pas de shell), dossier de sortie forcé dans l'installation ; le dossier téléchargé n'est pas cru : chaque fichier est vérifié par le manifeste de hash. Un écran d'information (outil, version, emplacements, QR, vérifications) s'affiche avant la première utilisation.
 
 **Étapes et erreurs affichées dans la langue du joueur** : le dialogue indique l'étape en cours (1 outil → 2 connexion Steam / QR → 3 analyse → 4 téléchargement → 5 vérification), détectée depuis la sortie de l'outil (`depot/depot-output.ts`, `parseDepotStep`). En cas d'échec, la cause est classée (`classifyDepotFailure` : QR expiré, connexion refusée, trop de tentatives, jeu non possédé, disque plein, réseau, lancement impossible) et traduite via `err.depot*` (`main/src/lib/errors/messages.ts`), la dernière ligne utile de l'outil étant jointe en détail. Le journal brut reste en anglais (utile au support). Les motifs de détection sont basés sur les messages usuels de DepotDownloader : une cause inconnue retombe sur `err.depotFailed` avec le détail brut.
 
@@ -151,13 +153,34 @@ Ce document n'est pas un avis juridique : le contrat d'abonné Steam et les cond
 
 ## Installation atomique et reprise
 
-- **Atomique par entrée** : chaque provider (`zip_url`, `hash_url`, Thunderstore) télécharge, vérifie et extrait d'abord dans `.tmp/<entrée>.stage`. Ce n'est qu'une fois tout prêt que `gameFolderToRemove` est appliqué et que les fichiers sont basculés dans le dossier du jeu par renommages (`install/files/staging.ts`). Une erreur, une annulation ou un hash invalide pendant la préparation laisse l'installation exactement dans son état précédent. La bascule elle-même (quelques renommages) n'est pas transactionnelle : une coupure à cet instant précis est rattrapée par « Vérifier / Réparer ». L'espace disque temporaire nécessaire est celui des fichiers à mettre à jour (ou de l'archive et de son extraction).
+- **Atomique par entrée** : chaque provider (`zip_url`, `hash_url`, Thunderstore) télécharge, vérifie et extrait d'abord dans `.tmp/<entrée>.stage`. Ce n'est qu'une fois tout prêt que `gameFolderToRemove` est appliqué et que les fichiers sont basculés dans le dossier du jeu par renommages (`install/files/staging.ts`). Une erreur, une annulation ou un hash invalide pendant la préparation laisse l'installation exactement dans son état précédent. La bascule elle-même (quelques renommages) écrit un journal (`<entrée>.stage.commit.json` dans `.tmp`) : après une coupure à cet instant, le démarrage de la synchronisation suivante termine la bascule avant de nettoyer `.tmp` (`resumeInterruptedCommits`). L'espace disque temporaire nécessaire est celui des fichiers à mettre à jour (ou de l'archive et de son extraction).
 - **Reprise HTTP** : un téléchargement interrompu (annulation, coupure, fermeture du launcher) est repris à la synchronisation suivante (`Range` + `If-Range`), à condition que l'URL soit la même et que le serveur annonce un `ETag` ou `Last-Modified` inchangé ; sinon il repart de zéro. Les partiels sont gardés 7 jours dans `.tmp` (`*.zip`, `*.part`, `*.meta`) et supprimés dès qu'une synchronisation réussit.
+
+## Performances
+
+- **Hash** : `verifyManifest` / `scanManifest` hashent 2 à 4 fichiers en parallèle (`lib/async/map-limit.ts`, résultat dans l'ordre du manifeste) ; `HashCache` saute les fichiers dont taille et date n'ont pas changé.
+- **Rapport** : `InstanceInspector` réutilise un rapport 10 s (`reportTtlMs`) tant que `instance.state.json` et `instance.settings.json` n'ont pas changé ; `invalidate(id)` après synchronisation, désinstallation, retour en arrière. `verify` / `fresh` relisent toujours le disque.
+- **Progression** : `instances:progress` est limité à ≈ 5 événements/s (`lib/async/throttle-progress.ts`) ; un changement d'étape, d'entrée ou de message passe tout de suite.
+- **Interface** : onglets Debug et Tools chargés à la demande (`React.lazy`) ; les popups jamais ouverts ne sont pas montés.
+
+## Jeu « launch only »
+
+Config main avec `launchOnly: true` et `steamAppId` : rien n'est téléchargé en local, le launcher ne fait que lancer le jeu Steam (`steam://rungameid/<appId>`) et l'afficher dans la palette de jeux Valkream (serveur, événement, maintenance, mods et contributeurs de l'`index.config.json`, qui n'a besoin que de `enabled`). Pas de `latest.yml` ni d'`entryPaths`, jeu toujours « installé » et à jour, synchronisation sans effet, pas de réglages propres (ni réparation, ni désinstallation, ni retour en arrière).
+
+## Retour à la version précédente (rollback local)
+
+Option admin (onglet Dev, réglage `rollbackBackups`, activé par défaut) : désactivée, plus aucune sauvegarde n'est créée lors des mises à jour. Le retour en arrière lui-même est dans l'onglet Dev.
+
+Quand une entrée est mise à jour (version ou hash différent, même dossier), les fichiers remplacés ou retirés sont déplacés (pas copiés) dans `<install>/.rollback/<entrée>/files`, avec un `rollback.json` (versions, fichiers remplacés / ajoutés). Seule la dernière mise à jour de chaque entrée est gardée, et seulement les fichiers réellement différents (un fichier identique n'est ni remplacé ni sauvegardé) ; les fichiers sont déplacés, jamais dupliqués. Aucune sauvegarde pour une première installation, une réparation ou un changement de dossier ; un échec ou une annulation remet les fichiers en place.
+
+- **Revenir en arrière** (Réglages → Jeu) : supprime les fichiers ajoutés, remet les fichiers remplacés, rétablit l'état installé, puis épingle l'entrée (`rolledBack`) : le remote propose encore la version quittée, mais l'entrée reste « à jour » tant qu'on ne change rien.
+- **Mettre à jour quand même** : retire l'épingle, l'entrée redevient « à mettre à jour ».
+- Code : `main/src/instances/install/files/rollback.ts`, IPC `getRollbackState` / `rollbackEntry` / `unpinEntry`, interface `RollbackSection.tsx`.
 
 ## Annulation, espace disque, journal
 
 - **Annulation** : le bouton « Annuler » de l'accueil interrompt la synchronisation du canal en cours (`cancelInstanceSync`). Une annulation n'est pas un échec : `InstanceSyncResult.cancelled` vaut `true` et l'entrée interrompue reprendra à la prochaine synchronisation.
-- **Espace disque** : `requiredSpaceMb` (optionnel, dans l'`index.config.json`) est l'espace libre minimal exigé avant une *première* installation du jeu ; la valeur est une estimation à ajuster.
+- **Espace disque** : `requiredSpaceMb` (optionnel, dans l'`index.config.json`) est l'espace libre minimal exigé avant une *première* installation du jeu ; la valeur est une estimation à ajuster. Pour les archives `.zip`, le launcher vérifie en plus **automatiquement le pic réel** : avant le téléchargement (taille de l'archive, via `Content-Length`) puis avant l'extraction (archive encore présente + taille décompressée lue dans le zip, ex : 15 Go + 25 Go = 40 Go). Un disque insuffisant donne un message clair (libre / nécessaire) ; une erreur « disque plein » du système en cours de route est traduite de même. L'archive déjà téléchargée est conservée (reprise) après libération d'espace. Les `.tar.gz` extraits en flux n'ont pas d'archive sur le disque, mais leur taille décompressée est inconnue d'avance : renseigne `requiredSpaceMb`.
 - **Journal** : `instance.log` (dans le dossier du canal) note le début, la fin et les erreurs de chaque entrée.
 - **Sécurité** : les archives sont refusées au-delà de 200 000 fichiers ou 100 Go décompressés ; les liens externes sont limités à http, https et steam.
 
@@ -211,6 +234,17 @@ Type `nexus_modpack_url`, `content` = liste `jeu-idMod-idFichier` (ex : `valheim
 ## Mods Thunderstore
 
 **Hexium** (https://hexium.gg, API compatible Thunderstore) : même type `thunderstore_modpack_url`, avec `api-url: https://hexium.gg`. Le lien de téléchargement de chaque mod est lu dans `download_url` de `/api/experimental/package/<Auteur>/<Nom>/<version>/` (repli sur `/package/download/<Auteur>/<Nom>/<version>/` si l'API ne répond pas). Les liens de page `https://hexium.gg/c/<communauté>/p/<Auteur>/<Nom>/` sont acceptés par l'outil Tools ; l'image vient alors uniquement de l'API (pas de CDN de repli).
+
+**API par mod** : `api-urls: { Auteur-Nom: URL }` donne un autre domaine d'API à certains mods seulement (ex : un mod disparu de Thunderstore, présent sur Hexium) ; les autres mods et les dépendances gardent `api-url`. Les clés sont des dossiers `Auteur-Nom` (sans version), changer un domaine relance l'installation de l'entrée. Peut être décliné par canal / plateforme ou lié à un fichier comme les autres options.
+
+```yaml
+mods:
+  type: thunderstore_modpack_url
+  api-url: https://thunderstore.io
+  api-urls:
+    Auteur-ModRetire: https://hexium.gg
+  content: [Auteur-ModA-1.0.0, Auteur-ModRetire-2.1.0]
+```
 
 `dependencies: { skip?: [Auteur-Nom] }` (optionnel) active la résolution des dépendances transitives : après extraction, le `manifest.json` de chaque mod est lu et ses dépendances sont installées à leur tour (une version par mod : la première rencontrée, la liste de l'entrée d'abord ; les cycles sont gérés). `skip` liste les dossiers jamais installés comme dépendance, typiquement le pack BepInEx déjà fourni par le jeu. Sans `dependencies`, la liste de l'entrée doit être complète.
 
@@ -266,11 +300,14 @@ La résolution des dépendances **transitives** Thunderstore reste désactivée 
 - Un seul client HTTP : `fetch` natif (`main/src/lib/net/http.ts`, `lib/net/download-file.ts`). Le téléchargeur reprend (Range / If-Range), coupe un flux muet après 30 s d'inactivité puis reprend, et n'insiste pas sur une 4xx.
 - `ipc/sync-registry.ts` : une synchro par installation ; relancer une installation bloquée ou plantée annule l'ancienne et repart aussitôt (les partiels sont repris). Tout est coupé à la fermeture ou sur erreur non gérée.
 - **Archives `.tar.gz` / `.tgz`** (`content` d'un `zip_url`, ou `zip` d'un `hash_url`) : téléchargement, gunzip et extraction se font en un seul flux (`install/files/stream-extract.ts`, `lib/archive/tar-extract.ts`), sans archive sur le disque ; `folder_in_zip`, conservation/exclusions, limites et protection contre les chemins hors destination s'appliquent comme pour un zip. Pas de reprise HTTP : une coupure relance l'extraction (3 tentatives). Les `.zip` gardent téléchargement avec reprise, puis extraction avec progression.
+- **Débit adaptatif** : `downloadFile` passe par une porte par serveur (`lib/net/adaptive-gate.ts`) : 8 transferts simultanés au départ, jusqu'à 16 tant que le serveur répond bien ; sur 429 / 503 la limite est divisée par deux et tout attend `Retry-After` (60 s au plus), le fichier partiel est conservé. Le joueur peut en plus limiter le débit (réglage « Launcher », en Mo/s) et mettre en **pause** une installation (bouton à côté d'Annuler) : `lib/net/transfer-control.ts`, levée automatiquement à la fin de la synchronisation. DepotDownloader (Steam) n'est pas concerné.
 - **Progression globale** : `hash_url` et Thunderstore affichent un seul pourcentage pour toute l'entrée (cumul d'octets, débit moyen, jamais de nom de fichier ni de mod ; `providers/global-progress.ts`).
+- **Tailles et débits** : toujours en o · Ko · Mo · Go · To (B · KB · MB · GB · TB en anglais), base 1024, décimales adaptées (1,23 · 12,3 · 123) et séparateur de la langue ; `formatBytes` / `formatBytesPerSecond` côté renderer et main, filtre `{{valeur|size}}` dans les messages d'erreur du main (voir `doc/contributing.md`).
 - **Progression** : événements limités à 4 par seconde (`PROGRESS_INTERVAL_MS`), champ `elapsedMs` ; le bouton de l'accueil affiche un chronomètre ⏱ (horloge locale, mise à jour chaque seconde) en plus du pourcentage.
 
 ## Onglet Tools (admin)
 
+- **Assistant de mise à jour** (en avant, remplace Publier et Incrémenter) : 4 étapes. 1) Source : jeu + canal, latest en ligne (`tools:remote-game`), fichier ou texte collé ; c'est la référence de comparaison. 2) Entrées : une carte par entrée (type, version, listes `to_ignore` / `gameFolderToRemove` / `gameFolderToPreserve`, `content` par option, zip et manifeste de hash générés depuis un dossier avec `tools:build-zip` / `tools:hash-folder`, YAML avancé), ajout, retrait, désactivation / réactivation des entrées commentées. Pour une entrée `thunderstore_modpack_url` : liste des mods éditable (dans l'entrée ou dans le JSON du serveur : ajout par `Auteur-Nom` ou lien de page, retrait, version, recherche des mises à jour, publication sous une nouvelle version) ; en haut de l'étape, **générer les modpacks** depuis un dossier `plugins` (`tools:scan-mods`, `tools:classify-mods`, `tools:zip-mods`) : chaque mod est cherché sur Thunderstore puis Hexium, les mods inconnus des deux sont « personnalisés » (archive `zip_url` avec hash), les JSON et entrées sont créés ou réécrits, avec alerte si le nom d'entrée n'a pas de dossier d'installation (`entryPaths`). Ancien bouton : bouton « Mettre à jour les mods » (dernière version de chaque mod sur Thunderstore ou Hexium, choix des mods à monter, liste inline ou JSON du modpack republié sous la nouvelle version). Pour une entrée `steam_library` / `depot_steam` : bloc « Nouvelle version Steam » (version du jeu, buildid, manifeste SteamDB et depot par plateforme ; chaque plateforme cochée est téléchargée par DepotDownloader, hashée puis supprimée, et écrit `version`, `buildid`, `content` (hash.json, lien dérivé de l'ancien avec la nouvelle version), `hash` et `depot` ; les plateformes non cochées gardent leurs données). 3) Notes de la version (`changelog.json`), événement, maintenance et contributeurs (JSON liés, aperçu simplifié) ; les dates se saisissent dans le fuseau choisi (local, Québec, Paris, UTC) et sont écrites en UTC (`…Z`), avec raccourcis « maintenant » et durées. 4) Résumé : incrément (`bump`, seules les entrées modifiées montent), liste des changements, alertes (version, version d'entrée, hash à refaire ou absent, notes manquantes, entrées désactivées), vérification des liens, canal de destination (beta → stable), puis `tools:save-files` écrit tout dans l'arborescence `games/<id>/…` d'un dossier choisi, avec l'ancien latest daté en option. Toute édition du YAML passe par `main/src/instances/tools/latest-editor.ts` (commentaires conservés). Les options de chaque entrée viennent d'un catalogue unique (`main/src/instances/remote/entry-options.ts`) : chaque option est éditée selon sa valeur (chaîne, valeur par plateforme, liste, YAML libre), s'ajoute depuis une liste filtrée par type d'entrée (ou par nom personnalisé), et le résultat est validé en direct par le même validateur que le launcher (`validate-entry.ts`) ; une option absente du catalogue est signalée. **Ajouter un paramètre** : le valider dans `validate-entry.ts`, l'ajouter au catalogue, puis sa description dans l'i18n (`assistant.options.desc.<clé>`) ; un test échoue si le validateur lit une option que le catalogue ne connaît pas. Les anciens petits outils (hash, Steam, comparaison, mods, réglages) sont supprimés : l'assistant les remplace.
 - **Hash d'un dossier** : choix du dossier par dialogue, motifs `to_ignore` optionnels → `hash` du latest.yml, `hash.json` (copier / enregistrer), export `hash.json` + `hash/` prêt pour le backend. Même algorithme que `scripts/build-manifest.ts` (`instances/tools/hash-folder.ts`).
 - **Liste de mods depuis un manifest** : dépendances Thunderstore (une par ligne, tableau JSON ou lien) → `ModDisplay[]` avec image, description et lien (API Thunderstore), aperçu, copie / enregistrement pour `mods.config.json` (`instances/tools/mods-list.ts`).
 
@@ -313,10 +350,11 @@ Restent en français (volontairement) : erreurs de configuration destinées aux 
 Exemple : `"name": { "fr": "Semaine Céleste", "en": "Celestial Week" }`. Les anciens fichiers (chaînes) restent valides.
 La date de l'évènement suit la langue du launcher.
 
-## Canaux (stable / beta / alpha)
+## Canaux (stable / beta / alpha / old)
 
-- Chaque canal d'une instance a sa propre installation. Le choix du jeu affiche **une carte par canal proposé** : le jeu stable, puis (réglage « Afficher les canaux de test ») une carte beta ou alpha au contour pointillé coloré avec une pastille. Le jeu stable n'est jamais rechargé en changeant de canal.
-- Le remote déclare les canaux dans `index.config.json` (`channels.stable`, `channels.beta`, `channels.alpha`).
+- Chaque canal d'une instance a sa propre installation. Le choix du jeu affiche **une carte par canal proposé** : le jeu stable, puis (réglage « Afficher les canaux de test », onglet Dev : mode avancé requis) une carte beta ou alpha au contour pointillé coloré avec une pastille. Le jeu stable n'est jamais rechargé en changeant de canal.
+- Le remote déclare les canaux dans `index.config.json` (`channels.stable`, `channels.beta`, `channels.alpha`, `channels.old`).
+- **`old`** : anciennes versions archivées / antérieures. Elles sont présentées **à part** (section « Anciennes versions » sous les jeux actuels) mais **affichées par défaut** ; le réglage `oldEnabled` (défaut `true`, interrupteur « Afficher les anciennes versions » dans l'onglet Launcher) permet de les masquer. Indépendant des canaux de test (beta / alpha).
 - L'accueil et l'onglet General indiquent `(beta)` / `(alpha)` quand l'installation active n'est pas la stable.
 
 ## Arborescence des réglages
@@ -325,11 +363,11 @@ Chaque section affiche une pastille de **portée** :
 
 | Onglet | Portée | Contenu |
 | --- | --- | --- |
-| General | Ce jeu | Présentation du jeu, activation du mode avancé, zone danger (désinstaller le launcher) |
-| Launcher | Tous les jeux | Langue, thème, fond, musique, dossier des jeux, canaux de test (beta / alpha) |
+| General | Ce jeu | Présentation du jeu, activation du mode avancé, zone danger (dossier des jeux, désinstaller le launcher) |
+| Launcher | Tous les jeux | Langue, thème, fond, musique, notifications, anciennes versions, limite de débit |
 | Game | Ce jeu (par canal) | Lancement via Steam, comportement du launcher, dossier du jeu, options « normal » du jeu (`customGamesSettings`) |
 | Mods / Contributeurs | Ce jeu | Lecture seule, visibles pendant une installation |
-| Dev / Tools / Debug | Avancé | Désinstaller l'installation, AppData, console, options du jeu de niveau dev / special / admin, outils de préparation du remote, diagnostic |
+| Dev / Tools / Debug | Avancé | **Afficher les canaux de test (beta / alpha)**, dossier du jeu, AppData, console, options du jeu de niveau dev / special / admin, outils de préparation du remote, diagnostic |
 
 Seuls les réglages utiles au joueur sont dans les onglets General, Launcher et Game ; tout le reste est dans Dev. Une barre d'outils en haut des réglages offre Actualiser et le zoom (− / + / 100 %, ou Ctrl + molette, conservé entre deux lancements). Un contenu trop large défile horizontalement.
 
@@ -367,3 +405,11 @@ Au tout premier lancement, un panneau demande où installer les jeux : dossier p
 ## Déplacement du dossier des jeux
 
 Pendant le déplacement (copie fichier par fichier si autre volume), la progression s'affiche dans le réglage et sur le bouton du jeu ; lancer, installer, désinstaller et modifier un jeu sont refusés (`err.rootMoving`). Toutes les actions sur un jeu (dossier, journal, réglages, lancement) utilisent le dossier choisi par le joueur.
+
+### Assistant de mise à jour : compléments
+
+- **Archives de plusieurs dizaines de Go** : zip écrit en flux avec zip64 (`zip-writer.ts`, mémoire constante, jusqu'à 20 Go et plus), tar.gz en flux, hash en flux ; avancement en octets dans l'interface. Une entrée `hash_url` avec `zip` génère aussi l'archive de tous les fichiers du dossier.
+- **Changement de contenu = changement de version** : l'étape Résumé bloque l'enregistrement tant que `version` ou la version d'une entrée modifiée n'a pas monté (bouton « Incrémenter maintenant »).
+- **Valeurs écrites dans l'index** (notes, mods, événement, maintenance, contributeurs sans lien) : elles sont éditées comme les fichiers liés et réécrites dans `index.config.json` (valeur du canal courant si l'index les décline par canal ; une table par plateforme / langue n'est jamais écrasée). Une valeur absente peut être créée dans l'index. L'assistant commence par **Jeu** (chargement de l'index), puis **Index** (plateformes, espace disque, serveur de jeu, canaux et leur latest, liens des notes / événement / maintenance / contributeurs / mods, déclinables par canal), puis **Canal et source** (canal à modifier, origine du latest).
+- Les liens des fichiers qui vont être publiés par la session ne sont pas vérifiés (404 normal). Les entrées par plateforme sont validées après résolution (`entryIssues`), plus de faux « hash : sha256 hexadécimal attendu ».
+- Le générateur de modpacks depuis un dossier est dans l'étape Mods.

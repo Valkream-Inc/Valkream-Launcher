@@ -14,6 +14,7 @@ import type { DepotVersionResult, DepotVersionsOutput, DepotVersionsProgress, De
 
 import DirsManager from "../core/dirs.js";
 import { DEPOT_DOWNLOADER_ASSETS } from "../instances/install/depot/depot-config.js";
+import { fileAccountStore } from "../instances/install/depot/depot-account.js";
 import { realDepotRunner } from "../instances/install/depot/depot-runner.js";
 import { depotAssetFor, ensureDepotDownloader } from "../instances/install/depot/depot-tool.js";
 import { realInstallIO } from "../instances/install/real-io.js";
@@ -26,6 +27,9 @@ import {
 import { LocalizedError } from "../lib/errors/localized-error.js";
 import { cancelSync, runSync } from "./sync-registry.js";
 import { patterns, window } from "./tools-common.js";
+
+/** Compte Steam mémorisé : le même pour le jeu et les outils (une seule session DepotDownloader). */
+const depotAccount = () => fileAccountStore(path.join(DirsManager.rootPath(), "tools", "depot-account.txt"));
 
 export default function registerDepotToolsIpc(): void {
   // Versions Steam : télécharge un manifeste d'un depot (DepotDownloader, QR code), le hashe et prépare le latest.yml
@@ -65,11 +69,13 @@ export default function registerDepotToolsIpc(): void {
           depotId,
           versions,
           ignore,
+          os: req.os === "windows" || req.os === "linux" || req.os === "macos" ? req.os : undefined,
           workDir: path.join(DirsManager.rootPath(), "tools", "depot-work"),
           signal,
           onLine: (line) => send({ line }),
           onStep: (step) => send({ step }),
           onVersion: (info) => send(info),
+          account: depotAccount(),
         });
         const entryName = String(req.entryName ?? "").trim();
         return {

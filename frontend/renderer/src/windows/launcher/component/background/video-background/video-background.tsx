@@ -3,7 +3,9 @@
  * @license MIT-NC
  */
 
-import { useMemo, memo } from "react";
+import { useEffect, useMemo, memo } from "react";
+import { FILL_STYLE } from "../fill-style";
+import { usePageVisible } from "@/src/utils/use-page-visible";
 import { useBackground } from "../../../context/background.context";
 import { useGames } from "../../../context/games.context";
 import type {
@@ -13,7 +15,7 @@ import type {
 
 function VideoBackground({ style }: VideoBackgroundProps) {
   const { actualInstance } = useGames();
-  const { video, audio } = actualInstance.background;
+  const { video, audio, image } = actualInstance.background;
   const { VideoBackgroundRef, backgroundType, isMuted } = useBackground();
 
   // Calcule dynamiquement le chemin source selon le type et le jeu
@@ -47,6 +49,19 @@ function VideoBackground({ style }: VideoBackgroundProps) {
     [VideoBackgroundRef, isMuted]
   );
 
+  // Fenêtre masquée ou réduite : la vidéo est mise en pause (décodage et GPU au repos), reprise au retour.
+  // Seul le fond vidéo est concerné : la musique (audio) continue.
+  const visible = usePageVisible();
+  useEffect(() => {
+    const media = VideoBackgroundRef.current;
+    if (Tag !== "video" || !(media instanceof HTMLVideoElement)) return;
+    if (!visible) {
+      media.pause();
+      return;
+    }
+    void media.play().catch(() => undefined); // lecture refusée (pas encore prête) : sans conséquence
+  }, [visible, Tag, VideoBackgroundRef]);
+
   // <audio> partage les attributs média de <video> (ref, muted, autoPlay, loop)
   const MediaTag = Tag as "video";
 
@@ -54,9 +69,12 @@ function VideoBackground({ style }: VideoBackgroundProps) {
   return (
     <MediaTag
       {...commonProps}
-      style={Tag === "video" ? style : undefined}
+      style={Tag === "video" ? { ...FILL_STYLE, ...style } : undefined}
       className={Tag === "video" ? "background" : undefined}
       playsInline={Tag === "video"}
+      // Image du jeu affichée tant que la vidéo n'a pas démarré ; seules les métadonnées sont chargées d'avance
+      poster={Tag === "video" ? image : undefined}
+      preload={Tag === "video" ? "metadata" : undefined}
     >
       {Tag === "video" && <source src={src} type={type} />}
       {Tag === "audio" && <source src={src} type={type} />}

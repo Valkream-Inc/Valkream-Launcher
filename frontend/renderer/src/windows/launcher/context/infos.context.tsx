@@ -10,8 +10,11 @@ import {
   useRef,
   useState,
 } from "react";
-import type { GameEvent, Maintenance, ServerInfos } from "@shared/types";
+import { useTranslation } from "react-i18next";
+import type { GameEvent, Maintenance, MaintenanceStatus, ServerAvailability, ServerInfos } from "@shared/types";
 
+import { serverEvents, type InfosSnapshot } from "../../../instances/server-events";
+import { notify } from "../../../utils/notify";
 import Loader from "../component/loader/loader";
 import { useAction } from "./action.context";
 import { useGames } from "./games.context";
@@ -34,6 +37,9 @@ export const useInfos = (): InfosContextValue => {
   return ctx;
 };
 
+/** Durée minimale d'affichage du loader à chaque changement de jeu (ms). */
+const MIN_LOADER_MS = 1000;
+
 export const InfosProvider = ({ children }: InfosProviderProps) => {
   const [loadingState, setLoadingState] = useState<InfosLoadingState>({
     infosLoaded: false,
@@ -50,6 +56,14 @@ export const InfosProvider = ({ children }: InfosProviderProps) => {
   const [serverInfos, setServerInfos] = useState<ServerInfos | false | null>(
     null
   );
+  const [maintenanceStatus, setMaintenanceStatus] = useState<MaintenanceStatus | null>(null);
+  const [availability, setAvailability] = useState<ServerAvailability | null>(null);
+  const [joinUrl, setJoinUrl] = useState<string | null>(null);
+  const { t } = useTranslation();
+  const tRef = useRef(t);
+  tRef.current = t;
+  // Dernier état connu du jeu affiché : sert à repérer « serveur de retour » / « maintenance terminée »
+  const snapshotRef = useRef<InfosSnapshot | null>(null);
   const [isInternetConnected, setIsInternetConnected] = useState<
     boolean | null
   >(null);
@@ -58,6 +72,25 @@ export const InfosProvider = ({ children }: InfosProviderProps) => {
   );
   const [installationStatut, setInstallationStatut] =
     useState<InstallationStatut | null>(null);
+
+  // Le loader reste affiché au moins MIN_LOADER_MS à chaque arrivée sur un jeu (changement de jeu OU retour depuis
+  // « choisir un jeu »), pour laisser le rendu se terminer (sinon on voit les éléments se placer).
+  // Seul le loader est retenu : `isLoading` reste la vraie valeur. Le minuteur vit dans un effet à nettoyage
+  // (relancé par StrictMode ou un changement de clé) : il ne peut pas rester bloqué.
+  const [loaderHeld, setLoaderHeld] = useState(true);
+  const onGamePanel = activePanel === "home" || activePanel === "settings";
+  const [visit, setVisit] = useState(0);
+  const wasOnGamePanel = useRef(false);
+  useEffect(() => {
+    if (onGamePanel && !wasOnGamePanel.current) setVisit((count) => count + 1);
+    wasOnGamePanel.current = onGamePanel;
+  }, [onGamePanel]);
+  const holdKey = `${actualInstanceId}@${actualChannel}#${visit}`;
+  useEffect(() => {
+    setLoaderHeld(true);
+    const timer = setTimeout(() => setLoaderHeld(false), MIN_LOADER_MS);
+    return () => clearTimeout(timer);
+  }, [holdKey]);
 
   const isLoading = !(
     loadingState.infosLoaded && loadingState.installationStatusLoaded
@@ -92,6 +125,10 @@ export const InfosProvider = ({ children }: InfosProviderProps) => {
       // Reset complet
       setEvent(null);
       setMaintenance(null);
+      setMaintenanceStatus(null);
+      setAvailability(null);
+      setJoinUrl(null);
+      snapshotRef.current = null;
       setServerInfos(null);
       setLoadingState({
         infosLoaded: false,
@@ -152,8 +189,22 @@ export const InfosProvider = ({ children }: InfosProviderProps) => {
         }
         setServerInfos(infos?.serverInfos || false);
         setEvent(infos?.event || false);
-        if (!actionLoading && !actionLoadingRef.current)
+        if (!actionLoading && !actionLoadingRef.current) {
           setMaintenance(infos?.maintenance || false);
+          setMaintenanceStatus(infos?.maintenanceStatus ?? "none");
+        }
+        setAvailability(infos?.availability ?? null);
+        setJoinUrl(infos?.joinUrl ?? null);
+
+        // Notification système (fenêtre en arrière-plan) : serveur de retour, maintenance commencée / terminée
+        const next: InfosSnapshot = {
+          online: infos?.serverInfos ? infos.serverInfos.status === "server online" : null,
+          maintenance: infos?.maintenanceStatus ?? "none",
+        };
+        for (const name of serverEvents(snapshotRef.current, next)) {
+          notify(tRef.current(`notify.${name}Title`), tRef.current(`notify.${name}Body`));
+        }
+        snapshotRef.current = next;
         setLoadingState((prev) => ({ ...prev, infosLoaded: true }));
       } catch (error) {
         console.error("Erreur lors de la récupération des infos :", error);
@@ -195,6 +246,9 @@ export const InfosProvider = ({ children }: InfosProviderProps) => {
     isLoading,
     event,
     maintenance,
+    maintenanceStatus,
+    availability,
+    joinUrl,
     serverInfos,
     isInternetConnected,
     isServerReachable,
@@ -205,7 +259,8 @@ export const InfosProvider = ({ children }: InfosProviderProps) => {
     <InfosContext.Provider value={contextValue}>
       <Loader
         isVisible={
-          isLoading && (activePanel === "home" || activePanel === "settings")
+          (isLoading || loaderHeld) &&
+          (activePanel === "home" || activePanel === "settings")
         }
       />
       {children}

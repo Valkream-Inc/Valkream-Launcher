@@ -8,8 +8,10 @@
  */
 
 import fs from "fs";
+import path from "path";
 
 import type {
+  ChangelogIndex,
   Channel,
   Contributor,
   EntryReport,
@@ -27,7 +29,7 @@ import type { VariantContext } from "../remote/variants.js";
 import type { InstanceMainConfig } from "../instances.types.js";
 import { entryDirectory, installLocations, type InstallLocations } from "./instance-paths.js";
 import { loadRemoteIndex } from "../remote/InstanceRegistry.js";
-import { readInstallState, readInstanceSettings } from "../install/state/install-store.js";
+import { readInstallState, readInstanceSettings, SETTINGS_FILE, STATE_FILE } from "../install/state/install-store.js";
 import { HashCache } from "../install/files/hash-cache.js";
 import { verifyManifest, type Manifest } from "../install/state/manifest.js";
 import type { ParamResolver } from "../remote/ParamResolver.js";
@@ -44,6 +46,8 @@ export interface InspectorOptions {
   platform: GamePlatform;
   /** Racine des données du launcher (`<racine>/instances/<id>/<canal>`). */
   rootPath: () => string;
+  /** Durée de réutilisation d'un rapport (ms, 0 = désactivé) tant que l'état et les réglages n'ont pas changé. */
+  reportTtlMs?: number;
 }
 
 /** Ce que le remote déclare pour une installation, avant comparaison au disque. */
@@ -58,13 +62,37 @@ export interface LoadedInstance {
   requiredSpaceMb?: number;
   mods: ModDisplay[];
   contributors: Contributor[];
+  /** Notes de version par version (vide si l'index n'en publie pas). */
+  changelog: ChangelogIndex;
   errors: string[];
 }
 
 export const TIERS: readonly ReleaseTier[] = RELEASE_TIERS;
 
+/** Fichiers dont un changement invalide un rapport gardé en cache (état d'installation et réglages). */
+const fingerprintOf = (installDir: string): string =>
+  [STATE_FILE, SETTINGS_FILE]
+    .map((name) => {
+      const stat = fs.statSync(path.join(installDir, name), { throwIfNoEntry: false });
+      return stat ? `${stat.size}:${stat.mtimeMs}` : "-";
+    })
+    .join("|");
+
+interface CachedReport {
+  at: number;
+  fingerprint: string;
+  value: Promise<InstanceReport>;
+}
+
 export class InstanceInspector {
+  private readonly reports = new Map<string, CachedReport>();
+
   constructor(private readonly options: InspectorOptions) {}
+
+  /** Oublie les rapports gardés (tous, ou ceux d'une instance) : à appeler après une opération sur l'installation. */
+  invalidate(id?: string): void {
+    for (const key of [...this.reports.keys()]) if (id === undefined || key.startsWith(`${id}|`)) this.reports.delete(key);
+  }
 
   /** Charge ce que le remote déclare pour un canal (index, latest.yml, mods, contributeurs). */
   async load(id: string, channel: Channel): Promise<LoadedInstance> {
@@ -82,6 +110,7 @@ export class InstanceInspector {
       releaseSource: "none",
       mods: [],
       contributors: [],
+      changelog: {},
       errors,
     };
 
@@ -101,9 +130,11 @@ export class InstanceInspector {
       loaded.requiredSpaceMb = index.requiredSpaceMb;
       loaded.mods = await this.loadList<ModDisplay>(index.mods, "mods", context, errors);
       loaded.contributors = await this.loadList<Contributor>(index.contributors, "contributeurs", context, errors);
+      loaded.changelog = await this.loadChangelog(index.changelog, context, errors);
     }
 
-    // 2. latest.yml du canal.
+    // 2. latest.yml du canal (jeu « launch only » : aucun, rien n'est installé).
+    if (config.launchOnly) return loaded;
     if (!releaseLink) {
       errors.push(`le canal « ${channel} » n'est pas proposé par le remote`);
       return loaded;
@@ -125,10 +156,35 @@ export class InstanceInspector {
     return loaded;
   }
 
+  /**
+   * Rapport d'une instance. Avec `reportTtlMs` (> 0), un rapport récent est réutilisé tant que l'état d'installation
+   * et les réglages n'ont pas changé (et partagé entre appels simultanés) ; `verify` / `fresh` relisent toujours le disque.
+   */
   async report(
     id: string,
     channel: Channel,
     { verify = false, fresh = false }: { verify?: boolean; fresh?: boolean } = {},
+  ): Promise<InstanceReport> {
+    const ttl = this.options.reportTtlMs ?? 0;
+    if (ttl <= 0 || verify || fresh) return this.buildReport(id, channel, { verify, fresh });
+    const key = `${id}|${channel}`;
+    const config = this.options.configs.find((item) => item.id === id);
+    const installDir = config ? installLocations(this.options.rootPath(), config, channel, this.options.platform).installDir : "";
+    const fingerprint = fingerprintOf(installDir);
+    const cached = this.reports.get(key);
+    if (cached && cached.fingerprint === fingerprint && Date.now() - cached.at < ttl) return structuredClone(await cached.value);
+    const value = this.buildReport(id, channel, {});
+    const entry: CachedReport = { at: Date.now(), fingerprint, value };
+    this.reports.set(key, entry);
+    // Une erreur n'est pas gardée ; le rapport rendu est une copie (les appelants peuvent le modifier)
+    value.catch(() => this.reports.get(key) === entry && this.reports.delete(key));
+    return structuredClone(await value);
+  }
+
+  private async buildReport(
+    id: string,
+    channel: Channel,
+    { verify = false, fresh = false }: { verify?: boolean; fresh?: boolean },
   ): Promise<InstanceReport> {
     const loaded = await this.load(id, channel);
     const { config, locations, release, releaseErrors } = loaded;
@@ -139,6 +195,7 @@ export class InstanceInspector {
       channel,
       installDir: locations.installDir,
       steamAppId: config.steamAppId,
+      launchOnly: config.launchOnly === true ? true : undefined,
       releaseSource: loaded.releaseSource,
       entries: [],
       summary: {
@@ -155,12 +212,18 @@ export class InstanceInspector {
       installedCount: 0,
       mods: loaded.mods,
       contributors: loaded.contributors,
+      changelog: loaded.changelog,
       settings,
       executable: locations.executable
         ? { path: locations.executable, exists: fs.existsSync(locations.executable) }
         : undefined,
       errors: loaded.errors,
     };
+
+    if (config.launchOnly) {
+      report.summary.works = report.errors.length === 0;
+      return report;
+    }
 
     const state = readInstallState(locations.installDir);
     // Les hash déjà calculés sont réutilisés tant que le fichier n'a pas changé (`fresh` : tout relire).
@@ -182,7 +245,7 @@ export class InstanceInspector {
 
         const row = buildRow(name, tier, entry, entryErrors, state.entries[name], settings);
 
-        if (verify && row.status === "up-to-date" && (entry?.type === "hash_url" || entry?.type === "steam_library" || entry?.type === "depot_steam")) {
+        if (verify && row.status === "up-to-date" && !row.rolledBack && (entry?.type === "hash_url" || entry?.type === "steam_library" || entry?.type === "depot_steam")) {
           await this.verifyEntry(row, entry, locations.installDir, hashes!, fresh, release);
         }
         report.entries.push(row);
@@ -198,6 +261,19 @@ export class InstanceInspector {
 
     hashes?.save();
     return finalize(report);
+  }
+
+  /** Index des notes de version : un objet `{ "X.Y.Z": notes }` ; une version aux notes vides est ignorée. */
+  private async loadChangelog(param: unknown, context: VariantContext, errors: string[]): Promise<ChangelogIndex> {
+    if (param === undefined) return {};
+    try {
+      const { value } = await this.options.resolver.getJson<unknown>(param as string | object, context);
+      if (value === null || typeof value !== "object" || Array.isArray(value)) throw new Error("objet attendu");
+      return Object.fromEntries(Object.entries(value).filter(([version, notes]) => /^\d+\.\d+\.\d+$/.test(version) && notes !== null && notes !== ""));
+    } catch (error) {
+      errors.push(`changelog : ${errorMessage(error)}`);
+      return {};
+    }
   }
 
   private async loadList<T extends { name: string }>(
@@ -244,12 +320,19 @@ export class InstanceInspector {
   }
 }
 
+/** L'entrée a été remise à sa version précédente et le remote propose toujours la version quittée. */
+const isRolledBack = (
+  installed: { rolledBack?: { version: string; hash?: string } },
+  declaredVersion: string,
+  declaredHash: string | undefined,
+): boolean => installed.rolledBack !== undefined && installed.rolledBack.version === declaredVersion && installed.rolledBack.hash === declaredHash;
+
 export const buildRow = (
   name: string,
   tier: ReleaseTier,
   entry: ReleaseEntry,
   entryErrors: string[],
-  installed: { version: string; hash?: string; path?: string } | undefined,
+  installed: { version: string; hash?: string; path?: string; rolledBack?: { version: string; hash?: string } } | undefined,
   settings: Record<string, InstanceSettingValue>,
 ): EntryReport => {
   const optionalSetting = entry?.optional?.setting;
@@ -261,6 +344,7 @@ export const buildRow = (
   else if (skipped && installed) status = "outdated"; // désactivée mais encore installée : à retirer
   else if (skipped) status = "skipped";
   else if (!installed) status = "not-installed";
+  else if (isRolledBack(installed, declaredVersion, entry?.hash)) status = "up-to-date"; // retour en arrière : version du remote non reproposée
   else if (
     installed.version !== declaredVersion ||
     // Dossier de l'entrée changé depuis l'installation : réinstallation (sinon rien ne bouge)
@@ -282,6 +366,7 @@ export const buildRow = (
     status,
     optionalSetting,
     pendingRemoval: skipped && installed ? true : undefined,
+    rolledBack: installed && isRolledBack(installed, declaredVersion, entry?.hash) ? true : undefined,
     preserved: resolvePreserved(
       Array.isArray(entry?.gameFolderToPreserve) ? entry.gameFolderToPreserve : undefined,
       installed?.version,

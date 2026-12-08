@@ -2,7 +2,7 @@
  * @author Valkream Team
  * @license MIT-NC
  *
- * Rendu Markdown minimal (titres, listes, gras, italique, code) pour les modes d'emploi du launcher.
+ * Rendu Markdown minimal (titres, listes numérotées ou à puces, gras, italique, code) pour les modes d'emploi du launcher.
  * Pas de HTML brut : tout est du texte React, rien n'est interprété comme balise.
  */
 
@@ -26,11 +26,19 @@ export default function SimpleMarkdown({ source }: { source: string }) {
     <Box>
       {source.split("\n").map((line, index) => {
         if (line.trim() === "") return null;
-        const heading = /^(#{2,3})\s+(.*)$/.exec(line);
+        const heading = /^(#{1,3})\s+(.*)$/.exec(line);
         if (heading) {
           return (
-            <Typography key={index} variant={heading[1].length === 2 ? "h6" : "subtitle1"} sx={{ mt: 1.5, fontWeight: 700 }}>
+            <Typography key={index} variant={heading[1].length <= 2 ? "h6" : "subtitle1"} sx={{ mt: 1.5, fontWeight: 700 }}>
               {inline(heading[2])}
+            </Typography>
+          );
+        }
+        const bullet = /^\s*[-*]\s+(.*)$/.exec(line);
+        if (bullet) {
+          return (
+            <Typography key={index} variant="body2" sx={{ pl: 2 }}>
+              • {inline(bullet[1])}
             </Typography>
           );
         }

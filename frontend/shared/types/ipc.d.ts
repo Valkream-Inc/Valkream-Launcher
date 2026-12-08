@@ -9,9 +9,17 @@
 import type { ActionResult } from "./common.js";
 import type {
   Channel,
+  LatestEditRequest,
+  LatestEditResult,
+  OutputFile,
+  RemoteGameFiles,
+  ZipSummary,
+  ArchiveFormat,
+  ArchiveProgress,
   InstanceId,
   InstanceInfos,
   InstanceReport,
+  RollbackState,
   InstanceSettingValue,
   InstanceStatus,
   DeprecatedInstall,
@@ -23,12 +31,18 @@ import type {
   DepotInfo,
   ModsApi,
   ModsListResult,
+  ReleaseComparison,
+  ModUpdatesResult,
   DepotVersionResult,
   DepotVersionsOutput,
   DepotVersionsProgress,
   DepotVersionsRequest,
   ToolsHashFileSummary,
   ToolsHashSummary,
+  ToolsLinkCheck,
+  EntryOptionSpec,
+  ModScanResult,
+  ModVerdict,
   ToolsProgress,
 } from "./instance.js";
 import type { SettingKey, Settings } from "./settings.js";
@@ -91,12 +105,40 @@ export interface ElectronAPI {
   toolsDepotExport(results: DepotVersionResult[], snippet: string): Promise<{ output: string } | null>;
   onToolsDepotProgress(callback: (data: DepotVersionsProgress) => void): void;
   removeToolsDepotProgressListeners(): void;
+  onToolsArchiveProgress(callback: (data: ArchiveProgress) => void): void;
+  removeToolsArchiveProgressListeners(): void;
   /** Écrit `hash.json` + `hash/` du dernier dossier hashé dans un dossier choisi. `null` si annulé. */
   toolsExportHash(ignore: string[]): Promise<{ output: string } | null>;
+  /** Vérifie une clé API Nexus Mods (compte et Premium) ; lève une erreur si elle est refusée. */
+  nexusValidateKey(key: string): Promise<{ name: string; premium: boolean }>;
   /** Liste `Auteur-Nom-Version` (texte, JSON ou lien) → mods avec image, description et lien. `key` : chemin du tableau dans un JSON (ex : `dependencies`). Un lien de page Thunderstore donne le mod (+ ses dépendances si `withDependencies`, défaut oui). */
   toolsModsList(source: string, api?: ModsApi, key?: string, withDependencies?: boolean, community?: string): Promise<ModsListResult>;
   /** Choisit un fichier de liste (txt / json / md, 1 Mo max) et renvoie son texte. `null` si annulé. */
   toolsOpenTextFile(): Promise<{ name: string; text: string } | null>;
+  /** Exporte les réglages du launcher (sans la clé API) dans un fichier choisi. Chemin écrit, `null` si annulé. */
+  toolsSettingsExport(): Promise<string | null>;
+  /** Importe des réglages depuis un export (clés connues et valides seulement). `null` si annulé. */
+  toolsSettingsImport(): Promise<{ applied: number; ignored: string[] } | null>;
+  /** Compare deux `latest.yml` (texte + nom de fichier) : entrées ajoutées, retirées et champs modifiés. */
+  toolsCompareReleases(a: { name: string; text: string }, b: { name: string; text: string }): Promise<ReleaseComparison>;
+  /** Assistant de mise à jour : applique des opérations sur un latest.yml (commentaires conservés) et résume les changements. */
+  toolsLatestEdit(request: LatestEditRequest): Promise<LatestEditResult>;
+  /** Fichiers en ligne d'un jeu pour un canal (latest, événement, maintenance, notes de version). */
+  toolsRemoteGame(id: InstanceId, channel: Channel): Promise<RemoteGameFiles>;
+  /** Texte d'un fichier du serveur (lien `/games/...` ou URL https). */
+  toolsFetchText(link: string): Promise<string>;
+  toolsEntryOptions(): Promise<EntryOptionSpec[]>;
+  toolsScanMods(): Promise<ModScanResult | null>;
+  toolsClassifyMods(ids: string[]): Promise<ModVerdict[]>;
+  toolsZipMods(names: string[], format?: ArchiveFormat): Promise<ZipSummary | null>;
+  /** Archive zip d'un dossier choisi (`ignore` = motifs du `to_ignore`) : taille et sha256 ; `null` si annulé. */
+  toolsBuildZip(ignore: string[], format?: ArchiveFormat, folder?: string): Promise<ZipSummary | null>;
+  /** Écrit les fichiers dans un dossier choisi, à leur place dans l'arborescence du serveur. */
+  toolsSaveFiles(files: OutputFile[]): Promise<{ directory: string; written: string[] } | null>;
+  /** Vérifie que les liens de téléchargement d'un `latest.yml` (texte + nom de fichier) répondent. */
+  toolsCheckLinks(file: { name: string; text: string }): Promise<ToolsLinkCheck[]>;
+  /** Vérifie les versions d'une liste `Auteur-Nom-Version` (texte, JSON ou lien) contre Thunderstore / Hexium. */
+  toolsModUpdates(source: string, api?: ModsApi, key?: string): Promise<ModUpdatesResult>;
   /** Progression de l'outil en cours (hash d'un dossier, liste de mods). */
   onToolsProgress(callback: (data: ToolsProgress) => void): void;
   removeToolsProgressListeners(): void;
@@ -106,6 +148,19 @@ export interface ElectronAPI {
   getInstanceLog(id: InstanceId, channel: Channel): Promise<string>;
   /** Annule la synchronisation en cours de ce canal (sans effet s'il n'y en a pas). */
   cancelInstanceSync(id: InstanceId, channel: Channel): Promise<void>;
+  /** Pause / reprise des téléchargements en cours ; renvoie l'état de pause appliqué. */
+  setTransfersPaused(paused: boolean): Promise<boolean>;
+  /** Retours en arrière possibles pour cette installation. */
+  getRollbackState(id: InstanceId, channel: Channel): Promise<RollbackState>;
+  /** Remet l'entrée à la version d'avant sa dernière mise à jour. */
+  rollbackEntry(id: InstanceId, channel: Channel, entry: string): Promise<void>;
+  /** « Mettre à jour quand même » : l'entrée redevient proposée en mise à jour. */
+  unpinEntry(id: InstanceId, channel: Channel, entry: string): Promise<void>;
+  getTransfersPaused(): Promise<boolean>;
+  /** Lit les notes de version publiées par lien (`https://…` ou `/…` du serveur de fichiers). */
+  fetchChangelog(link: string): Promise<string>;
+  /** Aperçu de la commande exécutée au lancement (commande, arguments, dossier de travail). Debug / admin. */
+  launchPreview(id: InstanceId, channel: Channel): Promise<string>;
   launchInstance(id: InstanceId, channel: Channel): Promise<void>;
   openInstanceFolder(id: InstanceId, channel: Channel): Promise<void>;
   uninstallInstance(id: InstanceId, channel: Channel): Promise<void>;

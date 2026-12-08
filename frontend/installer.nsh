@@ -1,5 +1,10 @@
 ; Hooks NSIS du Valkream-Launcher (electron-builder).
 ;
+; RÉINSTALLATION PAR-DESSUS / MISE À JOUR : RIEN n'est supprimé. Dans les deux cas electron-builder lance l'ancien
+;   désinstalleur en mode silencieux (/S) : un désinstalleur silencieux conserve donc les jeux, le dossier des jeux
+;   choisi par le joueur (%APPDATA%\Valkream-Launcher\launcher-paths.json) et les réglages. Seule une désinstallation
+;   interactive (Paramètres Windows, raccourci « Désinstaller ») supprime tout.
+;   Ce comportement vient du désinstalleur DÉJÀ installé : il s'applique à partir de la version qui le contient.
 ; MISE À JOUR (installeur lancé par le launcher, paramètre --updated) : RIEN n'est supprimé.
 ;   Les jeux et les réglages restent en place. Une nouvelle version MAJEURE du launcher nettoie ses
 ;   installations au premier démarrage (dans l'application : lib/launcher-version.ts), pas ici.
@@ -26,6 +31,12 @@
   Push $R3
 
   StrCpy $R0 "$INSTDIR\..\valkream-launcher-data"
+
+  ; === Réinstallation par-dessus / mise à jour : désinstalleur silencieux, on ne touche à rien ===
+  IfSilent 0 valkream_interactive
+    DetailPrint "Réinstallation ou mise à jour : jeux, chemins et réglages conservés."
+    Goto valkream_done
+  valkream_interactive:
 
   ; === Mise à jour : on ne touche à rien ===
   ${if} ${isUpdated}
@@ -69,6 +80,8 @@
   ; deleteAppDataOnUninstall vise le dossier du productName (« Valkream Launcher ») : celui-ci est supprimé ici.
   valkream_data:
   RMDir /r "$APPDATA\Valkream-Launcher"
+  ; Caches d'Electron (productName « Valkream Launcher »)
+  RMDir /r "$APPDATA\Valkream Launcher"
 
   ; === Désinstallation complète : dossier de données ===
   IfFileExists "$R0\*" 0 valkream_done

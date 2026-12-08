@@ -25,7 +25,7 @@ export type VariantKind = "channel" | "platform" | "language";
 export type Language = "fr" | "en";
 
 export const VARIANT_KEYS: Readonly<Record<VariantKind, readonly string[]>> = {
-  channel: ["stable", "beta", "alpha"],
+  channel: ["stable", "beta", "alpha", "old"],
   platform: ["win32", "linux", "darwin"],
   language: ["fr", "en"],
 };

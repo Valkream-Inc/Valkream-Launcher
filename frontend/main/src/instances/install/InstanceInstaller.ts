@@ -30,6 +30,8 @@ import {
 import { locateSteamGame, type SteamGame } from "../local/steam/steam-library.js";
 import type { ParamResolver } from "../remote/ParamResolver.js";
 import { removeWithPlan } from "./files/fs-ops.js";
+import { commitStaged } from "./files/staging.js";
+import { abandonEntryBackup, beginEntryBackup, clearRollbacks, type EntryBackup, finishEntryBackup } from "./files/rollback.js";
 import {
   clearGameSourceDir,
   DEPOT_DIR,
@@ -38,7 +40,10 @@ import {
   readGameSourceDir,
   toSteamSourceIssue,
 } from "./game-source.js";
+import { clearDepotFileList, listedFiles, writeDepotFileList } from "./depot/depot-filelist.js";
 import { HashCache } from "./files/hash-cache.js";
+import { transfers } from "../../lib/net/transfer-control.js";
+import { resumeInterruptedCommits } from "./files/staging.js";
 import { appendInstallLog } from "./state/install-log.js";
 import {
   readInstallState,
@@ -59,6 +64,7 @@ import type { InstallIO, Provider, Uninstaller } from "./providers/types.js";
 import { zipProvider } from "./providers/zip.js";
 import { emptyProvider } from "./providers/empty.js";
 import { errorText, errorTexts, LocalizedError } from "../../lib/errors/localized-error.js";
+import { asDiskFullError } from "../../lib/fs/disk-space.js";
 
 const DEFAULT_PROVIDERS: Record<string, Provider> = {
   zip_url: zipProvider,
@@ -87,6 +93,8 @@ export interface InstallerOptions {
   language?: () => Promise<GuideLanguage> | GuideLanguage;
   /** Clé API Nexus Mods du joueur (réglage local). */
   nexusApiKey?: () => Promise<string> | string;
+  /** Garder la version précédente d'une entrée mise à jour (rollback). Défaut : oui. */
+  keepBackups?: () => Promise<boolean> | boolean;
   /** Retrouve le jeu dans la bibliothèque Steam du joueur (injectable pour les tests). */
   steamLocator?: (appId: number) => Promise<SteamGame | null>;
   /** Octets libres du disque contenant ce dossier (injectable pour les tests). */
@@ -148,10 +156,13 @@ export class InstanceInstaller {
     { onProgress, signal, repair = false }: SyncOptions = {},
   ): Promise<InstanceSyncResult> {
     const { inspector, resolver, platform, io } = this.options;
+    inspector.invalidate(id);
     const providers = this.options.providers ?? DEFAULT_PROVIDERS;
 
     const loaded = await inspector.load(id, channel);
     const { installDir } = loaded.locations;
+    // « Launch only » : rien à installer
+    if (loaded.config.launchOnly) return { installed: [], failed: [], works: true };
     if (!loaded.release) {
       throw loaded.errors.length > 0 ? new Error(loaded.errors.join(" ; ")) : new LocalizedError("err.latestUnavailable");
     }
@@ -169,6 +180,7 @@ export class InstanceInstaller {
     const lockKey = path.resolve(installDir);
     if (this.running.has(lockKey)) throw new LocalizedError("install.alreadyRunning");
     this.running.add(lockKey);
+    transfers.setPaused(false); // une pause oubliée ne doit jamais bloquer la synchro suivante
 
     const result: InstanceSyncResult = {
       installed: [],
@@ -180,6 +192,7 @@ export class InstanceInstaller {
 
     const syncStartedAt = Date.now();
     try {
+      resumeInterruptedCommits(tempDir); // bascule coupée au lancement précédent : on la termine avant de nettoyer
       cleanTempDir(tempDir); // restes d'une synchro interrompue (les téléchargements partiels sont gardés)
       fs.mkdirSync(tempDir, { recursive: true });
 
@@ -249,7 +262,7 @@ export class InstanceInstaller {
       ) {
         const free = (this.options.freeSpace ?? diskFreeBytes)(installDir);
         if (free < loaded.requiredSpaceMb * 1024 ** 2) {
-          throw new LocalizedError("err.diskSpace", { free: Math.floor(free / 1024 ** 2), needed: loaded.requiredSpaceMb });
+          throw new LocalizedError("err.diskSpace", { free: Math.floor(free), needed: loaded.requiredSpaceMb * 1024 ** 2 });
         }
       }
 
@@ -338,6 +351,7 @@ export class InstanceInstaller {
       );
 
       let index = 0;
+      let backup: EntryBackup | undefined;
       for (const item of todo) {
         if (signal?.aborted) {
           result.cancelled = true;
@@ -363,6 +377,7 @@ export class InstanceInstaller {
               previousOwned: state.entries[item.name]?.owned ?? [],
             });
             removeInstalledEntry(installDir, item.name);
+            clearRollbacks(installDir, item.name); // plus rien à restaurer pour une entrée retirée
             result.installed.push(item.name);
             emit({
               ...common,
@@ -387,12 +402,21 @@ export class InstanceInstaller {
             pathChanged ? undefined : previous?.version,
           );
 
+          // Mise à jour d'une entrée déjà installée (version ou hash différent, pas une réparation) : ce que la bascule
+          // remplace ou retire est mis de côté pour permettre le retour à la version précédente (rollback.ts).
+          const isUpdate =
+            previous !== undefined &&
+            !pathChanged &&
+            (previous.version !== String(item.entry.version) || previous.hash !== item.entry.hash);
+          backup = isUpdate && (await this.options.keepBackups?.()) !== false ? beginEntryBackup(installDir, item.name, entryDir) : undefined;
+          const discard = (target: string) => (backup ? backup.discard(target) : fs.rmSync(target, { recursive: true, force: true }));
+
           // Rien n'est retiré ni écrit dans l'installation avant que tout soit prêt (voir staging.ts).
           let removed = false;
           const beforeCommit = () => {
             if (removed) return;
             removed = true;
-            removeWithPlan(entryDir, item.entry.gameFolderToRemove ?? [], plan);
+            removeWithPlan(entryDir, item.entry.gameFolderToRemove ?? [], plan, discard);
           };
 
           const provided = await provider({
@@ -407,12 +431,27 @@ export class InstanceInstaller {
             hashes,
             previousOwned: pathChanged ? [] : (previous?.owned ?? []),
             signal,
+            freeSpace: (directory) => {
+              try {
+                return (this.options.freeSpace ?? diskFreeBytes)(directory);
+              } catch {
+                return undefined;
+              }
+            },
             archives,
             nexusApiKey: async () => (await this.options.nexusApiKey?.()) ?? "",
             steam: async () => {
               // Dossier indiqué par le joueur (ou téléchargé par DepotDownloader) : prioritaire.
               const chosen = readGameSourceDir(installDir);
-              if (chosen) return { dir: chosen, buildId: "", chosen: true };
+              if (chosen) {
+                // Téléchargement par différence : si un fichier listé manque, le dossier est incomplet (coupure…),
+                // on l'oublie et DepotDownloader repasse au lieu d'annoncer une « mauvaise version ».
+                const incomplete =
+                  isPathInside(path.join(installDir, DEPOT_DIR), chosen) &&
+                  listedFiles(installDir).some((file) => !fs.existsSync(path.join(chosen, ...file.split("/"))));
+                if (!incomplete) return { dir: chosen, buildId: "", chosen: true };
+                clearGameSourceDir(installDir);
+              }
               // depot_steam : jamais la bibliothèque Steam, seulement le jeu téléchargé par DepotDownloader.
               if (item.entry.type === "depot_steam") return null;
               return loaded.config.steamAppId === undefined
@@ -428,7 +467,14 @@ export class InstanceInstaller {
                 installDir,
                 loaded.release,
               ),
+            onSourceNeeded: (files, total) => {
+              // Seulement pour un jeu Steam qui peut passer par DepotDownloader
+              if (item.entry.depot !== undefined) writeDepotFileList(installDir, files, total);
+              else clearDepotFileList(installDir);
+            },
             beforeCommit,
+            commit: (stage, onFile) => commitStaged(stage, entryDir, onFile, backup),
+            discard,
             t,
             report: (step, message, transfer) =>
               emit({ ...common, step, message, transfer }),
@@ -450,9 +496,30 @@ export class InstanceInstaller {
             owned: provided.owned,
             path: item.entry.path,
           });
+          if (backup && previous) {
+            finishEntryBackup(installDir, item.name, backup, {
+              fromVersion: previous.version,
+              fromHash: previous.hash,
+              fromOwned: previous.owned,
+              fromPath: previous.path,
+              toVersion: String(item.entry.version),
+              toHash: item.entry.hash,
+              entryDir: path.relative(installDir, entryDir).split(path.sep).join("/"),
+            });
+            backup = undefined;
+          }
           result.installed.push(item.name);
           emit({ ...common, step: "done" });
         } catch (error) {
+          // Échec ou annulation : ce qui avait été mis de côté est remis, l'installation reste comme avant
+          if (backup) {
+            try {
+              abandonEntryBackup(installDir, item.name, backup, entryDirectory(installDir, item.entry.path));
+            } catch {
+              /* au pire la sauvegarde reste en .rollback, sans effet sur le jeu */
+            }
+            backup = undefined;
+          }
           // Annulation demandée : on s'arrête sans compter d'échec (l'entrée reprendra à la prochaine synchro).
           if (signal?.aborted) {
             result.cancelled = true;
@@ -463,7 +530,8 @@ export class InstanceInstaller {
             });
             break;
           }
-          const message = errorText(error, lang);
+          const failure = asDiskFullError(error);
+          const message = errorText(failure, lang);
           const steamIssue =
             error instanceof GameSourceError
               ? toSteamSourceIssue(error, {
@@ -477,16 +545,21 @@ export class InstanceInstaller {
                   language: lang,
                 })
               : undefined;
+          const nexusKey =
+            error instanceof LocalizedError && (error.key === "err.nexusKeyMissing" || error.key === "err.nexusKeyInvalid")
+              ? error.key === "err.nexusKeyMissing" ? "missing" : "invalid"
+              : undefined;
           result.failed.push({
             name: item.name,
             error: message,
             ...(steamIssue ? { steamIssue } : {}),
+            ...(nexusKey ? { nexusKey } : {}),
           });
           emit({
             ...common,
             step: "error",
             message,
-            texts: errorTexts(error),
+            texts: errorTexts(failure),
           });
           // Les entrées suivantes reposent sur la base : on s'arrête si elle échoue.
           if (item.tier === "game-base") break;
@@ -517,8 +590,10 @@ export class InstanceInstaller {
         fs.rmSync(depot, { recursive: true, force: true });
       } else cleanTempDir(tempDir);
       this.running.delete(lockKey);
+      transfers.setPaused(false);
     }
 
+    inspector.invalidate(id);
     result.works = (await inspector.report(id, channel)).summary.works;
     return result;
   }

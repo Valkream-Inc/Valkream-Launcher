@@ -7,9 +7,11 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 
 import type { InstanceMainConfig } from "../instances.types.js";
 import { InstanceInspector } from "../local/InstanceInspector.js";
+import { computeStatus } from "../local/status.js";
 import { InstanceInstaller } from "./InstanceInstaller.js";
 import { readInstallState, readInstanceSettings, writeInstallState, writeInstanceSetting } from "./state/install-store.js";
-import { writeGameSourceDir } from "./game-source.js";
+import { listRollbacks, restoreEntry, unpinEntry } from "./files/rollback.js";
+import { readGameSourceDir, writeGameSourceDir } from "./game-source.js";
 import { manifestHash } from "./state/manifest.js";
 import { instanceRootPath } from "../../lib/fs/paths.js";
 import type { ParamResolver } from "../remote/ParamResolver.js";
@@ -134,7 +136,7 @@ describe("InstanceInstaller", () => {
     // Un téléchargement très bavard : 300 événements d'affilée
     world.io.download = async (url, destination, signal, onProgress) => {
       for (let i = 1; i <= 300; i++) {
-        onProgress?.({ processedBytes: `${i}`, totalBytes: "300", percent: Math.min(99, i % 100), speed: "1" });
+        onProgress?.({ processedBytes: i, totalBytes: 300, percent: Math.min(99, i % 100), speed: 1 });
       }
       return original(url, destination, signal, onProgress);
     };
@@ -223,6 +225,115 @@ describe("InstanceInstaller", () => {
     assert.equal(read("stable", "game/config/client.cfg"), "perso-client"); // toujours conservé
     assert.equal(read("stable", "game/config/graphics.cfg"), "perso-gfx"); // installé en 1.0.0 : >=1.0.0
     assert.equal(read("stable", "game/config/new.cfg"), "n");
+  });
+
+  it("cache du rapport : réutilisé tant que l'état est inchangé, invalidé par invalidate()", async () => {
+    const remote = baseRemote() as Record<string, any>;
+    const world = makeWorld(remote, files);
+    let reads = 0;
+    const getYaml = world.resolver.getYaml.bind(world.resolver);
+    world.resolver.getYaml = (async (...args: Parameters<typeof getYaml>) => (reads++, getYaml(...args))) as typeof getYaml;
+    const inspector = new InstanceInspector({ configs: [config], resolver: world.resolver, platform: "win32", rootPath: () => root, reportTtlMs: 60_000 });
+
+    const first = await inspector.report("g", "stable");
+    first.errors.push("modifié par l'appelant");
+    const afterFirst = reads;
+    assert.ok(afterFirst > 0);
+    const second = await inspector.report("g", "stable");
+    assert.equal(reads, afterFirst, "aucune relecture du remote");
+    assert.ok(!second.errors.includes("modifié par l'appelant"), "le rapport rendu est une copie");
+
+    inspector.invalidate("g");
+    await inspector.report("g", "stable");
+    assert.ok(reads > afterFirst, "après invalidate : recalculé");
+  });
+
+  it("launch only : rien n'est téléchargé, jeu toujours installé, à jour et jouable", async () => {
+    const launchOnly = { ...config, launchOnly: true, steamAppId: 5 };
+    const world = makeWorld({ "/index.json": index({}) }, {});
+    const inspector = new InstanceInspector({ configs: [launchOnly], resolver: world.resolver, platform: "win32", rootPath: () => root });
+    const installer = new InstanceInstaller({ inspector, resolver: world.resolver, platform: "win32", io: world.io });
+    const result = await installer.sync("g", "stable");
+    assert.deepEqual(result, { installed: [], failed: [], works: true });
+    assert.deepEqual(world.downloads, []);
+    const report = await inspector.report("g", "stable");
+    assert.equal(report.launchOnly, true);
+    assert.equal(report.entries.length, 0);
+    assert.equal(computeStatus(report, { isInternetConnected: true, isServerReachable: true }).canPlay, true);
+  });
+
+  describe("retour à la version précédente (rollback local)", () => {
+    const v2Files = {
+      ...files,
+      "/cfg.zip": JSON.stringify({ "config/client.cfg": "client-v2", "config/new.cfg": "n-v2", "config/only-v2.cfg": "v2" }),
+    };
+    const remoteV2 = () => {
+      const remote = baseRemote() as Record<string, any>;
+      remote["/stable.yml"]["game-details"].cfg.version = "2.0.0";
+      return remote;
+    };
+    const updateToV2 = async () => {
+      await build(baseRemote(), files).installer.sync("g", "stable");
+      const updated = build(remoteV2(), v2Files);
+      await updated.installer.sync("g", "stable");
+      return updated;
+    };
+
+    it("une mise à jour garde de quoi revenir : fichiers remplacés et ajoutés notés", async () => {
+      await updateToV2();
+      const [record] = listRollbacks(dir("stable"));
+      assert.equal(record.entry, "cfg");
+      assert.equal(record.fromVersion, "1.0.0");
+      assert.equal(record.toVersion, "2.0.0");
+      assert.ok(record.added.includes("only-v2.cfg"));
+      assert.ok(record.replaced.includes("new.cfg"));
+    });
+
+    it("un fichier identique n'est ni remplacé ni sauvegardé (données minimales)", async () => {
+      await updateToV2();
+      const [record] = listRollbacks(dir("stable"));
+      assert.ok(!record.replaced.includes("client.cfg"));
+      assert.deepEqual([...record.replaced].sort(), ["new.cfg"]);
+    });
+
+    it("restaure les fichiers, l'état, et n'est pas reproposé (puis « mettre à jour quand même »)", async () => {
+      const { inspector } = await updateToV2();
+      assert.equal(read("stable", "game/config/new.cfg"), "n-v2");
+      assert.ok(fs.existsSync(path.join(dir("stable"), "game/config/only-v2.cfg")));
+
+      restoreEntry(dir("stable"), "cfg");
+      assert.equal(read("stable", "game/config/new.cfg"), "n");
+      assert.ok(!fs.existsSync(path.join(dir("stable"), "game/config/only-v2.cfg")), "fichier ajouté par la v2 supprimé");
+      assert.equal(readInstallState(dir("stable")).entries.cfg.version, "1.0.0");
+      assert.deepEqual(listRollbacks(dir("stable")), [], "sauvegarde consommée");
+
+      let report = await inspector.report("g", "stable");
+      const row = report.entries.find((entry) => entry.name === "cfg")!;
+      assert.equal(row.status, "up-to-date");
+      assert.equal(row.rolledBack, true);
+
+      unpinEntry(dir("stable"), "cfg");
+      report = await inspector.report("g", "stable");
+      assert.equal(report.entries.find((entry) => entry.name === "cfg")!.status, "outdated");
+    });
+
+    it("la mise à jour suivante remplace la sauvegarde ; une réparation n'en crée pas", async () => {
+      const { installer } = await updateToV2();
+      fs.rmSync(path.join(dir("stable"), "game/config/graphics.cfg"));
+      await installer.sync("g", "stable", { repair: true });
+      assert.equal(listRollbacks(dir("stable")).length, 1);
+      assert.equal(listRollbacks(dir("stable"))[0].toVersion, "2.0.0");
+
+      const remote = remoteV2() as Record<string, any>;
+      remote["/stable.yml"]["game-details"].cfg.version = "3.0.0";
+      await build(remote, v2Files).installer.sync("g", "stable");
+      // Version seule changée, aucun fichier différent : plus rien à garder (pas de sauvegarde périmée)
+      assert.deepEqual(listRollbacks(dir("stable")), []);
+    });
+
+    it("sans sauvegarde : message clair, rien n'est modifié", () => {
+      assert.throws(() => restoreEntry(dir("stable"), "cfg"), /aucune version précédente/);
+    });
   });
 
   it("config trop ancienne pour la règle `from` : écrasée par la nouvelle version", async () => {
@@ -467,6 +578,36 @@ describe("InstanceInstaller", () => {
     assert.deepEqual([...urls].sort(), ["https://cdn.hexium.gg/a.zip", "https://hexium.gg/package/download/Au/ModB/2.0.0/"]);
   });
 
+  it("api-urls : un mod seulement passe par un autre domaine, les autres gardent api-url", async () => {
+    const remote: Record<string, any> = {
+      "/index.json": index({ stable: "/stable.yml" }),
+      "/stable.yml": {
+        version: "1.0.0",
+        "game-details": {
+          mods: {
+            version: "1",
+            type: "thunderstore_modpack_url",
+            "api-url": "https://thunderstore.io",
+            "api-urls": { "Au-ModB": "https://hexium.gg/" },
+            content: ["Au-ModA-1.0.0", "Au-ModB-2.0.0"],
+          },
+        },
+      },
+    };
+    const urls: string[] = [];
+    const w = makeWorld(remote, {});
+    w.io.download = async (url, dest) => {
+      urls.push(url);
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.writeFileSync(dest, JSON.stringify({ "plugin.dll": "x" }));
+    };
+    const inspector = new InstanceInspector({ configs: [config], resolver: w.resolver, platform: "win32", rootPath: () => root });
+    const installer = new InstanceInstaller({ inspector, resolver: w.resolver, platform: "win32", io: w.io });
+    const result = await installer.sync("g", "stable");
+    assert.deepEqual(result.failed, []);
+    assert.deepEqual([...urls].sort(), ["https://hexium.gg/package/download/Au/ModB/2.0.0/", "https://thunderstore.io/package/download/Au/ModA/1.0.0/"]);
+  });
+
   it("nexus : lien direct via la clé du joueur, un dossier par mod ; sans clé ou hors zip : échec explicite", async () => {
     const mk = (content: string[], version = "1") => ({
       "/index.json": index({ stable: "/stable.yml" }),
@@ -668,6 +809,63 @@ describe("InstanceInstaller", () => {
       });
     });
 
+    describe("depot_steam : mise à jour par différence (hash installé / hash en ligne)", () => {
+      const depotRemote = () => {
+        const remote = steamRemote(false);
+        const base = remote["/stable.yml"]["game-base"].base;
+        base.type = "depot_steam";
+        (base as Record<string, unknown>).depot = { id: 7, manifest: "123456789" };
+        return remote;
+      };
+      const installed = () => {
+        // valheim.exe déjà à jour ; data/a.dat d'une ancienne version ; mod.cfg absent
+        fs.rmSync(dir("stable"), { recursive: true, force: true });
+        for (const [file, content] of Object.entries({ "valheim.exe": "EXE-v1", "data/a.dat": "A-OLD" })) {
+          fs.mkdirSync(path.dirname(path.join(dir("stable"), "game", file)), { recursive: true });
+          fs.writeFileSync(path.join(dir("stable"), "game", file), content);
+        }
+      };
+      const listPath = () => path.join(dir("stable"), ".depot", "filelist.txt");
+      const writeDepotGame = (files: Record<string, string>) => {
+        const depotGame = path.join(dir("stable"), ".depot", "game");
+        fs.rmSync(depotGame, { recursive: true, force: true });
+        for (const [file, content] of Object.entries(files)) {
+          fs.mkdirSync(path.dirname(path.join(depotGame, file)), { recursive: true });
+          fs.writeFileSync(path.join(depotGame, file), content);
+        }
+        writeGameSourceDir(dir("stable"), depotGame);
+      };
+
+      it("sans source : liste uniquement les fichiers différents ou absents (pas valheim.exe)", async () => {
+        installed();
+        const { result } = await run(null, depotRemote());
+        assert.equal(result.failed[0]?.steamIssue?.depotOnly, true);
+        assert.deepEqual(fs.readFileSync(listPath(), "utf8").split("\n").filter(Boolean).sort(), ["data/a.dat", "mod.cfg"]);
+      });
+
+      it("le dossier téléchargé ne contient que les fichiers changés : copiés, le reste n'est pas touché", async () => {
+        installed();
+        await run(null, depotRemote()); // écrit la liste
+        writeDepotGame({ "data/a.dat": "A", "mod.cfg": "OURS" }); // pas de valheim.exe : déjà à jour
+        const { result } = await run(null, depotRemote());
+        assert.deepEqual(result.failed, []);
+        assert.equal(read("stable", "game/valheim.exe"), "EXE-v1");
+        assert.equal(read("stable", "game/data/a.dat"), "A");
+        assert.equal(read("stable", "game/mod.cfg"), "OURS");
+        assert.ok(!fs.existsSync(path.join(dir("stable"), ".depot")), "nettoyé après la copie");
+      });
+
+      it("dossier téléchargé incomplet (fichier listé absent) : oublié, DepotDownloader est redemandé", async () => {
+        installed();
+        await run(null, depotRemote());
+        writeDepotGame({ "data/a.dat": "A" }); // mod.cfg listé mais absent
+        const { result } = await run(null, depotRemote());
+        assert.equal(result.failed[0]?.steamIssue?.depotOnly, true);
+        assert.equal(readGameSourceDir(dir("stable")), undefined);
+        assert.equal(read("stable", "game/data/a.dat"), "A-OLD", "installation inchangée");
+      });
+    });
+
     it("dossier choisi par le joueur : prioritaire sur Steam, fichiers parasites ignorés", async () => {
       const chosen = path.join(root, "chosen-game");
       fs.rmSync(chosen, { recursive: true, force: true });
@@ -804,7 +1002,7 @@ describe("InstanceInstaller", () => {
     };
 
     it("refuse une première installation sans assez de place", async () => {
-      await assert.rejects(withSpace(10).sync("g", "stable"), /espace disque insuffisant : 10 Mo libres, 1000 Mo/);
+      await assert.rejects(withSpace(10).sync("g", "stable"), /espace disque insuffisant : 10,0 Mo libres, 1.000 Mo/);
       assert.equal(fs.existsSync(path.join(dir("stable"), "game")), false);
     });
 
@@ -812,6 +1010,40 @@ describe("InstanceInstaller", () => {
       const result = await withSpace(5000).sync("g", "stable");
       assert.deepEqual(result.failed, []);
       assert.equal(read("stable", "game/bin/game.exe"), "exe-v1");
+    });
+  });
+
+  describe("espace disque : pic archive + extraction", () => {
+    const GB = 1024 ** 3;
+    /** Un zip de `archiveGb` Go qui s'extrait en `extractedGb` Go, sur un disque de `freeGb` Go. */
+    const withArchive = (archiveGb: number, extractedGb: number, freeGb: number) => {
+      const world = makeWorld(baseRemote(), files);
+      world.io.size = async (url) => (url.endsWith("/cfg.zip") ? archiveGb * GB : undefined);
+      world.io.uncompressedSize = async () => extractedGb * GB;
+      const inspector = new InstanceInspector({ configs: [config], resolver: world.resolver, platform: "win32", rootPath: () => root });
+      return new InstanceInstaller({
+        inspector, resolver: world.resolver, platform: "win32", io: world.io,
+        // L'archive téléchargée occupe le disque : l'espace libre baisse d'autant une fois le zip reçu
+        freeSpace: () => (world.downloads.some((url) => url.endsWith("/cfg.zip")) ? freeGb - archiveGb : freeGb) * GB,
+      });
+    };
+
+    it("15 Go d'archive + 25 Go extraits sur 30 Go libres : refusé après le téléchargement, avant l'extraction", async () => {
+      const result = await withArchive(15, 25, 30).sync("g", "stable");
+      assert.equal(result.failed.length, 1);
+      assert.match(result.failed[0].error, /espace disque insuffisant pour « cfg »/);
+      assert.match(result.failed[0].error, /15,0 Go libres, 25,3 Go nécessaires/);
+      assert.equal(fs.existsSync(path.join(dir("stable"), "config", "new.cfg")), false);
+    });
+
+    it("refusé dès le téléchargement quand l'archive seule ne tient pas", async () => {
+      const result = await withArchive(40, 41, 30).sync("g", "stable");
+      assert.match(result.failed[0].error, /40,3 Go nécessaires/);
+    });
+
+    it("accepté avec 45 Go libres", async () => {
+      const result = await withArchive(15, 25, 45).sync("g", "stable");
+      assert.deepEqual(result.failed, []);
     });
   });
 

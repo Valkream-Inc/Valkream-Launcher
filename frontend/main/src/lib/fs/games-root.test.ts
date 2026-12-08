@@ -20,7 +20,7 @@ import {
   readGamesRoot,
   writeGamesRoot,
 } from "./games-root.js";
-import { applyLauncherVersion, compareVersions } from "../settings/launcher-version.js";
+import { applyLauncherVersion, compareVersions, removeLegacyDirs } from "../settings/launcher-version.js";
 
 let dir: string;
 beforeEach(() => {
@@ -202,5 +202,22 @@ describe("choix du dossier au premier lancement", () => {
   it("espace libre d'un dossier qui n'existe pas encore : celui du volume parent", () => {
     const free = freeSpaceBytes(path.join(dir, "n", "existe", "pas"));
     assert.ok(typeof free === "number" && free > 0);
+  });
+});
+
+describe("ancien dossier game du launcher v2", () => {
+  it("supprime <données>/game (et pas instances/), sans erreur s'il n'existe pas", async () => {
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), "legacy-"));
+    try {
+      fs.mkdirSync(path.join(base, "game", "BepInEx"), { recursive: true });
+      fs.writeFileSync(path.join(base, "game", "valheim.exe"), "x");
+      fs.mkdirSync(path.join(base, "instances", "g", "stable", "game"), { recursive: true });
+      assert.deepEqual(await removeLegacyDirs([base, base]), [path.join(base, "game")]);
+      assert.equal(fs.existsSync(path.join(base, "game")), false);
+      assert.equal(fs.existsSync(path.join(base, "instances", "g", "stable", "game")), true);
+      assert.deepEqual(await removeLegacyDirs([base]), []);
+    } finally {
+      fs.rmSync(base, { recursive: true, force: true });
+    }
   });
 });

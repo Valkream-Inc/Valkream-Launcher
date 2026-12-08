@@ -86,3 +86,14 @@ describe("paginate", () => {
     assert.deepEqual(paginate([], 1, 10), { items: [], page: 1, pageCount: 1 });
   });
 });
+
+describe("canal old (anciennes versions archivées)", () => {
+  it("affiché par défaut, à la suite des autres canaux, masquable avec oldEnabled", () => {
+    assert.deepEqual(selectableChannels(["stable", "old"], false), ["stable", "old"]);
+    assert.deepEqual(selectableChannels(["stable", "beta", "old"], true), ["stable", "beta", "old"]);
+    assert.deepEqual(selectableChannels(["stable", "old"], false, false), ["stable"]);
+    assert.equal(resolveChannel("old", ["stable", "old"], false), "old");
+    assert.equal(resolveChannel("old", ["stable", "old"], false, false), null);
+    assert.deepEqual(pickerChannels(["old"], false), ["old"]);
+  });
+});

@@ -46,7 +46,7 @@ export class InstanceRegistry {
 
         const { index } = load;
         const channels: Channel[] = [];
-        for (const channel of ["stable", "beta", "alpha"] as const) {
+        for (const channel of ["stable", "beta", "alpha", "old"] as const) {
           if (isFetchableLink(index.channels?.[channel])) channels.push(channel);
         }
 

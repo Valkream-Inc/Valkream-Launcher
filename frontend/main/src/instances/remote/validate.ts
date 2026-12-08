@@ -29,7 +29,7 @@ export type ValidationResult<T> =
   | { ok: false; errors: string[] };
 
 const PLATFORMS = ["win32", "linux", "darwin"];
-const CHANNELS = ["stable", "beta", "alpha"];
+const CHANNELS = ["stable", "beta", "alpha", "old"];
 const TIERS = RELEASE_TIERS;
 const RELEASE_ROOT_KEYS = ["version", "buildDate", ...TIERS];
 
@@ -74,8 +74,37 @@ const checkMods = (data: unknown, where: string): string[] => {
   );
 };
 
+/** `changelog` : { "X.Y.Z": markdown | lien .md | { fr, en } }, une note non vide par version. */
+const checkChangelog = (data: unknown, where: string): string[] => {
+  if (!isObject(data)) return [`${where} : objet { "X.Y.Z": notes } attendu`];
+  return Object.entries(data).flatMap(([version, notes]) => {
+    if (!/^\d+\.\d+\.\d+$/.test(version)) return [`${where}.${version} : version X0.X1.X2 attendue`];
+    const ok =
+      isNonEmptyString(notes) ||
+      (isObject(notes) && Object.keys(notes).length > 0 && Object.entries(notes).every(([lang, text]) => (lang === "fr" || lang === "en") && isNonEmptyString(text)));
+    return ok ? [] : [`${where}.${version} : texte markdown, lien ou { fr, en } non vide attendu`];
+  });
+};
+
 const checkObject = (data: unknown, where: string): string[] =>
   isObject(data) ? [] : [`${where} : objet attendu`];
+
+/** `maintenance` : objet ; `start_date` / `end_date` facultatives mais lisibles, début avant fin. */
+const checkMaintenance = (data: unknown, where: string): string[] => {
+  if (!isObject(data)) return [`${where} : objet attendu`];
+  const problems: string[] = [];
+  const dates: Record<string, number> = {};
+  for (const field of ["start_date", "end_date"] as const) {
+    const value = data[field];
+    if (value === undefined) continue;
+    dates[field] = typeof value === "string" ? Date.parse(value) : Number.NaN;
+    if (!Number.isFinite(dates[field])) problems.push(`${where}.${field} : date ISO attendue (ex : 2026-12-01T20:00:00Z)`);
+  }
+  if (Number.isFinite(dates.start_date) && Number.isFinite(dates.end_date) && dates.start_date > dates.end_date) {
+    problems.push(`${where} : start_date doit précéder end_date`);
+  }
+  return problems;
+};
 
 const HOST_PATTERN = /^[A-Za-z0-9]([A-Za-z0-9.:-]{0,251}[A-Za-z0-9])?$/;
 
@@ -170,7 +199,7 @@ const validateResolvedIndex = (
     } else {
       for (const [channel, link] of Object.entries(raw.channels)) {
         if (!CHANNELS.includes(channel)) {
-          errors.push(`${where}.channels.${channel} : canal inconnu (stable, beta, alpha)`);
+          errors.push(`${where}.channels.${channel} : canal inconnu (stable, beta, alpha, old)`);
         } else if (!isFetchableLink(link)) {
           errors.push(`${where}.channels.${channel} : lien invalide`);
         }
@@ -180,10 +209,11 @@ const validateResolvedIndex = (
 
   const optionalParams: [string, (data: unknown, where: string) => string[]][] = [
     ["event", checkObject],
-    ["maintenance", checkObject],
+    ["maintenance", checkMaintenance],
     ["server", checkServer],
     ["contributors", checkContributors],
     ["mods", checkMods],
+    ["changelog", checkChangelog],
   ];
   for (const [key, checkData] of optionalParams) {
     const value = raw[key];

@@ -23,6 +23,8 @@ export interface InstalledEntry {
   /** Dossier de l'entrée (`path` de la config main) à l'installation : s'il change, l'entrée est réinstallée. */
   path?: string;
   installedAt: string;
+  /** Retour en arrière effectué : version du remote quittée, non reproposée tant qu'elle ne change pas. */
+  rolledBack?: { version: string; hash?: string };
 }
 
 export interface InstallState {
@@ -66,6 +68,9 @@ export const readInstallState = (installDir: string): InstallState => {
         ...(typeof entry.hash === "string" ? { hash: entry.hash } : {}),
         ...(owned ? { owned } : {}),
         ...(typeof entry.path === "string" ? { path: entry.path } : {}),
+        ...(isObject(entry.rolledBack) && typeof entry.rolledBack.version === "string"
+          ? { rolledBack: { version: entry.rolledBack.version, ...(typeof entry.rolledBack.hash === "string" ? { hash: entry.rolledBack.hash } : {}) } }
+          : {}),
         installedAt: typeof entry.installedAt === "string" ? entry.installedAt : "",
       };
     }

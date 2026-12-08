@@ -11,7 +11,6 @@
  * moyenne des autres ; le total est alors précédé de « ~ ». Sans aucune taille : pourcentage par unité.
  */
 
-import { formatBytes } from "../../../lib/format/format-bytes.js";
 import type { TransferProgress } from "./types.js";
 
 export interface GlobalProgress {
@@ -88,12 +87,11 @@ export const createGlobalProgress = (
       weighted && pending === 0 && estimatedDone === 0 && [...inflight.keys()].every((key) => sizes.has(key));
     const seconds = Math.max((Date.now() - startedAt) / 1000, 0.001);
     report({
-      processedBytes: formatBytes(bytes),
-      totalBytes: weighted ? `${exact ? "" : "~"}${formatBytes(totalWeight)}` : "",
+      processedBytes: bytes,
+      totalBytes: weighted ? totalWeight : 0,
+      ...(weighted && !exact ? { approximate: true } : {}),
       percent: (shown = Math.max(shown, Math.min(100, Math.floor(fraction * 1000) / 10))),
-      speed: formatBytes(bytes / seconds),
-      processed: bytes,
-      ...(weighted ? { total: totalWeight } : {}),
+      speed: bytes / seconds,
     });
   };
 

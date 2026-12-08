@@ -5,9 +5,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  Alert,
   Box,
   Button,
-  CardActionArea,
   Chip,
   Grid,
   InputAdornment,
@@ -21,7 +21,6 @@ import { enqueueSnackbar } from "notistack";
 
 import instancesRenderConfig from "../../../../instances/instances.config";
 import {
-  CHANNEL_COLOR,
   isSelectable,
   effectiveTestChannels,
   pickerChannels,
@@ -38,13 +37,16 @@ import iconWithName from "../../../../assets/icon/Valkream-icon-with-name.png";
 
 import { fuzzyMatch, normalize } from "./fuzzy-search";
 import { GameCard, searchColors } from "./game-card";
+import GameGrid from "./game-grid";
 
-const CHANNEL_ORDER = ["stable", "beta", "alpha"];
+const CHANNEL_ORDER = ["stable", "beta", "alpha", "old"];
 
 export default function ChooseGames() {
   const { t } = useTranslation();
   const { changeActualInstance, refreshChannel } = useGames();
   const [games, setGames] = useState<GameEntry[]>([]);
+  // Au moins un jeu n'est décrit que par le cache : le serveur ne répond pas, ce sont les dernières infos connues
+  const [offline, setOffline] = useState(false);
 
   // Instances activées par le remote ET décrites côté render : une entrée par canal proposé
   // (stable, puis beta / alpha si le joueur les a activés), pour ne jamais recharger le jeu stable.
@@ -54,10 +56,12 @@ export default function ChooseGames() {
     Promise.all([
       window.electron_API.getInstances(),
       window.electron_API.getSettings("betaEnabled"),
+      window.electron_API.getSettings("oldEnabled"),
     ])
-      .then(([summaries, testChannelsEnabled]) => {
+      .then(([summaries, testChannelsEnabled, oldEnabled]) => {
         const renderIds = instancesRenderConfig.map((item) => item.id);
         const selectable = summaries.filter((summary) => isSelectable(summary, renderIds));
+        setOffline(summaries.some((summary) => summary.indexSource === "cache"));
         // Aucun jeu en stable : on propose les beta d'office (sinon page vide)
         const tests = effectiveTestChannels(
           selectable.map((summary) => summary.channels),
@@ -67,7 +71,7 @@ export default function ChooseGames() {
           selectable
             .flatMap((summary) => {
               const render = instancesRenderConfig.find((item) => item.id === summary.id);
-              return pickerChannels(summary.channels, tests).map((channel) => ({
+              return pickerChannels(summary.channels, tests, oldEnabled).map((channel) => ({
                 id: summary.id,
                 channel,
                 name: render?.name ?? summary.id,
@@ -167,6 +171,10 @@ export default function ChooseGames() {
       .map(({ game }) => game);
   }, [search, games]);
 
+  // Les anciennes versions archivées (canal `old`) sont présentées à part, sous les jeux actuels
+  const currentGames = useMemo(() => filteredGames.filter((game) => game.channel !== "old"), [filteredGames]);
+  const archivedGames = useMemo(() => filteredGames.filter((game) => game.channel === "old"), [filteredGames]);
+
   const colors = searchColors(theme);
 
   return (
@@ -259,73 +267,22 @@ export default function ChooseGames() {
             pb: 9,
           }}
         >
-          <Grid
-            container
-            spacing={3}
-            sx={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "flex-start",
-            }}
-          >
-            {filteredGames.map((game) => (
-              <Grid key={`${game.id}@${game.channel}`}>
-                <GameCard accent={game.channel === "stable" ? undefined : CHANNEL_COLOR[game.channel]}>
-                  <CardActionArea onClick={() => handleClick(game)}>
-                    <Box
-                      sx={{
-                        p: 3,
-                        width: 220,
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: 1.5,
-                      }}
-                    >
-                      <Box sx={{ width: "100%", height: 100 }}>
-                        {typeof game.icon === "string" ? (
-                          <img
-                            src={game.icon}
-                            alt={game.name}
-                            style={{
-                              width: "100%",
-                              height: "100%",
-                              objectFit: "contain",
-                            }}
-                          />
-                        ) : (
-                          game.icon
-                        )}
-                      </Box>
-                      <Typography
-                        className="title"
-                        sx={{
-                          fontFamily: "inherit",
-                          fontWeight: 600,
-                          fontSize: "1rem",
-                        }}
-                      >
-                        {game.name}
-                      </Typography>
-                      {game.channel !== "stable" && (
-                        <Chip
-                          size="small"
-                          label={t(`channel.${game.channel}`)}
-                          sx={{
-                            bgcolor: CHANNEL_COLOR[game.channel],
-                            color: "#000",
-                            fontWeight: 700,
-                            letterSpacing: 1,
-                          }}
-                        />
-                      )}
-                    </Box>
-                  </CardActionArea>
-                </GameCard>
-              </Grid>
-            ))}
-          </Grid>
+          {offline && (
+            <Alert severity="warning" variant="outlined" sx={{ maxWidth: 520, mx: "auto", mb: 3, color: colors.text }}>
+              {t("games.offline")}
+            </Alert>
+          )}
+
+          <GameGrid games={currentGames} onSelect={handleClick} />
+
+          {archivedGames.length > 0 && (
+            <Box sx={{ mt: 5 }}>
+              <Typography sx={{ textAlign: "center", color: colors.text, opacity: 0.8, mb: 2 }}>
+                {t("oldVersions.title")}
+              </Typography>
+              <GameGrid games={archivedGames} onSelect={handleClick} />
+            </Box>
+          )}
 
           {deprecated.length > 0 && (
             <Box sx={{ mt: 5 }}>

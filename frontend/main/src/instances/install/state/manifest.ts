@@ -12,6 +12,7 @@ import fs from "fs";
 import path from "path";
 
 import { listFiles } from "../files/fs-ops.js";
+import { hashConcurrency, mapLimit } from "../../../lib/async/map-limit.js";
 import { matchesAny, normalizeRelative } from "../../../lib/format/patterns.js";
 
 export type Manifest = Record<string, string>;
@@ -55,13 +56,18 @@ export const verifyManifest = async (
   hasher: (filePath: string) => Promise<string> = hashFile,
 ): Promise<ManifestDiff> => {
   const diff: ManifestDiff = { missing: [], changed: [] };
-  for (const [rawFile, expected] of Object.entries(manifest)) {
-    const file = normalizeRelative(rawFile);
-    if (matchesAny(file, toIgnore)) continue;
+  const wanted = Object.entries(manifest)
+    .map(([rawFile, expected]) => ({ file: normalizeRelative(rawFile), expected: expected.toLowerCase() }))
+    .filter(({ file }) => !matchesAny(file, toIgnore));
+  // Quelques fichiers hashés en parallèle ; le résultat garde l'ordre du manifeste
+  const states = await mapLimit(wanted, hashConcurrency(), async ({ file, expected }) => {
     const fullPath = path.join(directory, file);
-    if (!fs.existsSync(fullPath)) diff.missing.push(file);
-    else if ((await hasher(fullPath)) !== expected.toLowerCase()) diff.changed.push(file);
-  }
+    if (!fs.existsSync(fullPath)) return "missing" as const;
+    return (await hasher(fullPath)) === expected ? ("ok" as const) : ("changed" as const);
+  });
+  states.forEach((state, index) => {
+    if (state !== "ok") diff[state].push(wanted[index].file);
+  });
   return diff;
 };
 
@@ -77,9 +83,11 @@ export const scanManifest = async (
     .sort()
     .filter((file) => !matchesAny(file, toIgnore));
   let done = 0;
-  for (const file of files) {
-    manifest[file] = await hashFile(path.join(directory, file));
+  const hashes = await mapLimit(files, hashConcurrency(), async (file) => {
+    const hash = await hashFile(path.join(directory, file));
     onProgress?.(++done, files.length);
-  }
+    return hash;
+  });
+  files.forEach((file, index) => (manifest[file] = hashes[index]));
   return manifest;
 };

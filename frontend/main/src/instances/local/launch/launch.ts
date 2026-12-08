@@ -40,8 +40,8 @@ export type LaunchPlan =
 export const planLaunch = (
   config: Pick<
     InstanceMainConfig,
-    "steamAppId" | "command" | "launchCwd" | "launchArgs"
-  >,
+    "steamAppId" | "command" | "launchCwd" | "launchArgs" | "launchOnly"
+  > & { server?: { host: string; port: number } },
   locations: InstallLocations,
   settings: Record<string, InstanceSettingValue>,
   {
@@ -52,9 +52,23 @@ export const planLaunch = (
     exists?: (file: string) => boolean;
   } = {},
 ): LaunchPlan => {
+  // « Launch only » : toujours lancé par Steam, rien n'est installé en local
+  if (config.launchOnly) {
+    if (config.steamAppId === undefined) throw new LocalizedError("err.noExecutable");
+    return { kind: "steam", url: `steam://rungameid/${config.steamAppId}` };
+  }
   const ensureSteam =
     settings.launchSteam === true && config.steamAppId !== undefined;
-  const args = buildLaunchArgs(config.launchArgs, settings, platform);
+  // Variables du serveur du jeu, utilisables dans `launchArgs` (connexion directe) : {serverHost}, {serverPort}, {serverAddress}
+  const withServer = config.server
+    ? {
+        ...settings,
+        serverHost: config.server.host,
+        serverPort: config.server.port,
+        serverAddress: `${config.server.host}:${config.server.port}`,
+      }
+    : settings;
+  const args = buildLaunchArgs(config.launchArgs, withServer, platform);
   const cwdOverride = config.launchCwd
     ? resolveInside(locations.installDir, config.launchCwd)
     : undefined;
@@ -95,4 +109,14 @@ export const planLaunch = (
     args,
     ensureSteam,
   };
+};
+
+/** Quote un argument de ligne de commande s'il contient un espace ou un guillemet (aperçu lisible, pas pour exécuter). */
+const quoteArg = (value: string): string => (/[\s"]/.test(value) ? `"${value.replace(/"/g, '\\"')}"` : value);
+
+/** Aperçu lisible de ce que le launcher exécutera (onglet Debug) : commande, arguments et dossier de travail. */
+export const describeLaunchPlan = (plan: LaunchPlan): string => {
+  if (plan.kind === "steam") return plan.url;
+  const command = [plan.path, ...plan.args].map(quoteArg).join(" ");
+  return `${command}\n(cwd : ${plan.cwd}${plan.ensureSteam ? " — Steam démarré avant" : ""})`;
 };

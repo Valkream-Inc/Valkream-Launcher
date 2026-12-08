@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../schemas/index.config.schema.json",
+  "schemaVersion": 1,
+  "id": "Exemple-Complet",
+  "requiredSpaceMb": 30000,
+  "enabled": { "win32": true, "linux": false, "darwin": false },
+  "channels": {
+    "stable": "/games/Exemple-Complet/stable/latest.yml",
+    "beta": "/games/Exemple-Complet/beta/latest.yml",
+    "old": "/games/Exemple-Complet/old/latest.yml"
+  },
+  "event": {
+    "default": "/games/Exemple-Complet/config/event.json"
+  },
+  "maintenance": {
+    "stable": "/games/Exemple-Complet/config/maintenance.json",
+    "beta": { "enabled": false, "description": "", "end_date": "2027-01-01T00:00:00.000Z" }
+  },
+  "server": { "host": "play.exemple.fr", "port": 2456, "timeout": 3000 },
+  "contributors": "/games/Exemple-Complet/config/contributors.json",
+  "mods": "/games/Exemple-Complet/config/mods.json",
+  "changelog": "/games/Exemple-Complet/config/changelog.json"
+}

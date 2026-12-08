@@ -8,8 +8,8 @@ import "./gltf-background.css";
 import { Suspense, memo, useState, useCallback } from "react";
 import type { MouseEvent } from "react";
 import { Canvas } from "@react-three/fiber";
-import { Stats } from "@react-three/drei";
 
+import FpsCounter from "./component/fps-counter";
 import CampfireLight from "./component/campfire-light";
 import LoaderFallback from "./component/loader-fallback";
 import Model from "./component/model";
@@ -60,8 +60,9 @@ function GltfBackground() {
         </Suspense>
         {hasCampfire && <CampfireLight />}
         <PlayerControls speed={SPEED} climbSpeed={CLIMB_SPEED} />
-        {showStats && <Stats className="stats" />}
       </Canvas>
+
+      {showStats && <FpsCounter />}
 
       {/* Loader HTML classique, en dehors du Canvas */}
       <LoaderFallback />

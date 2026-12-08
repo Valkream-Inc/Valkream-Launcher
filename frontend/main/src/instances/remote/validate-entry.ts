@@ -12,7 +12,7 @@ import { isSafeRelativePath } from "../../lib/fs/paths.js";
 import { isValidRange } from "../../lib/format/version.js";
 import { isNonEmptyString, isObject, isSha256 } from "../../lib/format/guards.js";
 
-const ENTRY_TYPES = [
+export const ENTRY_TYPES = [
   "zip_url",
   "hash_url",
   "thunderstore_modpack_url",
@@ -215,6 +215,19 @@ export const checkEntry = (entry: unknown, where: string): string[] => {
     if (!isApiType) errors.push(`${where}.api-url : réservé à thunderstore et nexus`);
     else if (typeof apiUrl !== "string" || classifyLink(apiUrl) !== "url") {
       errors.push(`${where}.api-url : URL http(s) attendue`);
+    }
+  }
+
+  if (entry["api-urls"] !== undefined && !isDataLink(entry["api-urls"])) {
+    const urls = entry["api-urls"];
+    if (type !== "thunderstore_modpack_url") errors.push(`${where}.api-urls : réservé à thunderstore_modpack_url`);
+    else if (urls === null || typeof urls !== "object" || Array.isArray(urls)) {
+      errors.push(`${where}.api-urls : objet { Auteur-Nom: URL } attendu`);
+    } else {
+      for (const [mod, url] of Object.entries(urls)) {
+        if (!/^[^-\s]+-[^-\s]+$/.test(mod)) errors.push(`${where}.api-urls.${mod} : « Auteur-Nom » attendu`);
+        else if (typeof url !== "string" || classifyLink(url) !== "url") errors.push(`${where}.api-urls.${mod} : URL http(s) attendue`);
+      }
     }
   }
 

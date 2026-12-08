@@ -3,51 +3,11 @@
  * @license MIT-NC
  */
 
-import type { ToggleChangeEvent } from "../settings-list.types";
-import { Switch } from "@mui/material";
-import { useEffect, useState } from "react";
-
-import { enqueueSnackbar } from "notistack";
 import { useGames } from "../../../../context/games.context";
-import SettingsBox from "../../component/settings-box/settings-box";
-import { useTranslation } from "react-i18next";
+import SettingToggle from "../setting-toggle";
 
-function ToggleAdmin() {
-  const { t } = useTranslation();
+export default function ToggleBeta() {
   const { refreshChannel } = useGames();
-  const [checked, setChecked] = useState(false);
-
-  useEffect(() => {
-    const loadSettings = async () => {
-      const betaEnabled = await window.electron_API.getSettings("betaEnabled");
-      setChecked(betaEnabled);
-    };
-
-    loadSettings();
-  }, []);
-
-  const handleChange = async (event: ToggleChangeEvent) => {
-    const enabled = event.target.checked;
-    if (enabled === checked) return;
-    setChecked(enabled);
-    await window.electron_API.setSettings("betaEnabled", enabled);
-    // Le canal de l'installation active (stable / beta) change avec ce réglage
-    await refreshChannel();
-    enqueueSnackbar(
-      enabled ? t("beta.on") : t("beta.off"),
-      { variant: "success" }
-    );
-  };
-
-  return (
-    <SettingsBox
-      warn={true}
-      text={t("beta.text")}
-    >
-      <Switch onChange={handleChange} checked={checked} />
-      <span>{t("beta.label")}</span>
-    </SettingsBox>
-  );
+  // Le canal de l'installation active (stable / beta) change avec ce réglage
+  return <SettingToggle setting="betaEnabled" i18nPrefix="beta" warn variant="success" onChanged={refreshChannel} />;
 }
-
-export default ToggleAdmin;

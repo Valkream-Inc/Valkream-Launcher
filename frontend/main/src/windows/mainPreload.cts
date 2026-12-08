@@ -42,6 +42,11 @@ const electronAPI: ElectronAPI = {
     ipcRenderer.invoke("instances:status", id, channel),
   getInstanceReport: (id, channel, options) =>
     ipcRenderer.invoke("instances:report", id, channel, options),
+  getRollbackState: (id, channel) => ipcRenderer.invoke("instances:rollback-state", id, channel),
+  rollbackEntry: (id, channel, entry) => ipcRenderer.invoke("instances:rollback", id, channel, entry),
+  unpinEntry: (id, channel, entry) => ipcRenderer.invoke("instances:rollback-unpin", id, channel, entry),
+  setTransfersPaused: (paused) => ipcRenderer.invoke("transfers:set-paused", paused),
+  getTransfersPaused: () => ipcRenderer.invoke("transfers:get-paused"),
   syncInstance: (id, channel, options) =>
     ipcRenderer.invoke("instances:sync", id, channel, options),
   // outils admin
@@ -52,8 +57,11 @@ const electronAPI: ElectronAPI = {
   toolsDepotExport: (results, snippet) => ipcRenderer.invoke("tools:depot-export", results, snippet),
   onToolsDepotProgress: (callback) =>
     ipcRenderer.on("tools:depot-progress", (_event, data) => callback(data)),
+  onToolsArchiveProgress: (callback: (data: unknown) => void) => ipcRenderer.on("tools:archive-progress", (_event, data) => callback(data)),
+  removeToolsArchiveProgressListeners: () => ipcRenderer.removeAllListeners("tools:archive-progress"),
   removeToolsDepotProgressListeners: () => ipcRenderer.removeAllListeners("tools:depot-progress"),
   toolsExportHash: (ignore) => ipcRenderer.invoke("tools:export-hash", ignore),
+  nexusValidateKey: (key) => ipcRenderer.invoke("nexus:validate-key", key),
   toolsModsList: (source, apiUrl, key, withDependencies, community) =>
     ipcRenderer.invoke(
       "tools:mods-list",
@@ -64,6 +72,20 @@ const electronAPI: ElectronAPI = {
       community,
     ),
   toolsOpenTextFile: () => ipcRenderer.invoke("tools:open-text-file"),
+  toolsSettingsExport: () => ipcRenderer.invoke("tools:settings-export"),
+  toolsSettingsImport: () => ipcRenderer.invoke("tools:settings-import"),
+  toolsLatestEdit: (request: unknown) => ipcRenderer.invoke("tools:latest-edit", request),
+  toolsRemoteGame: (id: unknown, channel: unknown) => ipcRenderer.invoke("tools:remote-game", id, channel),
+  toolsFetchText: (link: unknown) => ipcRenderer.invoke("tools:fetch-text", link),
+  toolsEntryOptions: () => ipcRenderer.invoke("tools:entry-options"),
+  toolsScanMods: () => ipcRenderer.invoke("tools:scan-mods"),
+  toolsClassifyMods: (ids: string[]) => ipcRenderer.invoke("tools:classify-mods", ids),
+  toolsZipMods: (names: string[], format?: string) => ipcRenderer.invoke("tools:zip-mods", names, format),
+  toolsBuildZip: (ignore: unknown, format?: string, folder?: string) => ipcRenderer.invoke("tools:build-zip", ignore, format, folder),
+  toolsSaveFiles: (files: unknown) => ipcRenderer.invoke("tools:save-files", files),
+  toolsCheckLinks: (file: unknown) => ipcRenderer.invoke("tools:check-links", file),
+  toolsCompareReleases: (a: unknown, b: unknown) => ipcRenderer.invoke("tools:compare-releases", a, b),
+  toolsModUpdates: (source, api, key) => ipcRenderer.invoke("tools:mod-updates", source, api, key),
   onToolsProgress: (callback) =>
     ipcRenderer.on("tools:progress", (_event, data) => callback(data)),
   removeToolsProgressListeners: () =>
@@ -74,6 +96,8 @@ const electronAPI: ElectronAPI = {
     ipcRenderer.invoke("instances:log", id, channel),
   cancelInstanceSync: (id, channel) =>
     ipcRenderer.invoke("instances:cancel", id, channel),
+  fetchChangelog: (link) => ipcRenderer.invoke("instances:fetch-changelog", link),
+  launchPreview: (id, channel) => ipcRenderer.invoke("instances:launch-preview", id, channel),
   launchInstance: (id, channel) =>
     ipcRenderer.invoke("instances:launch", id, channel),
   openInstanceFolder: (id, channel) =>

@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../schemas/event.schema.json",
+  "name": { "fr": "Week-end double XP", "en": "Double XP weekend" },
+  "enabled": true,
+  "date": "2027-02-14T18:00:00.000Z",
+  "description": { "fr": "Connectez-vous ce week-end !", "en": "Join us this weekend!" },
+  "image": "/games/Exemple-Complet/config/event.png",
+  "link": "https://exemple.fr/evenement"
+}

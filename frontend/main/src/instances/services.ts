@@ -31,7 +31,7 @@ let registry: InstanceRegistry | null = null;
 let inspector: InstanceInspector | null = null;
 let installer: InstanceInstaller | null = null;
 
-const getResolver = (): ParamResolver => {
+export const getParamResolver = (): ParamResolver => {
   if (!resolver) {
     resolver = new ParamResolver({
       baseUrl,
@@ -48,7 +48,7 @@ const platform = (): GamePlatform => os.platform() as GamePlatform;
 export const getInstanceRegistry = (): InstanceRegistry => {
   registry ??= new InstanceRegistry({
     configs: instancesConfig,
-    resolver: getResolver(),
+    resolver: getParamResolver(),
     platform: platform(),
   });
   return registry;
@@ -57,9 +57,10 @@ export const getInstanceRegistry = (): InstanceRegistry => {
 export const getInstanceInspector = (): InstanceInspector => {
   inspector ??= new InstanceInspector({
     configs: instancesConfig,
-    resolver: getResolver(),
+    resolver: getParamResolver(),
     platform: platform(),
     rootPath: () => DirsManager.gamesRoot(),
+    reportTtlMs: 10_000,
   });
   return inspector;
 };
@@ -67,10 +68,11 @@ export const getInstanceInspector = (): InstanceInspector => {
 export const getInstanceInstaller = (): InstanceInstaller => {
   installer ??= new InstanceInstaller({
     inspector: getInstanceInspector(),
-    resolver: getResolver(),
+    resolver: getParamResolver(),
     platform: platform(),
     io: realInstallIO,
     nexusApiKey: () => SettingsManager.getSetting("nexusApiKey"),
+    keepBackups: () => SettingsManager.getSetting("rollbackBackups"),
     language: async () => ((await SettingsManager.getSetting("language")) === "en" ? "en" : "fr"),
   });
   return installer;
@@ -81,7 +83,7 @@ let infos: InstanceInfos | null = null;
 export const getInstanceInfos = (): InstanceInfos => {
   infos ??= new InstanceInfos({
     configs: instancesConfig,
-    resolver: getResolver(),
+    resolver: getParamResolver(),
     platform: platform(),
     queryServer: (server) => InfosManager.getServerInfos(server),
   });

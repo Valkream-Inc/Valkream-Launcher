@@ -20,7 +20,7 @@ const report = (entries: EntryReport[], extra: Partial<InstanceReport> = {}): In
       blocking: entries.filter((e) => !["up-to-date", "skipped"].includes(e.status)).map((e) => e.name),
       works: false,
     },
-    mods: [], contributors: [], settings: {}, errors: [], ...extra,
+    mods: [], contributors: [], changelog: {}, settings: {}, errors: [], ...extra,
   };
 };
 

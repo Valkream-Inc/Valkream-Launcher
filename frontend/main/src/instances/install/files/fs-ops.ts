@@ -41,6 +41,8 @@ export const removeWithPlan = (
   entryDir: string,
   relativePaths: readonly string[],
   plan: UpdatePlan,
+  /** Suppression d'un fichier (par défaut définitive ; l'installateur la remplace par une mise de côté). */
+  remove: (target: string) => void = (target) => fs.rmSync(target, { force: true }),
 ): string[] => {
   const removed: string[] = [];
   for (const relative of relativePaths) {
@@ -53,7 +55,7 @@ export const removeWithPlan = (
 
     for (const file of files) {
       if (!canDeleteFile(file, plan)) continue;
-      fs.rmSync(path.join(entryDir, file), { force: true });
+      remove(path.join(entryDir, file));
       removed.push(file);
     }
     if (fs.statSync(target, { throwIfNoEntry: false })?.isDirectory()) {

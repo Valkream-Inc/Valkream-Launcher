@@ -16,7 +16,7 @@ import type { CheckInfosResult } from "./infos.js";
 export type InstanceId = string;
 
 /** Canaux : `stable` + canaux de test (`beta`, `alpha`), chacun avec sa propre installation. */
-export type Channel = "stable" | "beta" | "alpha";
+export type Channel = "stable" | "beta" | "alpha" | "old";
 
 /** Identité d'une installation locale : une instance dans un canal. */
 export type InstanceKey = `${InstanceId}@${Channel}`;
@@ -88,6 +88,8 @@ export interface RemoteIndex {
   server?: PerChannel<LinkOrData<RemoteServer>>;
   contributors?: PerChannel<LinkOrData<Contributor[]>>;
   mods?: PerChannel<LinkOrData<ModDisplay[]>>;
+  /** Index des notes de version (aucune note si absent) : `changelog.json` ou données en ligne. */
+  changelog?: PerChannel<LinkOrData<ChangelogIndex>>;
 }
 
 /* ------------------------------------------------------------------ */
@@ -181,6 +183,11 @@ export interface RawReleaseEntry {
   depot?: RawOption<DepotOptions>;
   /** `thunderstore_modpack_url` et `nexus_modpack_url` : domaine de l'API. */
   "api-url"?: RawOption<string>;
+  /**
+   * `thunderstore_modpack_url` : domaine d'API propre à certains mods, par dossier `Auteur-Nom` (ex : un mod retiré
+   * de Thunderstore, disponible sur Hexium). Les autres mods (et les dépendances) gardent `api-url`.
+   */
+  "api-urls"?: RawOption<Record<string, string>>;
   /** Relatifs à `path`. Supprimés à la mise à jour de l'entrée. */
   gameFolderToRemove?: RawOption<string[]>;
   /**
@@ -225,6 +232,7 @@ export interface ReleaseEntry {
   "steam-beta"?: string;
   depot?: DepotOptions;
   "api-url"?: string;
+  "api-urls"?: Record<string, string>;
   gameFolderToRemove?: string[];
   gameFolderToPreserve?: PreserveItem[];
   to_ignore?: string[];
@@ -299,6 +307,26 @@ export type EntryStatus =
   | "skipped"
   | "invalid";
 
+/** Retour en arrière possible (ou effectué) pour une entrée. */
+export interface RollbackInfo {
+  entry: string;
+  /** Version qui serait restaurée. */
+  fromVersion: string;
+  /** Version installée par la dernière mise à jour. */
+  toVersion: string;
+  createdAt: string;
+  /** Fichiers remplacés ou retirés / ajoutés par la mise à jour. */
+  replaced: number;
+  added: number;
+}
+
+export interface RollbackState {
+  /** Mises à jour que l'on peut annuler. */
+  available: RollbackInfo[];
+  /** Entrées déjà remises à leur version précédente (le remote propose encore la version quittée). */
+  pinned: { entry: string; version: string; installedVersion: string }[];
+}
+
 export interface EntryReport {
   name: string;
   tier: ReleaseTier;
@@ -313,6 +341,8 @@ export interface EntryReport {
   optionalSetting?: string;
   /** Entrée optionnelle désactivée mais encore installée : la prochaine synchro la retire. */
   pendingRemoval?: boolean;
+  /** Retour à la version précédente effectué : la version du remote n'est pas reproposée (jusqu'à « Mettre à jour »). */
+  rolledBack?: boolean;
   /** Motifs réellement conservés pour une mise à jour depuis la version installée. */
   preserved: string[];
   toIgnore: string[];
@@ -320,6 +350,9 @@ export interface EntryReport {
   files?: { missing: string[]; changed: string[] };
   errors: string[];
 }
+
+/** Notes de version par version (`X.Y.Z`) : markdown, lien (`https://…` / `/…`) vers un .md, ou `{ fr, en }`. */
+export type ChangelogIndex = Record<string, LocalizedText>;
 
 export interface InstanceReportSummary {
   total: number;
@@ -341,7 +374,11 @@ export interface InstanceReport {
   /** Racine locale de cette installation (stable et beta n'en partagent aucune). */
   installDir: string;
   releaseSource: "online" | "cache" | "none";
+  /** Jeu « launch only » : rien à installer ni à mettre à jour, seulement lancé via Steam. */
+  launchOnly?: boolean;
   releaseVersion?: string;
+  /** Index des notes de version (`changelog.json` de l'index) : version `X.Y.Z` → markdown, lien vers un .md ou `{ fr, en }`. Vide si non publié. */
+  changelog: ChangelogIndex;
   entries: EntryReport[];
   summary: InstanceReportSummary;
   /** Mods et contributeurs affichés dans l'onglet Mods (config remote de l'instance). */
@@ -386,8 +423,8 @@ export interface InstanceSyncProgress {
   messageVars?: Record<string, string | number>;
   /** Temps écoulé depuis le début de la synchronisation (ms). */
   elapsedMs: number;
-  /** Progression du fichier en cours de téléchargement (valeurs formatées, ex : "12.3 Mo"). */
-  transfer?: Pick<ProgressData, "processedBytes" | "totalBytes" | "percent" | "speed">;
+  /** Progression du téléchargement en cours (octets bruts, formatés par le renderer). */
+  transfer?: Pick<ProgressData, "processedBytes" | "totalBytes" | "approximate" | "percent" | "speed">;
 }
 
 /** Données brutes du mode d'emploi Steam (sans texte : les phrases viennent des clés `steam.guide.*`). */
@@ -453,7 +490,7 @@ export interface DepotOptions {
 
 export interface InstanceSyncResult {
   installed: string[];
-  failed: { name: string; error: string; steamIssue?: SteamSourceIssue }[];
+  failed: { name: string; error: string; steamIssue?: SteamSourceIssue; /** Clé API Nexus absente ou refusée : le launcher propose de la saisir. */ nexusKey?: "missing" | "invalid" }[];
   /** Le jeu est-il jouable après cette synchronisation ? */
   works: boolean;
   /** L'utilisateur a annulé : les entrées restantes n'ont pas été traitées (ce n'est pas un échec). */
@@ -514,6 +551,8 @@ export interface DepotVersionsRequest {
   buildid?: string;
   label?: string;
   ignore: string[];
+  /** Système du depot (le hash doit correspondre à celui de la plateforme visée). */
+  os?: "windows" | "linux" | "macos";
   entryName: string;
   contentBase: string;
 }
@@ -545,6 +584,17 @@ export interface ToolsHashFileSummary {
   fileCount?: number;
 }
 
+/** Résultat de la vérification d'un lien d'un latest.yml (outil Publier). */
+export interface ToolsLinkCheck {
+  /** `palier.entrée` */
+  entry: string;
+  link: string;
+  url: string;
+  ok: boolean;
+  status?: number;
+  error?: string;
+}
+
 export interface ToolsHashSummary {
   folder: string;
   /** Hash d'entrée (`hash` du latest.yml). */
@@ -558,6 +608,20 @@ export interface ToolsHashSummary {
 export interface ModsListResult {
   mods: ModDisplay[];
   failed: { id: string; error: string }[];
+}
+
+export interface ModUpdate {
+  id: string;
+  current: string;
+  latest: string;
+  outdated: boolean;
+}
+
+export interface ModUpdatesResult {
+  mods: ModUpdate[];
+  failed: { id: string; error: string }[];
+  /** Liste `Auteur-Nom-Version` avec les versions en retard remplacées par la dernière. */
+  updatedList: string[];
 }
 
 /** Ligne du journal d'installation (`instance.log`, une par ligne JSON) : traduite à l'affichage. */
@@ -579,7 +643,23 @@ export interface LogRecord {
 export type ModsApi = "auto" | "thunderstore" | "hexium" | "nexus";
 
 export interface ToolsProgress {
-  tool: "hash" | "mods";
+  tool: "hash" | "mods" | "updates";
   done: number;
   total: number;
+}
+
+export interface ReleaseChange {
+  /** `palier.entrée.champ`, ex : `game-base.game.version`. */
+  field: string;
+  from: string;
+  to: string;
+}
+
+export interface ReleaseComparison {
+  versionA: string;
+  versionB: string;
+  /** Entrées présentes seulement dans B / seulement dans A (`palier.entrée`). */
+  added: string[];
+  removed: string[];
+  changed: ReleaseChange[];
 }

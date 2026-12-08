@@ -7,8 +7,8 @@
  * joueur), Dev (outils du jeu), Tools (préparation du remote) et Debug (diagnostic admin : un tableau par sous-chemin).
  */
 
-import { Typography } from "@mui/material";
-import { Fragment, useEffect, useState } from "react";
+import { Button, Typography } from "@mui/material";
+import { Fragment, lazy, Suspense, useEffect, useState } from "react";
 
 import type { InstanceId } from "@shared/types";
 
@@ -33,12 +33,16 @@ import ButtonOpenAppData from "../settings-list/global/button-open-appdata";
 import ButtonUninstallGlobal from "../settings-list/global/button-uninstall-global";
 import GamesRootSetting from "../settings-list/global/games-root-setting";
 import NexusKeySetting from "../settings-list/global/nexus-key-setting";
+import SelectDownloadLimit from "../settings-list/global/select-download-limit";
 import SelectLanguage from "../settings-list/global/select-language";
 import SelectLauncherBackgroundType from "../settings-list/global/select-launcher-background-type";
 import SelectLauncherTheme from "../settings-list/global/select-launcher-theme";
 import ToggleBeta from "../settings-list/global/toggle-beta";
 import ToggleDev from "../settings-list/global/toggle-dev";
 import ToggleMusic from "../settings-list/global/toggle-music";
+import ToggleNotifications from "../settings-list/global/toggle-notifications";
+import ToggleOld from "../settings-list/global/toggle-old";
+import ToggleRollbackBackups from "../settings-list/global/toggle-rollback-backups";
 import Instance_ButtonOpenGame from "../settings-list/instance/instance-button-open-game";
 import Instance_ButtonUninstallGame from "../settings-list/instance/instance-button-uninstall-game";
 import Instance_CustomSettings, {
@@ -48,15 +52,21 @@ import Instance_SelectLauncherBehavior from "../settings-list/instance/instance-
 import type { InstanceSettingValues } from "../settings-list/instance/instance-setting.types";
 import Instance_ToggleLaunchSteam from "../settings-list/instance/instance-toggle-launch-steam";
 import type { GameSettingsProps } from "../settings.types";
+import InstanceChangelogTab from "./InstanceChangelogTab";
 import InstanceContributorsTab from "./InstanceContributorsTab";
-import InstanceDebugTab from "./InstanceDebugTab";
+import InstanceHelpTab from "./InstanceHelpTab";
 import InstanceModsTab from "./InstanceModsTab";
-import InstanceToolsTab from "./InstanceToolsTab";
+import RollbackSection from "./RollbackSection";
 import { useInstanceReport } from "./use-instance-report";
+import { useRepair } from "./use-repair";
 
 interface Props extends GameSettingsProps {
   instanceId: InstanceId;
 }
+
+// Onglets réservés aux admins : chargés à la demande (allège le démarrage du launcher)
+const InstanceDebugTab = lazy(() => import("./InstanceDebugTab"));
+const InstanceToolsTab = lazy(() => import("./InstanceToolsTab"));
 
 export default function InstanceSettings({
   instanceId,
@@ -79,6 +89,7 @@ export default function InstanceSettings({
     instanceId,
     channel,
   );
+  const repair = useRepair({ id: instanceId, channel, onReload: reload });
   const isSpecialActive = isDevActive || isAdminActive;
 
   // Zoom des réglages : variable CSS sur le document, enregistré dans les réglages ; Ctrl + molette
@@ -139,10 +150,28 @@ export default function InstanceSettings({
     }
   }, [report, settingsKey, loadedFor]);
 
+  // Onglets d'information : seulement quand le remote publie quelque chose (rien d'affiché pendant le chargement)
+  const hasMods = (report?.mods.length ?? 0) > 0;
+  const hasContributors = (report?.contributors.length ?? 0) > 0;
+  const hasChangelog = Object.keys(report?.changelog ?? {}).length > 0;
+  useEffect(() => {
+    if (!report) return;
+    const empty: Record<string, boolean> = {
+      mods: !hasMods,
+      contributors: !hasContributors,
+      changelog: !hasChangelog,
+    };
+    if (empty[activeTab]) changeTab("general");
+  }, [report, hasMods, hasContributors, hasChangelog, activeTab]);
+
+  // Onglet Debug : rapport remis à jour à chaque ouverture et à la fin d'une action (sans clignotement)
+  useEffect(() => {
+    if (activeTab === "debug" && !busy) void reload({ silent: true });
+  }, [activeTab, busy]);
+
   // Pendant une action (installation…), on ne reste pas sur les onglets qui modifient le jeu
   useEffect(() => {
-    if (busy && ["tools", "debug"].includes(activeTab))
-      changeTab("general");
+    if (busy && ["tools", "debug"].includes(activeTab)) changeTab("general");
   }, [busy]);
 
   if (!renderConfig) {
@@ -159,7 +188,11 @@ export default function InstanceSettings({
     channel,
     // Tant que les réglages de CETTE installation ne sont pas chargés, on n'affiche pas ceux de la précédente
     values: loadedFor === settingsKey ? values : ({} as InstanceSettingValues),
-    onChange: (next: InstanceSettingValues | ((previous: InstanceSettingValues) => InstanceSettingValues)) => {
+    onChange: (
+      next:
+        | InstanceSettingValues
+        | ((previous: InstanceSettingValues) => InstanceSettingValues),
+    ) => {
       setValues(next);
       void reload({ silent: true }); // une entrée `optional` peut avoir changé d'état
     },
@@ -185,12 +218,18 @@ export default function InstanceSettings({
         <NavButton id="general" label="General" active={false} />
         <NavButton id="launcher" label="Launcher" active={false} />
         <NavButton id="game" label="Game" active={false} />
-        <NavButton id="mods" label="Mods" active={false} />
-        <NavButton
-          id="contributors"
-          label={t("instance.contributorsTab")}
-          active={false}
-        />
+        {hasChangelog && (
+          <NavButton id="changelog" label={t("changelog.tab")} active={false} />
+        )}
+        {hasMods && <NavButton id="mods" label="Mods" active={false} />}
+        {hasContributors && (
+          <NavButton
+            id="contributors"
+            label={t("instance.contributorsTab")}
+            active={false}
+          />
+        )}
+        <NavButton id="help" label={t("help.tab")} active={false} />
         {isDevActive && <NavButton id="dev" label="Dev" active={false} />}
         {!busy && isAdminActive && (
           <NavButton id="tools" label="Tools" active={false} />
@@ -229,7 +268,6 @@ export default function InstanceSettings({
           setDevActive={setIsDevActive}
           setTab={changeTab}
         />
-        {!busy && <ToggleBeta />}
         {!busy && (
           <>
             <SettingsTitle warn={true} scope="global">
@@ -246,18 +284,13 @@ export default function InstanceSettings({
           Launcher
         </SettingsTitle>
         <ToggleMusic />
+        <ToggleNotifications />
+        {!busy && <ToggleOld />}
+        <SelectDownloadLimit />
         <SelectLanguage />
         <SelectLauncherTheme />
         <SelectLauncherBackgroundType />
-
-        {isAdminActive && (
-          <>
-            <SettingsTitle warn={true} scope="global">
-              {t("instance.dangerZone")}
-            </SettingsTitle>
-            <NexusKeySetting />
-          </>
-        )}
+        {isAdminActive && <NexusKeySetting />}
       </SettingsTab>
 
       <SettingsTab id="game" activeTab={activeTab}>
@@ -269,10 +302,23 @@ export default function InstanceSettings({
           Game
         </SettingsTitle>
         {error && <Typography color="error">{error}</Typography>}
-        <Instance_ToggleLaunchSteam
-          {...settingProps}
-          steamAppId={report?.steamAppId}
-        />
+        {!busy && report && report.summary.modified > 0 && (
+          <SettingsBox warn={true} text={t("game.repairText")}>
+            <Button
+              variant="contained"
+              color="warning"
+              onClick={() => void repair()}
+            >
+              {t("debug.repair")}
+            </Button>
+          </SettingsBox>
+        )}
+        {!report?.launchOnly && (
+          <Instance_ToggleLaunchSteam
+            {...settingProps}
+            steamAppId={report?.steamAppId}
+          />
+        )}
         <Instance_SelectLauncherBehavior {...settingProps} />
         {!busy && (
           <Instance_CustomSettings
@@ -283,16 +329,19 @@ export default function InstanceSettings({
           />
         )}
 
-        <SettingsTitle warn={true} scope="game">
-          {t("instance.dangerZone")}
-        </SettingsTitle>
+        {/* Titre uniquement avec son contenu : rien à afficher pendant une opération en cours */}
         {!busy && (
           <>
-            <Instance_ButtonUninstallGame
-              id={instanceId}
-              channel={channel}
-              onDone={reload}
-            />
+            <SettingsTitle warn={true} scope="game">
+              {t("instance.dangerZone")}
+            </SettingsTitle>
+            {!report?.launchOnly && (
+              <Instance_ButtonUninstallGame
+                id={instanceId}
+                channel={channel}
+                onDone={reload}
+              />
+            )}
             <Instance_CustomSettings
               {...settingProps}
               settings={customSettings}
@@ -333,6 +382,10 @@ export default function InstanceSettings({
         )}
       </SettingsTab>
 
+      <SettingsTab id="changelog" activeTab={activeTab}>
+        {report && <InstanceChangelogTab report={report} />}
+      </SettingsTab>
+
       <SettingsTab id="mods" activeTab={activeTab} isScrollable={false}>
         {loading && !report && <Typography>{t("common.loading")}</Typography>}
         {report && <InstanceModsTab report={report} />}
@@ -348,29 +401,46 @@ export default function InstanceSettings({
         <SettingsTitle warn={true} scope="advanced">
           Dev
         </SettingsTitle>
-        {!busy && (
-          <Instance_ButtonOpenGame id={instanceId} channel={channel} />
-        )}
-        <ButtonOpenAppData />
         <ButtonDebug />
+        <ButtonOpenAppData />
+        {!busy && <Instance_ButtonOpenGame id={instanceId} channel={channel} />}
+        {!busy && <ToggleBeta />}
+        {!busy && isAdminActive && <ToggleRollbackBackups />}
+        {!busy && isAdminActive && !report?.launchOnly && (
+          <RollbackSection
+            id={instanceId}
+            channel={channel}
+            onChanged={reload}
+          />
+        )}
       </SettingsTab>
 
       {/* Tools : outils de préparation du remote (hash de dossier, liste de mods) */}
+      <SettingsTab id="help" activeTab={activeTab}>
+        <InstanceHelpTab />
+      </SettingsTab>
+
       <SettingsTab id="tools" activeTab={activeTab}>
-        <InstanceToolsTab />
+        {activeTab === "tools" && (
+          <Suspense fallback={<Typography>{t("common.loading")}</Typography>}>
+            <InstanceToolsTab />
+          </Suspense>
+        )}
       </SettingsTab>
 
       {/* Debug : diagnostic de l'installation (rapport, tableaux, journal) */}
       <SettingsTab id="debug" activeTab={activeTab}>
         {!report && loading && <Typography>{t("common.loading")}</Typography>}
-        {report && (
-          <InstanceDebugTab
-            report={report}
-            debugContent={renderConfig.debugContent}
-            loading={loading}
-            onReload={reload}
-            changeTab={changeTab}
-          />
+        {report && activeTab === "debug" && (
+          <Suspense fallback={<Typography>{t("common.loading")}</Typography>}>
+            <InstanceDebugTab
+              report={report}
+              debugContent={renderConfig.debugContent}
+              loading={loading}
+              onReload={reload}
+              changeTab={changeTab}
+            />
+          </Suspense>
         )}
       </SettingsTab>
     </>

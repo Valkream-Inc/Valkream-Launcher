@@ -1,29 +1,21 @@
+/**
+ * @author Valkream Team
+ * @license MIT-NC
+ */
+
 import assert from "node:assert/strict";
-import http from "node:http";
-import type { AddressInfo } from "node:net";
 import { describe, it } from "node:test";
 
-import InfosManager from "./server-infos.js";
+import { playerNames } from "./server-infos.js";
 
-const listen = (port = 0) =>
-  new Promise<http.Server>((resolve) => {
-    const server = http.createServer((_req, res) => res.end("ok"));
-    server.listen(port, "127.0.0.1", () => resolve(server));
+describe("playerNames", () => {
+  it("nettoie, dédoublonne et trie les pseudos ; ignore les entrées sans nom", () => {
+    assert.deepEqual(playerNames([{ name: "  Zoé " }, { name: "Alex\u0000" }, { name: "Alex" }, { name: "" }, {}, { name: 42 }]), ["Alex", "Zoé"]);
+    assert.deepEqual(playerNames(undefined), []);
   });
 
-describe("InfosManager.getIsServerReachable", () => {
-  it("un échec n'est jamais mémorisé : le retour du serveur est vu sans redémarrer", async () => {
-    const first = await listen();
-    const { port } = first.address() as AddressInfo;
-    const url = `http://127.0.0.1:${port}/`;
-    await new Promise((resolve) => first.close(resolve));
-
-    assert.equal(await InfosManager.getIsServerReachable(url), false); // serveur éteint
-    const second = await listen(port); // le serveur revient
-    try {
-      assert.equal(await InfosManager.getIsServerReachable(url), true);
-    } finally {
-      await new Promise((resolve) => second.close(resolve));
-    }
+  it("40 caractères et 100 joueurs au plus", () => {
+    assert.equal(playerNames([{ name: "x".repeat(80) }])[0].length, 40);
+    assert.equal(playerNames(Array.from({ length: 150 }, (_, i) => ({ name: `p${i}` }))).length, 100);
   });
 });

@@ -108,6 +108,24 @@ valheim:
     linux: { id: 896661, manifest: "1122334455667788990" }
 ```
 
+### Notes de version (`changelog`, facultatif)
+
+Rien dans le `latest.yml`. L'`index.config.json` déclare `changelog` comme `mods` ou `contributors` : un lien vers un fichier, ou les données en ligne, unique ou **par canal** (`{ "stable": "/games/x/changelog.json", "beta": "…" }`). Sans `changelog`, aucun onglet ni popup.
+
+Le fichier `changelog.json` est un **index des versions** : pour chaque version `X.Y.Z`, soit le markdown directement, soit un lien vers un `.md`, soit `{ fr, en }` :
+
+```json
+{
+  "1.2.0": "## Nouveautés\n- Nouveau pack de mods\n- Correction du **crash** au démarrage",
+  "1.1.0": "/games/Valheim-Valkream-v2/changelog/1.1.0.md",
+  "1.0.0": { "fr": "Première version", "en": "First release" }
+}
+```
+
+- **Après une installation ou une mise à jour réussie** : si la version installée a des notes, un popup « Notes de version » s'ouvre (une fois par version) ; sinon rien.
+- **Onglet Changelog** des réglages du jeu : toutes les versions (la plus récente ouverte), seulement si l'index n'est pas vide. Les onglets **Mods** et **Contributeurs** suivent la même règle : absents tant que le remote n'en publie pas.
+- Markdown géré : titres `#`, listes `-` / `1.`, **gras**, _italique_, `code` (pas de HTML ni d'images).
+
 **Une chaîne qui commence par `/` est un lien** vers un fichier du serveur (`/games/<id>/modpack.json`), pas un chemin disque :
 `folder_in_zip` et `path` s'écrivent donc sans `/` au début.
 
@@ -134,7 +152,7 @@ Les fichiers doivent être réparables un par un ? → hash_url
 Sinon                                        → zip_url
 ```
 
-## 5. Les canaux : stable, beta, alpha
+## 5. Les canaux : stable, beta, alpha, old
 
 `index.config.json` (fichier 3) pointe un `latest*.yml` **par canal** :
 
@@ -142,12 +160,14 @@ Sinon                                        → zip_url
 "channels": {
   "stable": "/games/Valheim-Valkream-v2/latest.yml",
   "beta":   "/games/Valheim-Valkream-v2/latest.beta.yml",
-  "alpha":  "/games/Valheim-Valkream-v2/latest.alpha.yml"
+  "alpha":  "/games/Valheim-Valkream-v2/latest.alpha.yml",
+  "old":    "/games/Valheim-Valkream-v2/latest.old.yml"
 }
 ```
 
 - Chaque canal a **sa propre installation** sur le disque : tester la beta ne touche jamais le jeu stable.
 - `stable` est toujours proposé ; `beta` et `alpha` seulement si le joueur active « Afficher les canaux de test ».
+- `old` (anciennes versions archivées) est présenté à part, sous les jeux actuels, et affiché par défaut ; le joueur peut le masquer (« Afficher les anciennes versions », onglet Launcher). Il ne dépend pas des canaux de test.
 - Un canal absent d'`index.config.json` n'existe pas. Un jeu **sans `stable`** n'apparaît que si les tests sont activés.
 - Workflow type : modifier `latest.beta.yml` → tester → copier dans `latest.yml`.
 
@@ -183,6 +203,10 @@ mods:                                                   # combinable, dans n'imp
 - À la validation (`validateRemoteIndex`), l'index est vérifié pour **chacune des 18 combinaisons** canal × plateforme × langue :
   une erreur propre à une variante l'indique (`index.event : lien invalide … [canal beta]`).
 - L'accueil affiche l'événement et la maintenance **du canal sélectionné** ; les onglets Mods et Contributeurs, ceux du canal ouvert.
+- **Maintenance planifiée** : `enabled` est l'interrupteur général. Avec un `start_date` (ISO 8601) dans le futur, la maintenance est *annoncée* (le lancement reste possible) ; sans `start_date` ou une fois passé, le lancement est *bloqué*. `end_date` est indicatif : la maintenance ne se termine que quand `enabled` passe à `false`.
+- **Statut du serveur** : un clic ouvre un popup (joueurs en ligne, si le jeu les expose via GameDig ; disponibilité sur 24 h, en mémoire). Le bouton « Rejoindre » (`steam://connect/ip:port`) n'apparaît que si la config main de l'instance a `launchInServerDetails: true` (défaut : non).
+- **Notifications** (fenêtre non focalisée) : serveur de nouveau disponible, maintenance commencée ou terminée.
+- Schémas JSON : `doc/schemas/index.config.schema.json` et `doc/schemas/latest.schema.json` (autocomplétion VS Code, le second via l'extension YAML de Red Hat).
 - Côté outils : `build-manifest --latest <fichier>` met à jour le `hash` d'un latest `.yml` (commentaires conservés) comme `.json`.
 
 ## 6. Ajouter un jeu en 3 étapes

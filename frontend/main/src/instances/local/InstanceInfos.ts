@@ -14,6 +14,7 @@ import type {
   Channel,
   GamePlatform,
   Maintenance,
+  MaintenanceStatus,
   RemoteServer,
   ServerInfos,
 } from "@shared/types";
@@ -25,8 +26,11 @@ import { checkServer } from "../remote/validate.js";
 import { variantContext } from "../remote/variant-context.js";
 import type { VariantContext } from "../remote/variants.js";
 import type { ParamResolver } from "../remote/ParamResolver.js";
+import { AvailabilityHistory } from "./availability-history.js";
+import { maintenanceStatus } from "./maintenance.js";
 import { LocalizedError } from "../../lib/errors/localized-error.js";
 import { errorMessage } from "../../lib/format/guards.js";
+import { errorOnce, errorResolved } from "../../lib/log-throttle.js";
 
 export interface InfosOptions {
   configs: readonly InstanceMainConfig[];
@@ -52,7 +56,17 @@ interface Cached {
 const definedOnly = <T extends object>(value: T | undefined): Partial<T> =>
   Object.fromEntries(Object.entries(value ?? {}).filter(([, item]) => item !== undefined)) as Partial<T>;
 
+/**
+ * « Rejoindre » : `steam://connect/hôte:port`, seulement si la config main de l'instance l'autorise
+ * (`launchInServerDetails: true`).
+ */
+export const joinUrlFor = (
+  config: Pick<InstanceMainConfig, "launchInServerDetails" | "server">,
+  server: { host: string; port: number } = config.server,
+): string | undefined => (config.launchInServerDetails === true ? `steam://connect/${server.host}:${server.port}` : undefined);
+
 export class InstanceInfos {
+  private readonly history = new AvailabilityHistory();
   private readonly cache = new Map<string, Cached>();
   private readonly servers = new Map<string, { at: number; value: Promise<ServerInfos> }>();
 
@@ -65,7 +79,28 @@ export class InstanceInfos {
 
     const remote = await this.remote(config, channel);
     const serverInfos = await this.server(config, remote.server || undefined);
-    return { serverInfos, event: remote.event, maintenance: remote.maintenance };
+
+    // Adresse effective (celle du remote par-dessus celle du launcher) : historique et lien « Rejoindre »
+    const target = { ...config.server, ...definedOnly(remote.server || undefined) };
+    const { now = Date.now } = this.options;
+    const key = `${config.id}|${target.host}:${target.port}`;
+    this.history.record(key, serverInfos.status === "server online", now());
+    return {
+      serverInfos,
+      event: remote.event,
+      maintenance: remote.maintenance,
+      maintenanceStatus: maintenanceStatus(remote.maintenance, now()),
+      availability: this.history.summary(key, now()),
+      joinUrl: joinUrlFor(config, target),
+    };
+  }
+
+  /** État de la maintenance seul (sans interroger le serveur de jeu) : garde-fou avant un lancement. */
+  async maintenanceStatusOf(id: string, channel: Channel = "stable"): Promise<MaintenanceStatus> {
+    const config = this.options.configs.find((item) => item.id === id);
+    if (!config) throw new LocalizedError("err.unknownInstance", { id });
+    const { now = Date.now } = this.options;
+    return maintenanceStatus((await this.remote(config, channel)).maintenance, now());
   }
 
   /** Oublie les réponses gardées : à appeler après une action locale (désinstallation…) pour relire tout de suite. */
@@ -110,7 +145,7 @@ export class InstanceInfos {
               // Un lien n'est pas validé à l'avance : une adresse invalide est ignorée (celle du launcher reste)
               const problems = checkServer(value, "server");
               if (problems.length > 0) {
-                console.error(problems.join(" ; "));
+                errorOnce(`remote:serveur:invalide`, "Index :", problems.join(" ; "));
                 return {};
               }
               return value;
@@ -126,18 +161,32 @@ export class InstanceInfos {
     context: VariantContext,
     transform: (value: T) => T = (value) => value,
   ): Promise<T | false> {
+    // Lien vide (`event: ""`) : « rien à afficher », pas une erreur
+    if (typeof param === "string" && param.trim() === "") return false;
+    const logKey = `remote:${label}:${typeof param === "string" ? param : "inline"}`;
     try {
       const { value } = await this.options.resolver.getJson<T>(param as string | T, context);
+      errorResolved(logKey);
       return value && typeof value === "object" ? transform(value) : false;
     } catch (error) {
-      console.error(`Error getting ${label}:`, errorMessage(error));
+      // Relu toutes les 5 s : une même erreur n'est écrite qu'une fois (puis rappelée toutes les 5 min)
+      errorOnce(logKey, `Error getting ${label}:`, errorMessage(error));
       return false;
     }
   }
 
-  /** `/image.png` devient une URL du serveur de fichiers ; `data:` et `https:` restent tels quels. */
+  /**
+   * `/image.png` devient une URL du serveur de fichiers ; `data:` et `https:` restent tels quels.
+   * Une image vide ou invalide est simplement retirée : l'événement reste affiché (avant, tout l'événement était perdu).
+   */
   private withImage(event: GameEvent): GameEvent {
     if (typeof event.image !== "string" || event.image.startsWith("data:")) return event;
-    return { ...event, image: this.options.resolver.urlOf(event.image) };
+    if (event.image.trim() === "") return { ...event, image: "" };
+    try {
+      return { ...event, image: this.options.resolver.urlOf(event.image) };
+    } catch (error) {
+      errorOnce(`remote:image:${event.image}`, "Image de l'événement ignorée :", errorMessage(error));
+      return { ...event, image: "" };
+    }
   }
 }

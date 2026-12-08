@@ -8,7 +8,8 @@
  * s'écrasent jamais. Les dossiers des mods retirés de la liste sont supprimés.
  * Option `dependencies` : résout aussi les dépendances transitives (manifest.json de chaque mod),
  * sauf celles listées dans `skip`. Sans elle, la liste doit être complète.
- * `api-url` accepte tout site à l'API compatible Thunderstore (ex : `https://hexium.gg`).
+ * `api-url` accepte tout site à l'API compatible Thunderstore (ex : `https://hexium.gg`) ;
+ * `api-urls` { Auteur-Nom: URL } donne un autre domaine à certains mods seulement (ex : mod absent de Thunderstore).
  */
 
 import { createHash } from "crypto";
@@ -16,7 +17,6 @@ import fs from "fs";
 import path from "path";
 
 import { resolveInside } from "../../../lib/fs/paths.js";
-import { commitStaged } from "../files/staging.js";
 import { createGlobalProgress } from "./global-progress.js";
 import type { Provider, ProviderContext, Uninstaller } from "./types.js";
 import { LocalizedError } from "../../../lib/errors/localized-error.js";
@@ -107,7 +107,11 @@ export const thunderstoreProvider: Provider = async (context) => {
   const list = await context.loadContent<string[]>();
   if (!Array.isArray(list)) throw new LocalizedError("err.modsListInvalid", { name });
 
-  const apiUrl = (entry["api-url"] ?? "https://thunderstore.io").replace(/\/+$/, "");
+  const trim = (url: string): string => url.replace(/\/+$/, "");
+  const apiUrl = trim(entry["api-url"] ?? "https://thunderstore.io");
+  // Domaine d'API propre à certains mods (`api-urls`, clé `Auteur-Nom`) ; les autres gardent `api-url`
+  const apiUrls = new Map(Object.entries(entry["api-urls"] ?? {}).map(([folder, url]) => [folder, trim(url)]));
+  const apiOf = (mod: ModRef): string => apiUrls.get(mod.folder) ?? apiUrl;
   const mods = list.map(parseDependency);
   // Dépendances transitives (si `dependencies` est déclaré) : lues dans le manifest.json de chaque mod.
   const skip = new Set(entry.dependencies?.skip ?? []);
@@ -133,7 +137,7 @@ export const thunderstoreProvider: Provider = async (context) => {
   const resolved: ModRef[] = [];
   for (let index = 0; index < queue.length; index++) {
     const mod = queue[index];
-    const info = await describeMod(apiUrl, mod, context, Boolean(entry.dependencies));
+    const info = await describeMod(apiOf(mod), mod, context, Boolean(entry.dependencies));
     signal?.throwIfAborted();
     links.set(mod.folder, info.link);
     resolved.push(mod);
@@ -162,11 +166,11 @@ export const thunderstoreProvider: Provider = async (context) => {
   while (queue.length > 0) {
     const mod = queue.shift()!;
     const zipPath = path.join(tempDir, `${mod.folder}.zip`);
-    const url = resolver.urlOf(links.get(mod.folder) ?? (await describeMod(apiUrl, mod, context, false)).link);
+    const url = resolver.urlOf(links.get(mod.folder) ?? (await describeMod(apiOf(mod), mod, context, false)).link);
     let bytes = 0;
     await io.download(url, zipPath, signal, (transfer) => {
-      bytes = transfer.processed ?? bytes;
-      if (transfer.total) progress.expect(mod.folder, transfer.total);
+      bytes = transfer.processedBytes;
+      if (transfer.totalBytes > 0) progress.expect(mod.folder, transfer.totalBytes);
       progress.update(mod.folder, (transfer.percent / 100) * 0.8, bytes);
     });
 
@@ -192,13 +196,13 @@ export const thunderstoreProvider: Provider = async (context) => {
   // Tout est prêt : bascule. Dossier du mod remplacé en entier (version propre, pas de résidus),
   // puis retrait des mods disparus depuis la dernière installation de CETTE entrée.
   beforeCommit();
-  for (const folder of owned) fs.rmSync(resolveInside(entryDir, folder), { recursive: true, force: true });
-  commitStaged(stage, entryDir);
-  for (const folder of previousOwned.filter((item) => !owned.includes(item))) {
-    fs.rmSync(resolveInside(entryDir, folder), { recursive: true, force: true });
-  }
+  for (const folder of owned) context.discard(resolveInside(entryDir, folder));
+  context.commit(stage);
+  for (const folder of previousOwned.filter((item) => !owned.includes(item))) context.discard(resolveInside(entryDir, folder));
 
-  const hash = createHash("sha256").update([...list].sort().join("\n")).digest("hex");
+  // Le domaine d'un mod fait partie de ce qui est installé : le changer relance l'installation de l'entrée
+  const hashed = [...list].sort().concat([...apiUrls].sort().map(([folder, url]) => `${folder}@${url}`));
+  const hash = createHash("sha256").update(hashed.join("\n")).digest("hex");
   return { hash: entry.hash ?? hash, owned };
 };
 

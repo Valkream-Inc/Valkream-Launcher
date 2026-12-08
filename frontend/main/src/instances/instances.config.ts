@@ -38,6 +38,7 @@ const instancesConfig: InstanceMainConfig[] = [
     // Relatifs à la racine de l'installation (`instances/<id>/<canal>/`).
     executable: { win32: "game/valheim.exe", linux: "game/valheim.x86_64" },
     steamAppId: 892970,
+    launchInServerDetails: false, // bouton « Rejoindre » (steam://connect) dans les détails du serveur
     defaultSettings: DEFAULT_SETTINGS,
   },
   {
@@ -65,6 +66,7 @@ const instancesConfig: InstanceMainConfig[] = [
       darwin: "game/start_game_bepinex.sh",
     },
     steamAppId: 892970,
+    launchInServerDetails: false, // bouton « Rejoindre » (steam://connect) dans les détails du serveur
     defaultSettings: DEFAULT_SETTINGS,
   },
   {
@@ -82,6 +84,7 @@ const instancesConfig: InstanceMainConfig[] = [
     },
     executable: { win32: "game/7DaysToDie.exe" },
     steamAppId: 251570,
+    launchInServerDetails: false,
     defaultSettings: DEFAULT_SETTINGS,
   },
 ];

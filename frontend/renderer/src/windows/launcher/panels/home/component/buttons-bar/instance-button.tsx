@@ -9,13 +9,18 @@
 import { enqueueSnackbar } from "notistack";
 import React, { useEffect, useRef, useState } from "react";
 
+import PauseIcon from "@mui/icons-material/Pause";
+import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import SportsEsportsIcon from "@mui/icons-material/SportsEsports";
-import { Box, Button, ButtonBase, Stack } from "@mui/material";
+import StopIcon from "@mui/icons-material/Stop";
+import { Box, ButtonBase, IconButton, Stack, Tooltip } from "@mui/material";
 import type { InstanceSyncProgress, SteamSourceIssue } from "@shared/types";
 
+import NexusKeyDialog from "../../../../component/nexus-key/nexus-key-dialog";
 import Popup from "../../../../component/popup/popup";
 
 import { instanceText } from "@/src/i18n";
+import { formatBytes } from "@/src/i18n/format-bytes";
 import { describeError, notify, shortNotice } from "@/src/utils/notify";
 import { useTranslation } from "react-i18next";
 import { useAction } from "../../../../context/action.context";
@@ -23,6 +28,9 @@ import { useBackground } from "../../../../context/background.context";
 import { useGames } from "../../../../context/games.context";
 import { useInfos } from "../../../../context/infos.context";
 import type { InstanceButtonAction } from "./instance-button.types";
+import ChangelogDialog from "../../../../component/changelog/changelog-dialog";
+import { useChangelog } from "../../../../component/changelog/use-changelog";
+import { seenKey } from "../../../../../../instances/changelog";
 import SteamSourceDialog, { type DepotRunState } from "./steam-source-dialog";
 
 /** 75 s → "1:15", 3725 s → "1:02:05". */
@@ -54,7 +62,7 @@ export default function InstanceButton() {
     gamesRootMove,
     refreshChannel,
   } = useGames();
-  const { installationStatut, maintenance } = useInfos();
+  const { installationStatut, maintenance, maintenanceStatus } = useInfos();
 
   const { setKeepAlive, setSwitchLock } = useAction();
   const [isWelcomeOpen, setIsWelcomeOpen] = useState(false);
@@ -84,6 +92,7 @@ export default function InstanceButton() {
   const [steamOpen, setSteamOpen] = useState(false);
   // Échecs d'installation autres que Steam : détaillés dans un popup (jamais sur le bouton)
   const [syncErrors, setSyncErrors] = useState<string[]>([]);
+  const [nexusKey, setNexusKey] = useState<"missing" | "invalid" | null>(null);
   const [depotState, setDepotState] = useState<DepotRunState>({
     running: false,
     percent: null,
@@ -134,9 +143,9 @@ export default function InstanceButton() {
     const transfer = progress?.transfer;
     const elapsed = `⏱ ${formatElapsed(Date.now() - syncStartedAt.current)}`;
     // Progression globale : pourcentage, cumul d'octets (total connu seulement pour un fichier unique)
-    const hasTransfer = transfer && (transfer.percent > 0 || transfer.processedBytes);
+    const hasTransfer = transfer && (transfer.percent > 0 || transfer.processedBytes > 0);
     const details = hasTransfer
-      ? `\n ${t("button.speed", { percent: transfer.percent, done: transfer.processedBytes, total: transfer.totalBytes ? `/${transfer.totalBytes}` : "", speed: transfer.speed })} · ${elapsed}`
+      ? `\n ${t("button.speed", { percent: transfer.percent, done: formatBytes(transfer.processedBytes), total: transfer.totalBytes > 0 ? `/${transfer.approximate ? "~" : ""}${formatBytes(transfer.totalBytes)}` : "", speed: formatBytes(transfer.speed) })} · ${elapsed}`
       : `\n ${elapsed}`;
     setAction({
       text: `${text}${details}`,
@@ -155,6 +164,26 @@ export default function InstanceButton() {
     enqueueSnackbar(t("button.errorDuring", { action: actionName }), {
       variant: "error",
     });
+  };
+
+  // Notes de version (index du jeu) : affichées une seule fois par version, après une installation ou une mise à jour réussie
+  const loadChangelog = useChangelog();
+  const [changelog, setChangelog] = useState<{ markdown: string; version: string } | null>(null);
+  const showChangelog = async () => {
+    try {
+      const report = await window.electron_API.getInstanceReport(actualInstanceId, actualChannel);
+      const version = report.releaseVersion ?? "";
+      if (!report.changelog[version]) return;
+      const key = seenKey(actualInstanceId, actualChannel);
+      if (localStorage.getItem(key) === version) return;
+      // Pas de notes pour cette version : rien à montrer
+      const markdown = await loadChangelog(report.changelog[version]);
+      if (!markdown) return;
+      localStorage.setItem(key, version);
+      setChangelog({ markdown, version });
+    } catch {
+      // Notes illisibles ou stockage indisponible : sans conséquence, on n'affiche rien
+    }
   };
 
   // Installation, réinstallation et mise à jour : une même synchronisation
@@ -196,6 +225,10 @@ export default function InstanceButton() {
         );
         setSteamOpen(true);
         notify(t("notify.actionTitle"), t("notify.steamAction"));
+      } else if (result.failed.some((item) => item.nexusKey)) {
+        // Clé Nexus absente ou refusée : popup de saisie avec tutoriel, l'installation reprend ensuite
+        setNexusKey(result.failed.find((item) => item.nexusKey)?.nexusKey ?? "missing");
+        notify(t("notify.actionTitle"), t("settings.nexusKey.notify"));
       } else if (result.failed.length > 0) {
         error(actionName, result.failed.map((item) => item.name).join(", "));
         // Erreur parlante : première entrée en échec avec sa cause (les autres sont dans le popup)
@@ -206,6 +239,7 @@ export default function InstanceButton() {
       } else {
         enqueueSnackbar(doneText, { variant: "success" });
         notify(t("notify.doneTitle"), doneText);
+        void showChangelog();
       }
     } catch (err) {
       error(actionName, err);
@@ -224,6 +258,19 @@ export default function InstanceButton() {
   const isSyncTargetShownAt = (id: string, channel: string) =>
     shownRef.current.id === id && shownRef.current.channel === channel;
 
+  // Pause / reprise manuelle des téléchargements (levée automatiquement à la fin de la synchronisation)
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (!syncing) setPaused(false);
+  }, [syncing]);
+  const togglePause = async () => {
+    try {
+      setPaused(await window.electron_API.setTransfersPaused(!paused));
+    } catch (error) {
+      console.error("Pause impossible :", error);
+    }
+  };
+
   const cancel = () =>
     window.electron_API.cancelInstanceSync(actualInstanceId, actualChannel);
 
@@ -240,16 +287,12 @@ export default function InstanceButton() {
     );
 
   const start = async () => {
-    let hidden = false;
+    let paused = false;
     try {
-      // Le comportement du launcher est un réglage de l'installation
-      const report = await window.electron_API.getInstanceReport(
-        actualInstanceId,
-        actualChannel,
-      );
-      hidden = report.settings.launcherBehavior === "hide";
-
-      if (hidden) pause();
+      // Musique et vidéo du fond coupées pendant que le jeu tourne, quel que soit le comportement du launcher
+      // (masqué, ouvert ou fermé) ; reprises à la fin du jeu.
+      paused = true;
+      pause();
       await window.electron_API.launchInstance(actualInstanceId, actualChannel);
     } catch (err) {
       console.error("Erreur lors du démarrage du jeu :", err);
@@ -259,10 +302,33 @@ export default function InstanceButton() {
       });
       notify(t("notify.launchTitle"), shortNotice(detail || t("button.launchError")));
     } finally {
-      if (hidden) play();
+      if (paused) play();
     }
   };
   const handleStart = () => runAction(start, `${actualInstanceId}-start`);
+
+  // Espace = action du bouton (installer / mettre à jour / jouer), Entrée = Jouer, seulement quand le bouton propose de jouer, sans popup ouvert ni champ / bouton ciblé
+  // (Entrée sur un bouton le clique déjà). `action` est relu à chaque rendu via la référence.
+  const actionRef = useRef(action);
+  actionRef.current = action;
+  const syncingRef = useRef(syncing);
+  syncingRef.current = syncing;
+  const loadingRef = useRef(actionLoading);
+  loadingRef.current = actionLoading;
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const isSpace = event.key === " ";
+      if ((event.key !== "Enter" && !isSpace) || event.defaultPrevented || event.repeat) return;
+      if ((event.target as HTMLElement | null)?.closest("input, textarea, select, button, a, [contenteditable='true']")) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      // Espace : lance l'action proposée (installer, mettre à jour, jouer) ; Entrée : seulement Jouer
+      if ((!isSpace && !actionRef.current.playIcon) || loadingRef.current || syncingRef.current) return;
+      event.preventDefault();
+      actionRef.current.onClick();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   // Réglages « danger » activés (ex : mods admin) : rappelés sur le bouton Jouer
   const dangerWarnings = (activeSettings: string[]) =>
@@ -358,6 +424,12 @@ export default function InstanceButton() {
             onClick: () => setIsWelcomeOpen(true),
           });
 
+        // Maintenance en cours : on peut installer / mettre à jour / réparer, pas lancer le jeu
+        const launchBlocked = maintenanceStatus === "active";
+        if (isInstalled && launchBlocked && (isUpToDate || !isConnected)) {
+          return setAction({ text: t("button.inMaintenance"), playIcon: false, onClick: () => {} });
+        }
+
         // Cas 3 : Installé, pas internet
         if (isInstalled && !isConnected)
           return setAction(
@@ -398,9 +470,7 @@ export default function InstanceButton() {
         // Cas 6 : Installé, internet, à jour
         if (isInstalled && isConnected && isUpToDate)
           return setAction({
-            text: `${playLabel(gameVersion)}${
-              maintenance && maintenance.enabled ? t("button.maintenance") : ""
-            }${dangerWarnings(activeOptionalSettings)}`,
+            text: `${playLabel(gameVersion)}${dangerWarnings(activeOptionalSettings)}`,
             playIcon: true,
             onClick: handleStart,
           });
@@ -428,6 +498,7 @@ export default function InstanceButton() {
   }, [
     installationStatut,
     maintenance,
+    maintenanceStatus,
     actualInstanceId,
     actualChannel,
     i18n.language,
@@ -442,7 +513,7 @@ export default function InstanceButton() {
 
   // Popups et téléchargement de fond : l'accueil reste monté (changer de thème / ouvrir les réglages ne les ferme pas)
   const hasOpenDialog =
-    isWelcomeOpen || syncErrors.length > 0 || steamIssue !== null || depotState.running;
+    isWelcomeOpen || syncErrors.length > 0 || nexusKey !== null || steamIssue !== null || depotState.running;
   useEffect(() => {
     setKeepAlive("instance-button", hasOpenDialog);
     return () => setKeepAlive("instance-button", false);
@@ -482,6 +553,16 @@ export default function InstanceButton() {
           </Box>
         }
       />
+      <NexusKeyDialog
+        open={nexusKey !== null}
+        reason={nexusKey}
+        onClose={() => setNexusKey(null)}
+        onSaved={() => {
+          setNexusKey(null);
+          handleInstall();
+        }}
+      />
+      <ChangelogDialog markdown={changelog?.markdown ?? null} version={changelog?.version} onClose={() => setChangelog(null)} />
       <SteamSourceDialog
         issue={steamIssue}
         open={steamOpen}
@@ -516,9 +597,26 @@ export default function InstanceButton() {
       </ButtonBase>
 
       {syncing && (
-        <Button color="error" variant="contained" size="large" onClick={cancel}>
-          {t("common.cancel")}
-        </Button>
+        <Stack direction="column" spacing={0.5}>
+          <Tooltip title={paused ? t("common.resume") : t("common.pause")}>
+            <IconButton
+              onClick={togglePause}
+              aria-label={paused ? t("common.resume") : t("common.pause")}
+              sx={{ color: "var(--color)", border: "2px solid var(--color)", background: "var(--background)", width: 44, height: 44 }}
+            >
+              {paused ? <PlayArrowIcon /> : <PauseIcon />}
+            </IconButton>
+          </Tooltip>
+          <Tooltip title={t("common.cancel")}>
+            <IconButton
+              onClick={cancel}
+              aria-label={t("common.cancel")}
+              sx={{ color: "#fff", background: "#c62828", width: 44, height: 44, "&:hover": { background: "#b71c1c" } }}
+            >
+              <StopIcon />
+            </IconButton>
+          </Tooltip>
+        </Stack>
       )}
     </>
   );

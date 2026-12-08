@@ -1,0 +1,690 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Valkream — games/<id>/index.config.json",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "enabled"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]+$",
+      "description": "Doit être l'id de l'instance qui charge ce fichier."
+    },
+    "enabled": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "win32",
+          "linux",
+          "darwin"
+        ]
+      },
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "channels": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "stable",
+          "beta",
+          "alpha",
+          "old"
+        ]
+      },
+      "additionalProperties": {
+        "type": "string",
+        "description": "Lien (https://… ou /chemin relatif au serveur de fichiers)"
+      },
+      "description": "Liens vers les latest*.yml de chaque canal : un canal absent n'est pas proposé."
+    },
+    "requiredSpaceMb": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Espace libre minimal (Mo) avant une première installation."
+    },
+    "event": {
+      "description": "Un lien, la donnée en ligne, ou une valeur par canal (default puis stable en repli).",
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "Lien (https://… ou /chemin relatif au serveur de fichiers)"
+        },
+        {
+          "type": "object",
+          "required": [
+            "name",
+            "enabled",
+            "date",
+            "description",
+            "image",
+            "link"
+          ],
+          "properties": {
+            "name": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "fr": {
+                      "type": "string"
+                    },
+                    "en": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "date": {
+              "type": "string"
+            },
+            "description": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "fr": {
+                      "type": "string"
+                    },
+                    "en": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "image": {
+              "type": "string"
+            },
+            "link": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "stable",
+              "beta",
+              "alpha",
+              "old",
+              "default"
+            ]
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string",
+                "description": "Lien (https://… ou /chemin relatif au serveur de fichiers)"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "name",
+                  "enabled",
+                  "date",
+                  "description",
+                  "image",
+                  "link"
+                ],
+                "properties": {
+                  "name": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "fr": {
+                            "type": "string"
+                          },
+                          "en": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "date": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "fr": {
+                            "type": "string"
+                          },
+                          "en": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "image": {
+                    "type": "string"
+                  },
+                  "link": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "maintenance": {
+      "description": "Un lien, la donnée en ligne, ou une valeur par canal (default puis stable en repli).",
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "Lien (https://… ou /chemin relatif au serveur de fichiers)"
+        },
+        {
+          "type": "object",
+          "required": [
+            "enabled",
+            "description",
+            "end_date"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "description": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "fr": {
+                      "type": "string"
+                    },
+                    "en": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "end_date": {
+              "type": "string",
+              "description": "Fin prévue (indicative : la maintenance ne s'arrête que quand « enabled » passe à false)."
+            },
+            "start_date": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Début de la maintenance (ISO 8601). Dans le futur : annoncée à l'avance, lancement encore permis. Absent ou passé : lancement bloqué."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "stable",
+              "beta",
+              "alpha",
+              "old",
+              "default"
+            ]
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string",
+                "description": "Lien (https://… ou /chemin relatif au serveur de fichiers)"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "enabled",
+                  "description",
+                  "end_date"
+                ],
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "description": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "fr": {
+                            "type": "string"
+                          },
+                          "en": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "end_date": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "server": {
+      "description": "Un lien, la donnée en ligne, ou une valeur par canal (default puis stable en repli).",
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "Lien (https://… ou /chemin relatif au serveur de fichiers)"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "host": {
+              "type": "string"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            },
+            "timeout": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "stable",
+              "beta",
+              "alpha",
+              "old",
+              "default"
+            ]
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string",
+                "description": "Lien (https://… ou /chemin relatif au serveur de fichiers)"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "host": {
+                    "type": "string"
+                  },
+                  "port": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 65535
+                  },
+                  "timeout": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "contributors": {
+      "description": "Un lien, la donnée en ligne, ou une valeur par canal (default puis stable en repli).",
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "Lien (https://… ou /chemin relatif au serveur de fichiers)"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "avatar": {
+                "type": "string"
+              },
+              "role": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "fr": {
+                        "type": "string"
+                      },
+                      "en": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "link": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "stable",
+              "beta",
+              "alpha",
+              "old",
+              "default"
+            ]
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string",
+                "description": "Lien (https://… ou /chemin relatif au serveur de fichiers)"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "avatar": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "fr": {
+                              "type": "string"
+                            },
+                            "en": {
+                              "type": "string"
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "link": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "mods": {
+      "description": "Un lien, la donnée en ligne, ou une valeur par canal (default puis stable en repli).",
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "Lien (https://… ou /chemin relatif au serveur de fichiers)"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "icon": {
+                "type": "string"
+              },
+              "description": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "fr": {
+                        "type": "string"
+                      },
+                      "en": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "link": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "stable",
+              "beta",
+              "alpha",
+              "old",
+              "default"
+            ]
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string",
+                "description": "Lien (https://… ou /chemin relatif au serveur de fichiers)"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "icon": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "fr": {
+                              "type": "string"
+                            },
+                            "en": {
+                              "type": "string"
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "link": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "changelog": {
+      "description": "Index des notes de version : lien vers changelog.json, données en ligne, ou une valeur par canal.",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "properties": {
+                  "fr": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "en": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          },
+          "description": "Notes par version X.Y.Z : markdown, lien vers un .md, ou { fr, en }."
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "stable",
+              "beta",
+              "alpha",
+              "old",
+              "default"
+            ]
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "pattern": "^\\d+\\.\\d+\\.\\d+$"
+                },
+                "additionalProperties": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "object",
+                      "minProperties": 1,
+                      "properties": {
+                        "fr": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "en": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "description": "Notes par version X.Y.Z : markdown, lien vers un .md, ou { fr, en }."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "additionalProperties": true
+}

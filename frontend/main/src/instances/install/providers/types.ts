@@ -15,13 +15,8 @@ import type { ArchiveCache } from "./archive-cache.js";
 import type { HashCache } from "../files/hash-cache.js";
 import type { UpdatePlan } from "../files/preserve.js";
 
-/** Progression d'un téléchargement : valeurs déjà formatées pour l'affichage. */
-export type TransferProgress = Pick<ProgressData, "processedBytes" | "totalBytes" | "percent" | "speed"> & {
-  /** Octets traités (valeur brute) : sert à additionner plusieurs fichiers en une progression globale. */
-  processed?: number;
-  /** Taille totale (valeur brute) quand elle est connue : permet un vrai pourcentage et « x Go / y Go ». */
-  total?: number;
-};
+/** Progression d'un téléchargement : octets bruts (le renderer les formate dans la langue courante). */
+export type TransferProgress = Pick<ProgressData, "processedBytes" | "totalBytes" | "approximate" | "percent" | "speed">;
 
 export interface InstallIO {
   /** Télécharge `url` vers `destination` (crée les dossiers parents). */
@@ -48,6 +43,11 @@ export interface InstallIO {
       onProgress?: (progress: TransferProgress) => void;
     },
   ): Promise<void>;
+  /** Octets décompressés de ce que `extract` écrirait (même filtre) : sert à vérifier l'espace disque avant d'extraire. Facultatif. */
+  uncompressedSize?(
+    zipPath: string,
+    options: { folderInZip?: string; accept: (relativePath: string) => boolean },
+  ): Promise<number>;
   /**
    * Installation en flux d'une archive `.tar.gz` : décompression et écriture PENDANT le
    * téléchargement, sans archive intermédiaire sur le disque. Pas de reprise : en cas de
@@ -85,6 +85,13 @@ export interface ProviderContext {
   /** Dossiers possédés enregistrés lors de la précédente installation de l'entrée. */
   previousOwned: string[];
   signal?: AbortSignal;
+  /** Octets libres du disque de l'installation (`undefined` : inconnu, aucune vérification). */
+  freeSpace?: (directory: string) => number | undefined;
+  /**
+   * Source de jeu (Steam / DepotDownloader) absente : liste des fichiers que le hash en ligne montre absents ou
+   * différents de ceux installés (et le total du manifeste). Permet de ne télécharger que ceux-là.
+   */
+  onSourceNeeded?: (files: string[], total: number) => void;
   /** Jeu installé par le joueur dans sa bibliothèque Steam (`steamAppId` de l'instance), ou `null`. */
   steam: () => Promise<SteamGame | null>;
   /** Clé API Nexus Mods du joueur (réglage local ; chaîne vide si absente). Jamais journalisée. */
@@ -98,6 +105,10 @@ export interface ProviderContext {
    * retire les dossiers `gameFolderToRemove`. Jusque-là, l'installation n'est pas touchée.
    */
   beforeCommit: () => void;
+  /** Bascule le dossier de préparation dans `entryDir` en gardant de quoi revenir en arrière (voir `rollback.ts`). */
+  commit: (stage: string, onFile?: (relative: string, destination: string) => void) => void;
+  /** Retire un fichier ou dossier de l'entrée en le gardant de côté (retour en arrière) ; chemin absolu dans `entryDir`. */
+  discard: (target: string) => void;
   report: (step: "download" | "extract" | "verify", message: string, transfer?: TransferProgress) => void;
 }
 

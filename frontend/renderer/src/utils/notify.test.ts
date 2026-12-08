@@ -11,6 +11,9 @@ test("shouldNotify : seulement quand la fenêtre n'a pas le focus, sauf forcé",
   assert.equal(shouldNotify(true), false);
   assert.equal(shouldNotify(false), true);
   assert.equal(shouldNotify(true, true), true);
+  // Réglage désactivé : jamais, même forcé
+  assert.equal(shouldNotify(false, false, false), false);
+  assert.equal(shouldNotify(false, true, false), false);
 });
 
 test("describeError : retire le préfixe IPC d'Electron", () => {

@@ -10,9 +10,16 @@ import type { ServerInfos } from "@shared/types";
 import { baseUrl, noCache } from "./constants.js";
 import { httpGet } from "../lib/net/http.js";
 import type { ServerQueryConfig } from "../types/core.js";
+import { errorOnce, errorResolved } from "../lib/log-throttle.js";
 
 /** Durée pendant laquelle un « serveur joignable » est réutilisé. Un échec n'est JAMAIS mémorisé : la reconnexion est vue au tour suivant. */
 const REACHABLE_TTL_MS = 15_000;
+
+/** Pseudos affichables : texte non vide, sans caractères de contrôle, dédoublonnés, triés, 100 au plus. */
+export const playerNames = (players: ReadonlyArray<{ name?: unknown }> | undefined): string[] =>
+  [...new Set((players ?? []).map((player) => (typeof player.name === "string" ? [...player.name].filter((c) => c.charCodeAt(0) > 31 && c.charCodeAt(0) !== 127).join("").trim().slice(0, 40) : "")).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b))
+    .slice(0, 100);
 
 class InfosManager {
   isServerReachable: boolean | null = null;
@@ -63,16 +70,20 @@ class InfosManager {
       const { GameDig } = await import("gamedig");
       const res = await GameDig.query(server);
 
+      errorResolved(`server:${server.host}:${server.port}`);
       return {
         status: "server online",
         players: {
           online: res.numplayers,
           max: res.maxplayers,
         },
+        playerNames: playerNames(res.players),
         ping: res.ping,
       };
     } catch (err) {
-      console.error(
+      // Un serveur éteint est relu toutes les quelques secondes : on n'écrit la panne qu'une fois
+      errorOnce(
+        `server:${server.host}:${server.port}`,
         "Error getting server infos:",
         err instanceof Error ? err.message : String(err)
       );
