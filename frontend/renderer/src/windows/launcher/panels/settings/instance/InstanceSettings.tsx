@@ -291,6 +291,9 @@ export default function InstanceSettings({
         <SelectLanguage />
         <SelectLauncherTheme />
         <SelectLauncherBackgroundType />
+        <SettingsTitle warn={false} scope="global">
+          {t("settings.betaFeatures.title")}
+        </SettingsTitle>
         <NexusKeySetting />
         <CurseForgeKeySetting />
       </SettingsTab>

@@ -120,6 +120,9 @@ const en: Messages = {
     label: "Show test channels (beta, alpha)",
   },
   settings: {
+    betaFeatures: {
+      title: "Experimental features (beta)",
+    },
     music: {
       on: "Music enabled!",
       off: "Music disabled!",
@@ -296,7 +299,7 @@ const en: Messages = {
     maintenanceEnd: "Expected end: {{date}} (if all goes well).",
     serverTitle: "Game server",
     serverOnlineDetails: "Online: {{online}}/{{max}} players",
-    serverReachableDetails: "TCP port reachable ({{ping}} ms), but Windrose does not expose player details to GameDig. This does not confirm UDP connectivity.",
+    serverReachableDetails: "TCP port reachable ({{ping}} ms), but GameDig could not retrieve player statistics. This only confirms TCP connectivity, not game-status query availability.",
     playersHidden: "This server does not share player names.",
     availability: "Availability: {{pct}}% over the last {{since}}.",
     backOnline: "Back online {{ago}} ago.",
@@ -322,6 +325,12 @@ const en: Messages = {
     search: "Search for a game...",
     searchLabel: "Search",
     none: "No game found for “{{search}}”",
+    steamLaunch: {
+      title: "Launch “{{game}}” with Steam?",
+      message: "Steam will launch the game. Valkream does not manage its installation or updates.",
+      no: "No",
+      yes: "Yes, launch",
+    },
   },
   uninstall: {
     confirmTitle: "Uninstall this game?",

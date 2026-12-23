@@ -11,7 +11,7 @@ game-base:
     content: /games/WindRose-Valkream-v1/latest/hash/windrose-win32.hash.json
 
 game-details:
-  mods-ue4ss-2:
+  mods-ue4ss-1:
     version: 1.0.0
     type: curseforge_modpack_url
     content: /games/WindRose-Valkream-v1/latest/curseforge-mods.example.json

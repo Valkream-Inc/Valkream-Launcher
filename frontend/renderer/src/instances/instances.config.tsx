@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import mp3_SevenDtoD_song from "../assets/audios/SevenDtoD-song.mp3";
 import mp3_Valheim_song from "../assets/audios/Valheim-song.mp3";
 import mp3_WindRose_song from "../assets/audios/WindRose-song.mp3";
+
 import img_SevenDtoD_background from "../assets/images/SevenDtoD/SevenDtoD-background.png";
 import img_SevenDtoD_icon_with_name from "../assets/images/SevenDtoD/SevenDtoD-icon-with-name.png";
 import img_SevenDtoD_icon from "../assets/images/SevenDtoD/SevenDtoD-icon.png";
@@ -26,18 +27,24 @@ import img_WindRose_background from "../assets/images/WindRose/WindRose-backgrou
 import img_WindRose_icon_with_name from "../assets/images/WindRose/WindRose-icon-with-name.png";
 import img_WindRose_icon from "../assets/images/WindRose/WindRose-icon.png";
 import img_WindRose_name from "../assets/images/WindRose/WindRose-name.png";
+
+import img_OnceHuman_name from "../assets/images/OnceHuman-name.png";
+import img_PathOfExile_name from "../assets/images/PathOfExile-name.png";
+import img_WorldOfSeaBattle_name from "../assets/images/WorldOfSeaBattle-name.png";
+
 import glb_SevenDtoD_3d from "../assets/models/SevenDtoD-3d.glb?url";
 import glb_Valheim_3d from "../assets/models/Valheim-3d.glb?url";
 import glb_WindRose_3d from "../assets/models/WindRose-3d.glb?url";
+
 import mp4_SevenDtoD_trailer from "../assets/videos/SevenDtoD-trailer.mp4?url";
 import mp4_Valheim_trailer from "../assets/videos/Valheim-trailer.mp4?url";
 import mp4_WindRose_trailer from "../assets/videos/WindRose-trailer.mp4?url";
+
 import type { InstanceRenderConfig } from "./instances.types";
 
 // Chargé à la demande avec le fond 3D (three.js n'est pas dans le bundle de démarrage)
 const SunsetEnvironment = lazy(
-  () =>
-    import("../windows/launcher/component/background/gltf-background/component/sunset-environement"),
+  () => import("../windows/launcher/component/background/gltf-background/component/sunset-environement"),
 );
 
 const DISCORD = "https://discord.com/invite/zKJCgVesN7";
@@ -107,14 +114,11 @@ const baseInstances: InstanceRenderConfig[] = [
         d4: "Le mode pack Valkream est jouable en partie privée, serveur privé ou serveur Valkream.",
         d5: "Garantissant une expérience complète et sans fin.",
         "boostFps.label": "Mods boost FPS",
-        "boostFps.text":
-          "Installer les mods qui améliorent les performances (dégrade grandement les graphismes) ?",
+        "boostFps.text": "Installer les mods qui améliorent les performances (dégrade grandement les graphismes) ?",
         "boostGraphic.label": "Mods boost graphismes",
-        "boostGraphic.text":
-          "Installer les mods qui améliorent les graphismes (demande un PC performant) ?",
+        "boostGraphic.text": "Installer les mods qui améliorent les graphismes (demande un PC performant) ?",
         "modsAdmin.label": "Mods admin",
-        "modsAdmin.text":
-          "Installer les mods d'administration (réservé aux admins du serveur).",
+        "modsAdmin.text": "Installer les mods d'administration (réservé aux admins du serveur).",
       },
       en: {
         d1: "Sharing and mutual help are key words that describe the spirit of the Valkream community well.",
@@ -123,14 +127,11 @@ const baseInstances: InstanceRenderConfig[] = [
         d4: "The Valkream modpack can be played in a private game, a private server or the Valkream server.",
         d5: "Guaranteeing a complete and endless experience.",
         "boostFps.label": "FPS boost mods",
-        "boostFps.text":
-          "Install the mods that improve performance (greatly degrades graphics)?",
+        "boostFps.text": "Install the mods that improve performance (greatly degrades graphics)?",
         "boostGraphic.label": "Graphics boost mods",
-        "boostGraphic.text":
-          "Install the mods that improve graphics (requires a powerful PC)?",
+        "boostGraphic.text": "Install the mods that improve graphics (requires a powerful PC)?",
         "modsAdmin.label": "Admin mods",
-        "modsAdmin.text":
-          "Install the administration mods (reserved for server admins).",
+        "modsAdmin.text": "Install the administration mods (reserved for server admins).",
       },
     },
     // Réglages Game propres à Valheim (label / text : clé de `translations` de l'instance, ou `{ fr, en }` en ligne, ou texte brut). (launchSteam et launcherBehavior sont génériques).
@@ -191,8 +192,7 @@ const baseInstances: InstanceRenderConfig[] = [
     links: {
       discord: DISCORD,
       site: SITE,
-      topserver:
-        "https://top-serveurs.net/7-days-to-die/vote/7-days-to-valkream",
+      topserver: "https://top-serveurs.net/7-days-to-die/vote/7-days-to-valkream",
     },
     tipContent: <TipsMessage />,
     welcomeContent: <WelcomeMessage />,
@@ -221,7 +221,7 @@ const baseInstances: InstanceRenderConfig[] = [
     name: "WindRose v1",
     images: {
       icon: img_WindRose_icon,
-      iconWithName: img_WindRose_icon_with_name ,
+      iconWithName: img_WindRose_icon_with_name,
       name: img_WindRose_name,
     },
     background: {
@@ -254,8 +254,7 @@ const baseInstances: InstanceRenderConfig[] = [
         d4: "Inventaire et survie : capacité des sacs doublée, gestion d'inventaire et rayon de couverture des feux de camp doublé.",
         d5: "Multijoueur : synchronisation des quêtes entre joueurs et mécanique de résurrection des alliés.",
         "modsAdmin.label": "Mods admin",
-        "modsAdmin.text":
-          "Installer les mods d'administration (réservé aux admins du serveur).",
+        "modsAdmin.text": "Installer les mods d'administration (réservé aux admins du serveur).",
       },
       en: {
         d1: "Windrose – Valkream is a modpack designed to expand the base game experience, with a strong focus on customization, inventory convenience, progression, and multiplayer cooperation. Key Additions & Changes :",
@@ -264,8 +263,7 @@ const baseInstances: InstanceRenderConfig[] = [
         d4: "Inventory & Survival: Doubled bag capacity, inventory management system and doubled campfire coverage radius.",
         d5: "Multiplayer: Quest synchronization between players and an ally revive mechanic.",
         "modsAdmin.label": "Admin mods",
-        "modsAdmin.text":
-          "Install the administration mods (reserved for server admins).",
+        "modsAdmin.text": "Install the administration mods (reserved for server admins).",
       },
     },
     // Réglages Game propres à l'instance (label / text : clé de `translations` de l'instance, ou `{ fr, en }` en ligne, ou texte brut). (launchSteam et launcherBehavior sont génériques).
@@ -286,20 +284,24 @@ const baseInstances: InstanceRenderConfig[] = [
       { entry: "mods-admin-ue4ss" },
       { entry: "mods-r5" },
       { entry: "mods-admin-r5" },
-      { entry: "build-ue4ss" },
-      { entry: "build-mods-ue4ss-1" },
-      { entry: "build-mods-ue4ss-2" },
-      { entry: "build-mods-admin-ue4ss" },
-      { entry: "build-mods-r5" },
-      { entry: "build-mods-admin-r5" },
     ],
   },
 ];
 
 // Valheim v3 : mêmes visuels et textes que la v2 ; seul le réglage « mods admin » existe (pas de boost FPS / graphismes).
 const valheimV2 = baseInstances[0];
+const steamOnlyRenderConfig = (id: string, name: string, image: string): InstanceRenderConfig => ({
+  id,
+  name,
+  images: { icon: image, iconWithName: image, name: image },
+  background: valheimV2.background,
+});
+
 const instancesRenderConfig: InstanceRenderConfig[] = [
   ...baseInstances,
+  steamOnlyRenderConfig("OnceHuman-Steam", "Once Human", img_OnceHuman_name),
+  steamOnlyRenderConfig("WorldOfSeaBattle-Steam", "World of Sea Battle", img_WorldOfSeaBattle_name),
+  steamOnlyRenderConfig("PathOfExile2-Steam", "Path of Exile 2", img_PathOfExile_name),
   {
     ...valheimV2,
     id: "Valheim-Valkream-v3",

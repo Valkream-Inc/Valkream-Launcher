@@ -6,7 +6,7 @@
 import dns from "dns";
 import net from "node:net";
 
-import type { ServerInfos } from "@shared/types";
+import type { ServerInfos, ServerOnlineInfos } from "@shared/types";
 
 import { baseUrl, noCache } from "./constants.js";
 import { httpGet } from "../lib/net/http.js";
@@ -16,30 +16,44 @@ import { errorOnce, errorResolved } from "../lib/log-throttle.js";
 /** Durée pendant laquelle un « serveur joignable » est réutilisé. Un échec n'est JAMAIS mémorisé : la reconnexion est vue au tour suivant. */
 const REACHABLE_TTL_MS = 15_000;
 
-/** Windrose n'expose pas de réponse GameDig connue ; mesure uniquement la connexion TCP directe. */
-export const queryWindroseTcp = (server: ServerQueryConfig): Promise<ServerInfos> =>
+/** Mesure la latence d'ouverture de la connexion TCP du port configuré. */
+export const queryTcpReachability = (server: ServerQueryConfig): Promise<ServerInfos> =>
   new Promise((resolve, reject) => {
     const startedAt = Date.now();
     const socket = net.createConnection({ host: server.host, port: server.port });
     let settled = false;
-    let timeout: ReturnType<typeof setTimeout> | undefined;
 
     const finish = (error?: Error): void => {
       if (settled) return;
       settled = true;
-      if (timeout !== undefined) clearTimeout(timeout);
+      clearTimeout(timeout);
       socket.destroy();
       if (error) reject(error);
       else resolve({ status: "server reachable", ping: Date.now() - startedAt });
     };
 
-    timeout = setTimeout(
+    const timeout = setTimeout(
       () => finish(new Error(`TCP connection timed out after ${server.timeout} ms`)),
       server.timeout,
     );
     socket.once("connect", () => finish());
     socket.once("error", finish);
   });
+
+/** Si le protocole GameDig ne répond pas, un port TCP joignable reste affiché comme en ligne avec son ping. */
+export const queryWithTcpFallback = async (
+  server: ServerQueryConfig,
+  query: () => Promise<ServerOnlineInfos>,
+): Promise<ServerInfos> => {
+  const tcpProbe = queryTcpReachability(server).catch(() => null);
+  try {
+    return await query();
+  } catch (error) {
+    const reachable = await tcpProbe;
+    if (reachable?.status === "server reachable") return reachable;
+    throw error;
+  }
+};
 
 /** Pseudos affichables : texte non vide, sans caractères de contrôle, dédoublonnés, triés, 100 au plus. */
 export const playerNames = (players: ReadonlyArray<{ name?: unknown }> | undefined): string[] =>
@@ -89,29 +103,35 @@ class InfosManager {
     return this.reachableCheck;
   }
 
-  /** Interroge le serveur de jeu. Windrose expose seulement la joignabilité TCP, pas de stats GameDig. */
+  /** Interroge GameDig ; si les stats ne sont pas exposées, un port TCP joignable fournit au moins le ping. */
   async getServerInfos(server: ServerQueryConfig): Promise<ServerInfos> {
     try {
-      if (server.type === "windrose") {
-        const result = await queryWindroseTcp(server);
-        errorResolved(`server:${server.host}:${server.port}`);
-        return result;
-      }
-
       // Chargé à la demande : gamedig est lourd et n'est utile qu'à la première requête serveur
       const { GameDig } = await import("gamedig");
-      const res = await GameDig.query(server);
+      const isWindrose = server.type === "windrose";
+      // GameDig expose A2S_INFO via un type de jeu (ici Counter-Strike 2), pas `type: "valve"`.
+      const queryConfig = isWindrose
+        ? {
+            ...server,
+            type: "counterstrike2",
+            givenPortOnly: true,
+            maxRetries: 1,
+            socketTimeout: Math.max(250, server.timeout - 250),
+            attemptTimeout: Math.max(500, server.timeout),
+          }
+        : server;
+      const result = await queryWithTcpFallback(server, async () => {
+        const res = await GameDig.query(queryConfig);
+        return {
+          status: "server online",
+          players: { online: res.numplayers, max: res.maxplayers },
+          playerNames: playerNames(res.players),
+          ping: res.ping,
+        };
+      });
 
       errorResolved(`server:${server.host}:${server.port}`);
-      return {
-        status: "server online",
-        players: {
-          online: res.numplayers,
-          max: res.maxplayers,
-        },
-        playerNames: playerNames(res.players),
-        ping: res.ping,
-      };
+      return result;
     } catch (err) {
       // Un serveur éteint est relu toutes les quelques secondes : on n'écrit la panne qu'une fois
       errorOnce(

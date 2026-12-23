@@ -17,8 +17,8 @@ import type { LaunchArgs } from "./local/launch/launch-args.js";
 export interface InstanceMainConfig {
   /** Clé commune aux trois couches (main, render, remote). */
   id: InstanceId;
-  /** Serveur de jeu interrogé avec GameDig. */
-  server: ServerQueryConfig;
+  /** Serveur de jeu interrogé avec GameDig ; absent pour une instance `launchOnly`. */
+  server?: ServerQueryConfig;
   /** Lien vers `games/<id>/index.config.json` (`/chemin` relatif au serveur de fichiers, ou URL). */
   indexUrl: string;
   /**

@@ -165,7 +165,7 @@ Ce document n'est pas un avis juridique : le contrat d'abonné Steam et les cond
 
 ## Jeu « launch only »
 
-Config main avec `launchOnly: true` et `steamAppId` : rien n'est téléchargé en local, le launcher ne fait que lancer le jeu Steam (`steam://rungameid/<appId>`) et l'afficher dans la palette de jeux Valkream (serveur, événement, maintenance, mods et contributeurs de l'`index.config.json`, qui n'a besoin que de `enabled`). Pas de `latest.yml` ni d'`entryPaths`, jeu toujours « installé » et à jour, synchronisation sans effet, pas de réglages propres (ni réparation, ni désinstallation, ni retour en arrière).
+Config main avec `launchOnly: true` et `steamAppId` : rien n'est téléchargé en local, le launcher ne fait que lancer le jeu Steam (`steam://rungameid/<appId>`). Un clic sur la carte dans le choix du jeu demande confirmation avant d'ouvrir Steam ; annuler laisse le joueur dans le choix du jeu. L'`index.config.json` sert uniquement à activer l'entrée selon la plateforme (`enabled`) : aucun canal ni `latest.yml` n'est nécessaire. Aucun chemin `entryPaths` à déclarer (`{}`), jeu toujours « installé » et à jour, synchronisation sans effet, pas de réglages propres (ni réparation, ni désinstallation, ni retour en arrière).
 
 ## Retour à la version précédente (rollback local)
 

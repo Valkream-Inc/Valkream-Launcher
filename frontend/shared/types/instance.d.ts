@@ -287,6 +287,8 @@ export interface InstanceSummary {
   id: InstanceId;
   availability: InstanceAvailability;
   channels: Channel[];
+  /** Jeu lancé directement par Steam, sans canal de téléchargement. */
+  launchOnly?: boolean;
   /** D'où vient l'index utilisé. */
   indexSource: "online" | "cache" | "none";
   errors: string[];

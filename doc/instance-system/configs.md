@@ -217,19 +217,21 @@ mods:                                                   # combinable, dans n'imp
   une erreur propre à une variante l'indique (`index.event : lien invalide … [canal beta]`).
 - L'accueil affiche l'événement et la maintenance **du canal sélectionné** ; les onglets Mods et Contributeurs, ceux du canal ouvert.
 - **Maintenance planifiée** : `enabled` est l'interrupteur général. Avec un `start_date` (ISO 8601) dans le futur, la maintenance est *annoncée* (le lancement reste possible) ; sans `start_date` ou une fois passé, le lancement est *bloqué*. `end_date` est indicatif : la maintenance ne se termine que quand `enabled` passe à `false`.
-- **Statut du serveur** : un clic ouvre un popup (joueurs en ligne si le protocole les expose via GameDig ; disponibilité sur 24 h, en mémoire). WindRose n'exposant pas de réponse GameDig connue, le launcher teste son port TCP et affiche « En ligne », `?/?` joueurs et le ping de connexion ; il ne peut pas en déduire le nombre de joueurs. Le bouton « Rejoindre » (`steam://connect/ip:port`) n'apparaît que si la config main de l'instance a `launchInServerDetails: true` (défaut : non).
+- **Statut du serveur** : un clic ouvre un popup (joueurs en ligne si le protocole les expose via GameDig ; disponibilité sur 24 h, en mémoire). WindRose est interrogé avec le protocole Valve A2S de GameDig ; si le serveur ne répond pas à la requête de joueurs, le launcher teste son port TCP et affiche « En ligne », `?/?` joueurs et le ping de connexion. Le fallback TCP est également utilisé pour les autres jeux si GameDig échoue. Le bouton « Rejoindre » (`steam://connect/ip:port`) n'apparaît que si la config main de l'instance a `launchInServerDetails: true` (défaut : non).
 - **Notifications** (fenêtre non focalisée) : serveur de nouveau disponible, maintenance commencée ou terminée.
 - Schémas JSON : `doc/schemas/index.config.schema.json` et `doc/schemas/latest.schema.json` (autocomplétion VS Code, le second via l'extension YAML de Red Hat).
 - Côté outils : `build-manifest --latest <fichier>` met à jour le `hash` d'un latest `.yml` (commentaires conservés) comme `.json`.
 
 ## 6. Ajouter un jeu en 3 étapes
 
-1. **Main** (`instances.config.ts`) : `id`, `server` (type GameDig, host, port), `indexUrl`, `entryPaths` (où va chaque
-   entrée), `executable` (ou `command` + `launchArgs`), `steamAppId` si c'est un jeu Steam.
+1. **Main** (`instances.config.ts`) : `id`, `indexUrl`, `entryPaths` (où va chaque entrée), `executable` (ou
+   `command` + `launchArgs`), `steamAppId` si c'est un jeu Steam. `server` (GameDig) est facultatif ; pour un jeu
+   Steam-only, utiliser `launchOnly: true`, `steamAppId` et `entryPaths: {}` sans serveur.
 2. **Render** (`instances.config.tsx`) : `name`, `images`, `background` (image, vidéo, audio, modèle 3D), `translations`,
    `customGamesSettings`. Déposer les fichiers dans `frontend/renderer/src/assets/` (importés dans `instances.config.tsx`).
-3. **Remote** : créer `backend/public/games/<id>/` avec `index.config.json` et un `latest.yml`, puis lancer `yarn test` :
-   `backend-files.test.ts` recoupe les trois couches et signale ce qui manque.
+3. **Remote** : créer `backend/public/games/<id>/` avec `index.config.json` et un `latest.yml` pour un jeu géré par
+   Valkream. Pour `launchOnly`, l'index peut se limiter à `schemaVersion`, `id` et `enabled` (plateformes visibles),
+   sans canal ni `latest.yml`. Lancer `yarn test` : `backend-files.test.ts` recoupe les couches et signale ce qui manque.
 
 Exemples complets prêts à copier : [`examples/`](examples/README.md) (Valheim alpha via Steam, Minecraft avec Java installé par le launcher).
 

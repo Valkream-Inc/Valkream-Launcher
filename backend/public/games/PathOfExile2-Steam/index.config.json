@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "PathOfExile2-Steam",
+  "enabled": {
+    "win32": true,
+    "darwin": true
+  }
+}

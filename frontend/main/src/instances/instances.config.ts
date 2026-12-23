@@ -100,11 +100,11 @@ const instancesConfig: InstanceMainConfig[] = [
       windrose: "game",
       // Les entrées `build-*` partagent le contenu : chaque entrée installe maintenant vers client + serveur.
       ue4ss: ["game/R5/Binaries/Win64", "game/R5/Builds/WindowsServer/R5/Binaries/Win64"],
-      "mods-ue4ss-2": [
+      "mods-ue4ss-1": [
         "game/R5/Binaries/Win64/ue4ss/Mods",
         "game/R5/Builds/WindowsServer/R5/Binaries/Win64/ue4ss/Mods",
       ],
-      "mods-ue4ss-1": [
+      "mods-ue4ss-2": [
         "game/R5/Binaries/Win64/ue4ss/Mods",
         "game/R5/Builds/WindowsServer/R5/Binaries/Win64/ue4ss/Mods",
       ],
@@ -119,6 +119,27 @@ const instancesConfig: InstanceMainConfig[] = [
     executable: { win32: "game/R5/Binaries/Win64/R5-Win64-Shipping.exe" },
     launchInServerDetails: false, // bouton « Rejoindre » (steam://connect) dans les détails du serveur
     defaultSettings: DEFAULT_SETTINGS,
+  },
+  {
+    id: "OnceHuman-Steam",
+    indexUrl: "/games/OnceHuman-Steam/index.config.json",
+    entryPaths: {},
+    steamAppId: 2139460,
+    launchOnly: true,
+  },
+  {
+    id: "WorldOfSeaBattle-Steam",
+    indexUrl: "/games/WorldOfSeaBattle-Steam/index.config.json",
+    entryPaths: {},
+    steamAppId: 2948190,
+    launchOnly: true,
+  },
+  {
+    id: "PathOfExile2-Steam",
+    indexUrl: "/games/PathOfExile2-Steam/index.config.json",
+    entryPaths: {},
+    steamAppId: 2694490,
+    launchOnly: true,
   },
 ];
 

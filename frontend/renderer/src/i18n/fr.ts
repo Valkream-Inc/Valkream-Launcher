@@ -123,6 +123,9 @@ const fr: Messages = {
     label: "Afficher les canaux de test (beta, alpha)",
   },
   settings: {
+    betaFeatures: {
+      title: "Fonctionnalités en test (bêta)",
+    },
     music: {
       on: "Musique activée !",
       off: "Musique désactivée !",
@@ -299,7 +302,7 @@ const fr: Messages = {
     maintenanceEnd: "Fin prévue : {{date}} (si tout se passe bien).",
     serverTitle: "Serveur de jeu",
     serverOnlineDetails: "En ligne : {{online}}/{{max}} joueurs",
-    serverReachableDetails: "Port TCP joignable ({{ping}} ms), mais Windrose ne fournit pas de données joueurs à GameDig. Cela ne confirme pas la connectivité UDP.",
+    serverReachableDetails: "Port TCP joignable ({{ping}} ms), mais GameDig n'a pas pu récupérer les statistiques des joueurs. Cela confirme uniquement la connexion TCP, pas la disponibilité de la requête de statut du jeu.",
     playersHidden: "Les pseudos des joueurs ne sont pas communiqués par ce serveur.",
     availability: "Disponibilité : {{pct}} % depuis {{since}}.",
     backOnline: "De retour {{ago}}.",
@@ -325,6 +328,12 @@ const fr: Messages = {
     search: "Rechercher un jeu...",
     searchLabel: "Rechercher",
     none: "Aucun jeu trouvé pour « {{search}} »",
+    steamLaunch: {
+      title: "Lancer « {{game}} » avec Steam ?",
+      message: "Le jeu sera lancé par Steam. Valkream ne gère pas son installation ni ses mises à jour.",
+      no: "Non",
+      yes: "Oui, lancer",
+    },
   },
   uninstall: {
     confirmTitle: "Désinstaller ce jeu ?",

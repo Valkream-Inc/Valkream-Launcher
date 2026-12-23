@@ -9,10 +9,10 @@ game-details:
   ue4ss:
     version: 1.0.0
     type: empty
-  mods-ue4ss-2:
+  mods-ue4ss-1:
     version: 1.0.0
     type: empty
-  mods-ue4ss-1:
+  mods-ue4ss-2:
     version: 1.0.0
     type: empty
   mods-admin-ue4ss:
