@@ -91,7 +91,7 @@ const instancesConfig: InstanceMainConfig[] = [
     id: "WindRose-Valkream-v1",
     server: {
       type: "windrose",
-      host: "windrose.valkream.com",
+      host: "24.200.93.146",
       port: 7777,
       timeout: 2000,
     },
@@ -99,11 +99,8 @@ const instancesConfig: InstanceMainConfig[] = [
     entryPaths: {
       windrose: "game",
       // Les entrées `build-*` partagent le contenu : chaque entrée installe maintenant vers client + serveur.
-      ue4ss: [
-        "game/R5/Binaries/Win64",
-        "game/R5/Builds/WindowsServer/R5/Binaries/Win64",
-      ],
-      "mods-ue4ss-nexus": [
+      ue4ss: ["game/R5/Binaries/Win64", "game/R5/Builds/WindowsServer/R5/Binaries/Win64"],
+      "mods-ue4ss-curseforge": [
         "game/R5/Binaries/Win64/ue4ss/Mods",
         "game/R5/Builds/WindowsServer/R5/Binaries/Win64/ue4ss/Mods",
       ],
@@ -115,14 +112,8 @@ const instancesConfig: InstanceMainConfig[] = [
         "game/R5/Binaries/Win64/ue4ss/Mods",
         "game/R5/Builds/WindowsServer/R5/Binaries/Win64/ue4ss/Mods",
       ],
-      "mods-r5": [
-        "game/R5/Content/Paks/~mods",
-        "game/R5/Builds/WindowsServer/R5/Content/Paks/~mods",
-      ],
-      "mods-admin-r5": [
-        "game/R5/Content/Paks/~mods",
-        "game/R5/Builds/WindowsServer/R5/Content/Paks/~mods",
-      ],
+      "mods-r5": ["game/R5/Content/Paks/~mods", "game/R5/Builds/WindowsServer/R5/Content/Paks/~mods"],
+      "mods-admin-r5": ["game/R5/Content/Paks/~mods", "game/R5/Builds/WindowsServer/R5/Content/Paks/~mods"],
     },
     steamAppId: 3041230,
     executable: { win32: "game/R5/Binaries/Win64/R5-Win64-Shipping.exe" },

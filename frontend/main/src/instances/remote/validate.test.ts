@@ -234,6 +234,19 @@ describe("validateReleaseConfig", () => {
     assert.equal(errorsOf(validateReleaseConfig({ version: "0.0.0", "game-details": { mods: local } })), "");
   });
 
+  it("CurseForge : références projectId-fileId et manifestes exportés sont acceptés", () => {
+    const list = { ...validEntry(), type: "curseforge_modpack_url", content: ["123-456", "789-1011"] };
+    assert.equal(errorsOf(validateReleaseConfig({ version: "0.0.0", "game-details": { mods: list } })), "");
+    const manifest = {
+      ...validEntry(),
+      type: "curseforge_modpack_url",
+      content: { manifestType: "minecraftModpack", files: [{ projectID: 123, fileID: 456 }], overrides: "overrides" },
+    };
+    assert.equal(errorsOf(validateReleaseConfig({ version: "0.0.0", "game-details": { mods: manifest } })), "");
+    const invalid = { ...list, content: ["123-0"] };
+    assert.match(errorsOf(validateReleaseConfig({ version: "0.0.0", "game-details": { mods: invalid } })), /projectId-fileId/);
+  });
+
   it("champs réservés : folder_in_zip à zip_url/hash_url, zip à hash_url, api-url à thunderstore/nexus", () => {
     const entry = { ...validEntry(), type: "hash_url", "hash-folder": "/h/", folder_in_zip: "x", "api-url": "https://a.b" };
     const errors = errorsOf(validateReleaseConfig({ version: "0.0.0", "game-base": { v: entry } }));

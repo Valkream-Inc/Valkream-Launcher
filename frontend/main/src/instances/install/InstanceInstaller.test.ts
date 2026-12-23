@@ -6,9 +6,11 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import type { InstanceMainConfig } from "../instances.types.js";
+import { pkg } from "../../core/constants.js";
 import { InstanceInspector } from "../local/InstanceInspector.js";
 import { computeStatus } from "../local/status.js";
 import { InstanceInstaller } from "./InstanceInstaller.js";
+import { nexusHeaders } from "./providers/nexus.js";
 import { readInstallState, readInstanceSettings, writeInstallState, writeInstanceSetting } from "./state/install-store.js";
 import { listRollbacks, restoreEntry, unpinEntry } from "./files/rollback.js";
 import { readGameSourceDir, writeGameSourceDir } from "./game-source.js";
@@ -85,6 +87,17 @@ const index = (channels: Record<string, string>) => ({
   id: "g",
   enabled: { win32: true },
   channels,
+});
+
+describe("en-têtes API Nexus", () => {
+  it("identifie Valkream et la version installée dans chaque requête", () => {
+    assert.deepEqual(nexusHeaders("personal-key"), {
+      apikey: "personal-key",
+      "Application-Name": "Valkream-Launcher",
+      "Application-Version": pkg.version,
+      Accept: "application/json",
+    });
+  });
 });
 const dir = (channel: "stable" | "beta") => instanceRootPath(root, "g", channel);
 const read = (channel: "stable" | "beta", file: string) =>
@@ -756,11 +769,27 @@ describe("InstanceInstaller", () => {
 
       const noKey = await run(mk(["valheim-1-2"], "2"), "");
       assert.match(noKey.result.failed[0]?.error ?? "", /Nexus/);
+      assert.equal(noKey.result.failed[0]?.nexusKey, "missing");
       const sevenZip = await run(mk(["valheim-5-99"], "3"), "SECRET");
       assert.match(sevenZip.result.failed[0]?.error ?? "", /zip/);
     } finally {
       globalThis.fetch = originalFetch;
     }
+  });
+
+  it("curseforge : une clé absente est signalée pour ouvrir la popup de saisie", async () => {
+    const remote = {
+      "/index.json": index({ stable: "/stable.yml" }),
+      "/stable.yml": {
+        version: "1.0.0",
+        "game-details": {
+          mods: { version: "1", type: "curseforge_modpack_url", content: ["12345-67890"] },
+        },
+      },
+    };
+    const { installer } = build(remote, {});
+    const result = await installer.sync("g", "stable");
+    assert.equal(result.failed[0]?.curseforgeKey, "missing");
   });
 
   it("entrée optionnelle désactivée : ses mods sont retirés, ceux des autres entrées restent", async () => {

@@ -63,6 +63,7 @@ const electronAPI: ElectronAPI = {
   removeToolsDepotProgressListeners: () => ipcRenderer.removeAllListeners("tools:depot-progress"),
   toolsExportHash: (ignore) => ipcRenderer.invoke("tools:export-hash", ignore),
   nexusValidateKey: (key) => ipcRenderer.invoke("nexus:validate-key", key),
+  nexusSetProtocolHandler: (enabled) => ipcRenderer.invoke("nexus:set-protocol-handler", enabled),
   toolsModsList: (source, apiUrl, key, withDependencies, community) =>
     ipcRenderer.invoke(
       "tools:mods-list",
@@ -73,6 +74,8 @@ const electronAPI: ElectronAPI = {
       community,
     ),
   toolsOpenTextFile: () => ipcRenderer.invoke("tools:open-text-file"),
+  toolsOpenModListFile: () => ipcRenderer.invoke("tools:open-mod-list-file"),
+  toolsReadCurseForgeSource: (link: unknown) => ipcRenderer.invoke("tools:read-curseforge-source", link),
   toolsSettingsExport: () => ipcRenderer.invoke("tools:settings-export"),
   toolsSettingsImport: () => ipcRenderer.invoke("tools:settings-import"),
   toolsLatestEdit: (request: unknown) => ipcRenderer.invoke("tools:latest-edit", request),

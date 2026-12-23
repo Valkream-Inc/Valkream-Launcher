@@ -9,6 +9,7 @@
 
 import { dialog, ipcMain, type WebContents } from "electron";
 import fs from "fs";
+import os from "os";
 import path from "path";
 
 import type {
@@ -27,6 +28,7 @@ import { baseUrl } from "../core/constants.js";
 import SettingsManager, { isValidSetting } from "../core/settings.js";
 import { buildSettingsExport, parseSettingsImport } from "../lib/settings/settings-transfer.js";
 import { classifyLink, resolveLinkUrl } from "../instances/remote/link.js";
+import { curseforgeJson } from "../instances/install/providers/curseforge.js";
 import { nexusGetJson, parseNexusRef } from "../instances/install/providers/nexus.js";
 import { hashAnyFile } from "../instances/tools/hash-file.js";
 import {
@@ -45,9 +47,10 @@ import {
 } from "../instances/tools/mods-list.js";
 import { checkModUpdates } from "../instances/tools/mod-updates.js";
 import { compareReleases } from "../instances/tools/compare-releases.js";
+import { buildCurseForgeDisplay, checkCurseForgeModUpdates, parseCurseForgeModList } from "../instances/tools/curseforge-mods.js";
 import { checkLinks, collectLinks, httpProbe } from "../instances/tools/check-links.js";
 import { parseData } from "../lib/format/parse-data.js";
-import { httpGetText } from "../lib/net/http.js";
+import { httpGet, httpGetText } from "../lib/net/http.js";
 import { patterns, window } from "./tools-common.js";
 import { LocalizedError } from "../lib/errors/localized-error.js";
 
@@ -66,6 +69,95 @@ const reporter = (sender: WebContents, tool: "hash" | "mods" | "updates") => {
 
 /** Taille maximale d'un fichier de liste ouvert depuis l'outil (évite de charger un gros fichier par erreur). */
 const MAX_TEXT_FILE_BYTES = 1024 * 1024;
+const MAX_MODPACK_ARCHIVE_BYTES = 50 * 1024 * 1024;
+
+const readBoundedResponse = async (response: Response, maxBytes: number, url: string): Promise<Buffer> => {
+  const reader = response.body?.getReader();
+  if (!reader) throw new LocalizedError("err.noBody", { url });
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    void reader.cancel().then(() => undefined, () => undefined);
+  }, 30_000);
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxBytes) {
+        await reader.cancel();
+        throw new LocalizedError("err.fileTooLarge", { max: maxBytes });
+      }
+      chunks.push(value);
+    }
+    if (timedOut) throw new LocalizedError("err.timeout", { ms: 30_000, url });
+    return Buffer.concat(chunks, size);
+  } finally {
+    clearTimeout(timer);
+    reader.releaseLock();
+  }
+};
+
+const curseForgeManifestFromZip = async (
+  zipPath: string,
+): Promise<{ text: string; hasOverrides: boolean }> => {
+  const { default: unzipper } = await import("unzipper");
+  const archive = await unzipper.Open.file(zipPath);
+  const manifest = archive.files.find((file) => file.path === "manifest.json");
+  if (!manifest || manifest.uncompressedSize > MAX_TEXT_FILE_BYTES)
+    throw new LocalizedError("err.curseforgeManifest");
+
+  let text: string;
+  try {
+    text = (await manifest.buffer()).toString("utf8").replace(/^\uFEFF/, "");
+  } catch {
+    throw new LocalizedError("err.curseforgeManifest");
+  }
+  let data: unknown;
+  try {
+    data = JSON.parse(text) as unknown;
+  } catch {
+    throw new LocalizedError("err.curseforgeManifest");
+  }
+  const overrides = typeof (data as { overrides?: unknown } | null)?.overrides === "string"
+    ? (data as { overrides: string }).overrides
+    : "overrides";
+  const prefix = `${overrides.replace(/\\/g, "/").replace(/\/+$/, "")}/`;
+  const hasOverrides = archive.files.some(
+    (file) => file.type !== "Directory" && file.path.startsWith(prefix),
+  );
+  return { text, hasOverrides };
+};
+
+const curseForgeSourceFromLink = async (
+  link: string,
+): Promise<{ text: string; hasOverrides: boolean }> => {
+  const url = /^https:\/\//i.test(link) ? link : resolveLinkUrl(link, baseUrl);
+  const response = await httpGet(url, {
+    timeout: 15_000,
+    signal: AbortSignal.timeout(30_000),
+  });
+  const contentLength = Number(response.headers.get("content-length"));
+  if (Number.isFinite(contentLength) && contentLength > MAX_MODPACK_ARCHIVE_BYTES)
+    throw new LocalizedError("err.fileTooLarge", { max: MAX_MODPACK_ARCHIVE_BYTES });
+  const bytes = await readBoundedResponse(response, MAX_MODPACK_ARCHIVE_BYTES, url);
+
+  if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), "valkream-curseforge-"));
+    const zipPath = path.join(directory, "modpack.zip");
+    try {
+      fs.writeFileSync(zipPath, bytes);
+      return await curseForgeManifestFromZip(zipPath);
+    } finally {
+      fs.rmSync(directory, { recursive: true, force: true });
+    }
+  }
+  if (bytes.byteLength > MAX_TEXT_FILE_BYTES)
+    throw new LocalizedError("err.fileTooLarge", { max: MAX_TEXT_FILE_BYTES });
+  return { text: bytes.toString("utf8").replace(/^\uFEFF/, ""), hasOverrides: false };
+};
 
 export default function registerAdminToolsIpc(): void {
   let lastFolder: string | null = null;
@@ -141,7 +233,7 @@ export default function registerAdminToolsIpc(): void {
           ? community.trim()
           : undefined;
       let text = String(source ?? "").trim();
-      const choice: ModsApi = ["thunderstore", "hexium", "nexus"].includes(
+      const choice: ModsApi = ["thunderstore", "hexium", "nexus", "curseforge"].includes(
         String(apiChoice),
       )
         ? (apiChoice as ModsApi)
@@ -154,6 +246,17 @@ export default function registerAdminToolsIpc(): void {
         nexusGetJson(url, await SettingsManager.getSetting("nexusApiKey"));
       const showNexus = (items: string[]) =>
         buildNexusDisplay(items, nexusJson, progress);
+
+      if (choice === "curseforge") {
+        if (/^https:\/\//i.test(text) || /^\/[^\s]+$/.test(text))
+          text = (await curseForgeSourceFromLink(text)).text;
+        const apiKey = await SettingsManager.getSetting("curseforgeApiKey");
+        return buildCurseForgeDisplay(
+          parseCurseForgeModList(text, listKey),
+          (url) => curseforgeJson(url, apiKey),
+          progress,
+        );
+      }
 
       // Page d'un mod : Thunderstore / Hexium (mod + dépendances lus via l'API du site) ou Nexus (fichier principal)
       const page = choice === "nexus" ? null : parsePackagePage(text);
@@ -207,6 +310,16 @@ export default function registerAdminToolsIpc(): void {
     async (event, source: unknown, apiChoice?: unknown, key?: unknown): Promise<ModUpdatesResult> => {
       let text = String(source ?? "").trim();
       const fetchJson = async (url: string) => JSON.parse(await httpGetText(url, { timeout: 10_000 })) as unknown;
+      if (apiChoice === "curseforge") {
+        if (/^https:\/\//i.test(text) || /^\/[^\s]+$/.test(text))
+          text = (await curseForgeSourceFromLink(text)).text;
+        const apiKey = await SettingsManager.getSetting("curseforgeApiKey");
+        return checkCurseForgeModUpdates(
+          parseCurseForgeModList(text, typeof key === "string" ? key : undefined),
+          (url) => curseforgeJson(url, apiKey),
+          reporter(event.sender, "updates"),
+        );
+      }
       // Nexus : lignes `jeu-idMod-idFichier`, comparées au fichier principal actuel du mod (clé API du joueur)
       if (apiChoice === "nexus") {
         const apiKey = await SettingsManager.getSetting("nexusApiKey");
@@ -245,7 +358,36 @@ export default function registerAdminToolsIpc(): void {
     },
   );
 
-  // Fichier de liste (texte ou JSON) choisi par boîte de dialogue : le renderer ne fournit jamais de chemin
+  // Fichier de liste ou manifeste CurseForge exporté choisi par boîte de dialogue.
+  ipcMain.handle(
+    "tools:open-mod-list-file",
+    async (): Promise<{ name: string; text: string; hasOverrides?: boolean } | null> => {
+      const picked = await dialog.showOpenDialog(window(), {
+        properties: ["openFile"],
+        filters: [{ name: "Liste de mods ou export CurseForge", extensions: ["txt", "json", "md", "yml", "yaml", "zip"] }],
+      });
+      if (picked.canceled || !picked.filePaths[0]) return null;
+      const file = picked.filePaths[0];
+      const stat = fs.statSync(file);
+      if (stat.size > MAX_MODPACK_ARCHIVE_BYTES)
+        throw new LocalizedError("err.fileTooLarge", { max: MAX_MODPACK_ARCHIVE_BYTES });
+      if (path.extname(file).toLowerCase() === ".zip") {
+        const manifest = await curseForgeManifestFromZip(file);
+        return { name: path.basename(file), ...manifest };
+      }
+      if (stat.size > MAX_TEXT_FILE_BYTES)
+        throw new LocalizedError("err.fileTooLarge", { max: MAX_TEXT_FILE_BYTES });
+      return { name: path.basename(file), text: fs.readFileSync(file, "utf8") };
+    },
+  );
+
+  ipcMain.handle("tools:read-curseforge-source", async (_event, value: unknown) => {
+    if (typeof value !== "string" || (!/^https:\/\//i.test(value) && !/^\/(?!\/)[^\s]*$/.test(value)))
+      throw new LocalizedError("err.curseforgeManifest");
+    return curseForgeSourceFromLink(value);
+  });
+
+  // Fichier texte de latest.yml choisi par boîte de dialogue : le renderer ne fournit jamais de chemin.
   ipcMain.handle(
     "tools:open-text-file",
     async (): Promise<{ name: string; text: string } | null> => {

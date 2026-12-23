@@ -44,7 +44,7 @@ const parseRef = (value: unknown): CurseForgeFileRef => {
   throw new LocalizedError("err.curseforgeReference");
 };
 
-const parseFileList = (value: unknown): CurseForgeFileRef[] => {
+export const parseCurseForgeFiles = (value: unknown): CurseForgeFileRef[] => {
   const files = Array.isArray(value)
     ? value
     : typeof value === "object" && value !== null && Array.isArray((value as { files?: unknown }).files)
@@ -71,7 +71,7 @@ const parseFileList = (value: unknown): CurseForgeFileRef[] => {
   });
 };
 
-const curseforgeJson = async (url: string, apiKey: string, signal?: AbortSignal): Promise<unknown> => {
+export const curseforgeJson = async (url: string, apiKey: string, signal?: AbortSignal): Promise<unknown> => {
   if (!apiKey.trim()) throw new LocalizedError("err.curseforgeKeyMissing");
   try {
     return JSON.parse(await httpGetText(url, {
@@ -87,7 +87,7 @@ const curseforgeJson = async (url: string, apiKey: string, signal?: AbortSignal)
   }
 };
 
-const dataOf = (value: unknown): Record<string, unknown> => {
+export const curseforgeDataOf = (value: unknown): Record<string, unknown> => {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     throw new LocalizedError("err.curseforgeResponse");
   }
@@ -150,7 +150,7 @@ export const curseforgeProvider: Provider = async (context) => {
     fs.mkdirSync(stage, { recursive: true });
   }
 
-  const refs = parseFileList(manifest);
+  const refs = parseCurseForgeFiles(manifest);
   const previousOwnedByPath =
     context.previousOwnedByPath ?? entryDirs.map(() => context.previousOwned);
   const progress = createGlobalProgress(
@@ -161,7 +161,7 @@ export const curseforgeProvider: Provider = async (context) => {
 
   for (const ref of refs) {
     signal?.throwIfAborted();
-    const metadata = dataOf(await curseforgeJson(
+    const metadata = curseforgeDataOf(await curseforgeJson(
       `${CURSEFORGE_API}/v1/mods/${ref.projectId}/files/${ref.fileId}`,
       apiKey,
       signal,

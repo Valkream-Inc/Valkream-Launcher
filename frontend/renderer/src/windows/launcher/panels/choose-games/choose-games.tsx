@@ -194,8 +194,7 @@ export default function ChooseGames() {
   }, [search, games]);
 
   const visibleGames = useMemo(() => {
-    if (!offline && !loading) return filteredGames;
-    const known = new Set(filteredGames.map((game) => `${game.id}@${game.channel}`));
+    const known = new Set(games.map((game) => `${game.id}@${game.channel}`));
     const deprecatedKeys = new Set(deprecated.map((item) => `${item.id}@${item.channel}`));
     const local = installedGames.filter(
       (game) =>
@@ -212,7 +211,7 @@ export default function ChooseGames() {
         ),
       ),
     ];
-  }, [deprecated, filteredGames, installedGames, loading, offline, search]);
+  }, [deprecated, filteredGames, games, installedGames, search]);
 
   // Les anciennes versions archivées (canal `old`) sont présentées à part, sous les jeux actuels
   const currentGames = useMemo(() => visibleGames.filter((game) => game.channel !== "old"), [visibleGames]);

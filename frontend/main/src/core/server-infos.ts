@@ -4,6 +4,7 @@
  */
 
 import dns from "dns";
+import net from "node:net";
 
 import type { ServerInfos } from "@shared/types";
 
@@ -12,22 +13,33 @@ import { httpGet } from "../lib/net/http.js";
 import type { ServerQueryConfig } from "../types/core.js";
 import { errorOnce, errorResolved } from "../lib/log-throttle.js";
 
-const WINDROSE_GAME: import("gamedig").GameDigGameConfig = {
-  name: "Windrose",
-  release_year: 2024,
-  options: {
-    port: 7777,
-    port_query_offset: 1,
-    protocol: "valve",
-  },
-};
-
-export const registerWindroseGame = (games: Record<string, unknown>): void => {
-  games.windrose ??= WINDROSE_GAME;
-};
-
 /** Durée pendant laquelle un « serveur joignable » est réutilisé. Un échec n'est JAMAIS mémorisé : la reconnexion est vue au tour suivant. */
 const REACHABLE_TTL_MS = 15_000;
+
+/** Windrose n'expose pas de réponse GameDig connue ; mesure uniquement la connexion TCP directe. */
+export const queryWindroseTcp = (server: ServerQueryConfig): Promise<ServerInfos> =>
+  new Promise((resolve, reject) => {
+    const startedAt = Date.now();
+    const socket = net.createConnection({ host: server.host, port: server.port });
+    let settled = false;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+
+    const finish = (error?: Error): void => {
+      if (settled) return;
+      settled = true;
+      if (timeout !== undefined) clearTimeout(timeout);
+      socket.destroy();
+      if (error) reject(error);
+      else resolve({ status: "server reachable", ping: Date.now() - startedAt });
+    };
+
+    timeout = setTimeout(
+      () => finish(new Error(`TCP connection timed out after ${server.timeout} ms`)),
+      server.timeout,
+    );
+    socket.once("connect", () => finish());
+    socket.once("error", finish);
+  });
 
 /** Pseudos affichables : texte non vide, sans caractères de contrôle, dédoublonnés, triés, 100 au plus. */
 export const playerNames = (players: ReadonlyArray<{ name?: unknown }> | undefined): string[] =>
@@ -77,12 +89,17 @@ class InfosManager {
     return this.reachableCheck;
   }
 
-  /** Interroge le serveur de jeu (GameDig). Ne lève jamais : « server offline » en cas d'échec. */
+  /** Interroge le serveur de jeu. Windrose expose seulement la joignabilité TCP, pas de stats GameDig. */
   async getServerInfos(server: ServerQueryConfig): Promise<ServerInfos> {
     try {
+      if (server.type === "windrose") {
+        const result = await queryWindroseTcp(server);
+        errorResolved(`server:${server.host}:${server.port}`);
+        return result;
+      }
+
       // Chargé à la demande : gamedig est lourd et n'est utile qu'à la première requête serveur
-      const { GameDig, games } = await import("gamedig");
-      registerWindroseGame(games);
+      const { GameDig } = await import("gamedig");
       const res = await GameDig.query(server);
 
       errorResolved(`server:${server.host}:${server.port}`);

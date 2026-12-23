@@ -84,7 +84,7 @@ export class InstanceInfos {
     const target = { ...config.server, ...definedOnly(remote.server || undefined) };
     const { now = Date.now } = this.options;
     const key = `${config.id}|${target.host}:${target.port}`;
-    this.history.record(key, serverInfos.status === "server online", now());
+    this.history.record(key, serverInfos.status !== "server offline", now());
     return {
       serverInfos,
       event: remote.event,

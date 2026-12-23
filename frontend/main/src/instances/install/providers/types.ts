@@ -102,6 +102,8 @@ export interface ProviderContext {
   nexusApiKey: () => Promise<string>;
   /** Clé API CurseForge du joueur (réglage local ; chaîne vide si absente). Jamais journalisée. */
   curseforgeApiKey: () => Promise<string>;
+  /** Ouvre une URL externe pendant une action explicitement demandée par le joueur. */
+  openExternal: (url: string) => Promise<void>;
   /** Archives déjà téléchargées pendant cette synchronisation (partagées entre entrées). */
   archives: ArchiveCache;
   /** Document JSON du `content` (lien, donnée inline ou `local:<entrée>/<fichier>`), `key` appliquée. */

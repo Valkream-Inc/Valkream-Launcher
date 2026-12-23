@@ -98,6 +98,8 @@ export interface InstallerOptions {
   nexusApiKey?: () => Promise<string> | string;
   /** Clé API CurseForge du joueur (réglage local). */
   curseforgeApiKey?: () => Promise<string> | string;
+  /** Ouvre une page externe (utilisée pour les téléchargements Nexus gratuits). */
+  openExternal?: (url: string) => Promise<void>;
   /** Garder la version précédente d'une entrée mise à jour (rollback). Défaut : oui. */
   keepBackups?: () => Promise<boolean> | boolean;
   /** Retrouve le jeu dans la bibliothèque Steam du joueur (injectable pour les tests). */
@@ -485,6 +487,10 @@ export class InstanceInstaller {
             archives,
             nexusApiKey: async () => (await this.options.nexusApiKey?.()) ?? "",
             curseforgeApiKey: async () => (await this.options.curseforgeApiKey?.()) ?? "",
+            openExternal: async (url) => {
+              if (!this.options.openExternal) throw new LocalizedError("err.externalOpenUnavailable");
+              await this.options.openExternal(url);
+            },
             steam: async () => {
               // Dossier indiqué par le joueur (ou téléchargé par DepotDownloader) : prioritaire.
               const chosen = readGameSourceDir(installDir);
@@ -629,11 +635,16 @@ export class InstanceInstaller {
             error instanceof LocalizedError && (error.key === "err.nexusKeyMissing" || error.key === "err.nexusKeyInvalid")
               ? error.key === "err.nexusKeyMissing" ? "missing" : "invalid"
               : undefined;
+          const curseforgeKey =
+            error instanceof LocalizedError && (error.key === "err.curseforgeKeyMissing" || error.key === "err.curseforgeKeyInvalid")
+              ? error.key === "err.curseforgeKeyMissing" ? "missing" : "invalid"
+              : undefined;
           result.failed.push({
             name: item.name,
             error: message,
             ...(steamIssue ? { steamIssue } : {}),
             ...(nexusKey ? { nexusKey } : {}),
+            ...(curseforgeKey ? { curseforgeKey } : {}),
           });
           emit({
             ...common,

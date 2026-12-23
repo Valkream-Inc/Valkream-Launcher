@@ -113,10 +113,16 @@ export interface ElectronAPI {
   toolsExportHash(ignore: string[]): Promise<{ output: string } | null>;
   /** Vérifie une clé API Nexus Mods (compte et Premium) ; lève une erreur si elle est refusée. */
   nexusValidateKey(key: string): Promise<{ name: string; premium: boolean }>;
-  /** Liste `Auteur-Nom-Version` (texte, JSON ou lien) → mods avec image, description et lien. `key` : chemin du tableau dans un JSON (ex : `dependencies`). Un lien de page Thunderstore donne le mod (+ ses dépendances si `withDependencies`, défaut oui). */
+  /** Enregistre ou retire nxm:// après confirmation native (lors d'une activation). */
+  nexusSetProtocolHandler(enabled: boolean): Promise<boolean>;
+  /** Liste de mods (texte, JSON ou lien) → mods avec image, description et lien. CurseForge accepte projectId-fileId et ses manifestes exportés. */
   toolsModsList(source: string, api?: ModsApi, key?: string, withDependencies?: boolean, community?: string): Promise<ModsListResult>;
   /** Choisit un fichier de liste (txt / json / md, 1 Mo max) et renvoie son texte. `null` si annulé. */
   toolsOpenTextFile(): Promise<{ name: string; text: string } | null>;
+  /** Choisit un fichier de mods (liste, JSON ou archive CurseForge exportée) et renvoie la liste/manifeste. */
+  toolsOpenModListFile(): Promise<{ name: string; text: string; hasOverrides?: boolean } | null>;
+  /** Lit un JSON, une liste ou un ZIP CurseForge depuis un lien distant. */
+  toolsReadCurseForgeSource(link: string): Promise<{ text: string; hasOverrides: boolean }>;
   /** Exporte les réglages du launcher (sans la clé API) dans un fichier choisi. Chemin écrit, `null` si annulé. */
   toolsSettingsExport(): Promise<string | null>;
   /** Importe des réglages depuis un export (clés connues et valides seulement). `null` si annulé. */

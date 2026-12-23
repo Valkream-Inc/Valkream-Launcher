@@ -38,7 +38,7 @@ Ce dépôt (monorepo `yarn` + `turbo`) contient :
 
 ### Jeux et mises à jour
 
-- 🧩 **Installation, mise à jour et réparation** d'un jeu, de ses mods et de son modpack (archives zip / tar.gz, manifestes de hash, Thunderstore, Nexus Mods) : seuls les fichiers absents ou modifiés sont retraités, avec reprise après coupure (téléchargement et bascule).
+- 🧩 **Installation, mise à jour et réparation** d'un jeu, de ses mods et de son modpack (archives zip / tar.gz, manifestes de hash, Thunderstore, Nexus Mods et CurseForge) : seuls les fichiers absents ou modifiés sont retraités, avec reprise après coupure (téléchargement et bascule).
 - ⚡ **Téléchargements rapides sans blocage** : le nombre de transferts s'adapte au serveur (il ralentit tout seul sur une erreur 429), avec **limite de débit** réglable et bouton **Pause**. Espace disque vérifié avant de commencer (archive + extraction).
 - 🗂️ **Canaux isolés** (stable / beta / alpha) : une installation indépendante par canal.
 - 🎮 **Jeux Steam sans héberger les fichiers du jeu** : copie depuis la bibliothèque Steam du joueur (`steam_library`) ou version exacte téléchargée avec DepotDownloader, connexion par **QR code** (`depot_steam`).
@@ -99,6 +99,7 @@ Un jeu = une **instance**, décrite par trois couches : config **main** (chemins
 | `hash_url` | manifeste de hash `{ fichier: sha256 }` | gros jeux, mises à jour par différence |
 | `thunderstore_modpack_url` | liste `Auteur-Nom-Version` (Thunderstore ou Hexium via `api-url`) | mods |
 | `nexus_modpack_url` | liste `jeu-idMod-idFichier` (clé API Nexus du joueur) | mods Nexus |
+| `curseforge_modpack_url` | manifeste/ZIP CurseForge ou références `projectId-fileId` (clé API locale) | mods CurseForge |
 | `steam_library` | fichiers copiés depuis la bibliothèque Steam du joueur | jeu Steam sans l'héberger |
 | `depot_steam` | DepotDownloader (connexion par QR code) | version exacte d'un jeu Steam |
 | `empty` | aucun contenu | entrée vide volontaire (dossier créé, rien à installer) |

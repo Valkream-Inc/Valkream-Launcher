@@ -30,7 +30,11 @@ const isSteamType = (type: string): boolean => type === "steam_library" || type 
 
 const NEXUS_REFERENCE = /^[a-z0-9_]+-\d+-\d+$/; // jeu-idMod-idFichier
 const THUNDERSTORE_DEPENDENCY = /^[^-\s]+-[^-\s]+-[^\s]+$/; // Auteur-Nom-Version
-const CURSEFORGE_REFERENCE = /^\d+-\d+$/; // projectId-fileId
+const CURSEFORGE_REFERENCE = /^[1-9]\d*-[1-9]\d*$/; // projectId-fileId
+const isCurseForgeId = (value: unknown): boolean =>
+  (typeof value === "number" || (typeof value === "string" && /^\d+$/.test(value))) &&
+  Number.isSafeInteger(Number(value)) &&
+  Number(value) > 0;
 
 const isModpackType = (type: string): boolean =>
   type === "thunderstore_modpack_url" || type === "nexus_modpack_url" || type === "curseforge_modpack_url";
@@ -80,7 +84,7 @@ const checkContentValue = (
         }
         const projectId = item.projectID ?? item.projectId;
         const fileId = item.fileID ?? item.fileId;
-        return /^\d+$/.test(String(projectId ?? "")) && /^\d+$/.test(String(fileId ?? ""))
+        return isCurseForgeId(projectId) && isCurseForgeId(fileId)
           ? []
           : [`${where}.files[${index}] : projectID et fileID numériques attendus`];
       });

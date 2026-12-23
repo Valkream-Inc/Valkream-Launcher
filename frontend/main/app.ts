@@ -10,30 +10,26 @@ import { isDev } from "./src/core/constants.js";
 import { loadDevExtensions } from "./src/core/dev-tools.js";
 import DirsManager from "./src/core/dirs.js";
 import LauncherManager from "./src/core/launcher.js";
+import SettingsManager from "./src/core/settings.js";
+import { configureNexusProtocolHandler } from "./src/instances/install/providers/nexus-protocol-handler.js";
+import { acceptNexusProtocolUrl } from "./src/instances/install/providers/nexus-protocol.js";
 import IpcHandlers from "./src/ipc/launcher-ipc.js";
 import { abortAllSyncs } from "./src/ipc/sync-registry.js";
-import {
-  cleanupInterruptedMove,
-  cleanupPendingRemovals,
-  INSTANCES_DIR,
-} from "./src/lib/fs/games-root.js";
-import {
-  syncUninstallPaths,
-  UNINSTALL_PATHS_FILE,
-} from "./src/lib/fs/uninstall-paths.js";
-import {
-  applyLauncherVersion,
-  removeLegacyDirs,
-} from "./src/lib/settings/launcher-version.js";
+import { cleanupInterruptedMove, cleanupPendingRemovals, INSTANCES_DIR } from "./src/lib/fs/games-root.js";
+import { syncUninstallPaths, UNINSTALL_PATHS_FILE } from "./src/lib/fs/uninstall-paths.js";
+import { applyLauncherVersion, removeLegacyDirs } from "./src/lib/settings/launcher-version.js";
 import * as MainWindow from "./src/windows/mainWindow.js";
 import * as UpdateWindow from "./src/windows/updateWindow.js";
 
+const nexusProtocolArgument = (argv: string[]): string | undefined =>
+  argv.find((argument) => /^nxm:\/\//i.test(argument));
+
+const initialNexusUrl = nexusProtocolArgument(process.argv);
+if (initialNexusUrl) acceptNexusProtocolUrl(initialNexusUrl);
+
 // Identité Windows (barre des tâches, index des applications) : suffixe « .dev » en développement
 // pour ne pas se mélanger avec le launcher installé ni retomber sur l'identité de electron.exe.
-if (process.platform === "win32")
-  app.setAppUserModelId(
-    isDev ? "com.valkream.launcher.dev" : "com.valkream.launcher",
-  );
+if (process.platform === "win32") app.setAppUserModelId(isDev ? "com.valkream.launcher.dev" : "com.valkream.launcher");
 
 // Pour garder les parformances quand l'app est en arrière plan
 app.commandLine.appendSwitch("disable-renderer-backgrounding");
@@ -42,7 +38,31 @@ app.commandLine.appendSwitch("disable-backgrounding-occluded-windows");
 
 if (!app.requestSingleInstanceLock() && !isDev) app.quit();
 else {
+  app.on("second-instance", (_event, argv) => {
+    const protocolUrl = nexusProtocolArgument(argv);
+    if (protocolUrl) acceptNexusProtocolUrl(protocolUrl);
+    const window = MainWindow.getWindow();
+    if (window && !window.isDestroyed()) {
+      if (window.isMinimized()) window.restore();
+      window.show();
+      window.focus();
+    }
+  });
+  app.on("open-url", (event, url) => {
+    event.preventDefault();
+    acceptNexusProtocolUrl(url);
+  });
   app.whenReady().then(async () => {
+    if (await SettingsManager.getSetting("nexusProtocolEnabled")) {
+      try {
+        if (!configureNexusProtocolHandler(true)) {
+          await SettingsManager.setSetting("nexusProtocolEnabled", false);
+          console.error("Impossible de réenregistrer le protocole Nexus nxm://.");
+        }
+      } catch (error) {
+        console.error("Impossible de réenregistrer le protocole Nexus nxm:// :", error);
+      }
+    }
     if (isDev) await loadDevExtensions(); // React DevTools (avant la création des fenêtres)
     // Dossier des jeux : restes d'un déplacement interrompu, puis nettoyage si le launcher change de version majeure
     try {
@@ -61,28 +81,15 @@ else {
           current: LauncherManager.getVersion(),
         });
         if (change === "major")
-          console.log(
-            `🧹 Nouvelle version majeure : ${cleaned.length} installation(s) nettoyée(s)`,
-          );
+          console.log(`🧹 Nouvelle version majeure : ${cleaned.length} installation(s) nettoyée(s)`);
         // Ancien dossier `game` du launcher v2 (hors `instances/`) : supprimé à la première ouverture / mise à jour majeure
         if (change === "major" || change === "first-run")
-          void removeLegacyDirs([
-            DirsManager.rootPath(),
-            DirsManager.gamesRoot(),
-          ])
+          void removeLegacyDirs([DirsManager.rootPath(), DirsManager.gamesRoot()])
             .then(
               (removed) =>
-                removed.length > 0 &&
-                console.log(
-                  `🧹 Ancien(s) dossier(s) supprimé(s) : ${removed.join(", ")}`,
-                ),
+                removed.length > 0 && console.log(`🧹 Ancien(s) dossier(s) supprimé(s) : ${removed.join(", ")}`),
             )
-            .catch((error) =>
-              console.error(
-                "Suppression de l'ancien dossier impossible :",
-                error,
-              ),
-            );
+            .catch((error) => console.error("Suppression de l'ancien dossier impossible :", error));
       }
     } catch (error) {
       console.error("Nettoyage au démarrage impossible :", error);

@@ -495,7 +495,15 @@ export interface DepotOptions {
 
 export interface InstanceSyncResult {
   installed: string[];
-  failed: { name: string; error: string; steamIssue?: SteamSourceIssue; /** Clé API Nexus absente ou refusée : le launcher propose de la saisir. */ nexusKey?: "missing" | "invalid" }[];
+  failed: {
+    name: string;
+    error: string;
+    steamIssue?: SteamSourceIssue;
+    /** Clé API Nexus absente ou refusée : le launcher propose de la saisir. */
+    nexusKey?: "missing" | "invalid";
+    /** Clé API CurseForge absente ou refusée : le launcher propose de la saisir. */
+    curseforgeKey?: "missing" | "invalid";
+  }[];
   /** Le jeu est-il jouable après cette synchronisation ? */
   works: boolean;
   /** L'utilisateur a annulé : les entrées restantes n'ont pas été traitées (ce n'est pas un échec). */
@@ -645,7 +653,7 @@ export interface LogRecord {
 
 /** Progression d'un outil admin (onglet Tools). */
 /** API des mods pour l'outil de liste : `auto` détecte (lien de page, format des lignes). */
-export type ModsApi = "auto" | "thunderstore" | "hexium" | "nexus";
+export type ModsApi = "auto" | "thunderstore" | "hexium" | "nexus" | "curseforge";
 
 export interface ToolsProgress {
   tool: "hash" | "mods" | "updates";

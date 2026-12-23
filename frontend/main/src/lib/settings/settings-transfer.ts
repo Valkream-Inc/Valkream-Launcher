@@ -3,7 +3,7 @@
  * @license MIT-NC
  *
  * Export / import des réglages du launcher (support, changement de PC). Le fichier est un JSON lisible.
- * La clé API Nexus (secrète) n'est jamais exportée ; à l'import, seules les clés connues et valides sont appliquées.
+ * Les clés API et l'autorisation locale du protocole Nexus ne sont jamais exportées.
  */
 
 import type { SettingKey, Settings } from "@shared/types";
@@ -12,7 +12,7 @@ import { isObject } from "../format/guards.js";
 
 const FORMAT = "valkream-launcher-settings";
 /** Réglages jamais écrits dans un export. */
-const SECRET_KEYS: readonly SettingKey[] = ["nexusApiKey", "curseforgeApiKey"];
+const SECRET_KEYS: readonly SettingKey[] = ["nexusApiKey", "curseforgeApiKey", "nexusProtocolEnabled"];
 
 export const buildSettingsExport = (settings: Settings): string => {
   const exported = Object.fromEntries(Object.entries(settings).filter(([key]) => !SECRET_KEYS.includes(key as SettingKey)));

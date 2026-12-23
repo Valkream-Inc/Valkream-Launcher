@@ -27,6 +27,7 @@ function Panel({ id, children }: PanelProps) {
         sx={{
           position: "absolute",
           inset: 0,
+          pointerEvents: id === "home" ? "none" : undefined,
           maxWidth:
             activePanel === "home" ||
             (activePanel === "settings" && activePanel !== id)

@@ -42,7 +42,13 @@ export interface ServerOfflineInfos {
   status: "server offline";
 }
 
-export type ServerInfos = ServerOnlineInfos | ServerOfflineInfos;
+/** Le port TCP répond, mais le protocole du jeu ne fournit pas de statistiques GameDig. */
+export interface ServerReachableInfos {
+  status: "server reachable";
+  ping: number;
+}
+
+export type ServerInfos = ServerOnlineInfos | ServerReachableInfos | ServerOfflineInfos;
 
 /** Réponse de `electron_API.getInstanceInfos(id)`. `false` si indisponible. */
 export interface CheckInfosResult {

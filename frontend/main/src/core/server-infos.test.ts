@@ -4,30 +4,32 @@
  */
 
 import assert from "node:assert/strict";
+import net from "node:net";
 import { describe, it } from "node:test";
 
-import { playerNames, registerWindroseGame } from "./server-infos.js";
+import { playerNames, queryWindroseTcp } from "./server-infos.js";
 
-describe("registerWindroseGame", () => {
-  it("adds Windrose to GameDig with its Valve protocol and query-port offset", () => {
-    const games: Record<string, unknown> = {};
-    registerWindroseGame(games);
-    assert.deepEqual(games.windrose, {
-      name: "Windrose",
-      release_year: 2024,
-      options: {
-        port: 7777,
-        port_query_offset: 1,
-        protocol: "valve",
-      },
+describe("queryWindroseTcp", () => {
+  it("reports direct TCP reachability without inventing GameDig player data", async () => {
+    const listener = net.createServer();
+    await new Promise<void>((resolve, reject) => {
+      listener.once("error", reject);
+      listener.listen(0, "127.0.0.1", resolve);
     });
-  });
-
-  it("does not replace a game definition already provided by GameDig", () => {
-    const existing = { name: "official Windrose" };
-    const games: Record<string, unknown> = { windrose: existing };
-    registerWindroseGame(games);
-    assert.equal(games.windrose, existing);
+    try {
+      const address = listener.address();
+      assert.ok(address && typeof address === "object");
+      const result = await queryWindroseTcp({
+        type: "windrose",
+        host: "127.0.0.1",
+        port: address.port,
+        timeout: 500,
+      });
+      assert.equal(result.status, "server reachable");
+      if (result.status === "server reachable") assert.ok(Number.isFinite(result.ping) && result.ping >= 0);
+    } finally {
+      await new Promise<void>((resolve, reject) => listener.close((error) => error ? reject(error) : resolve()));
+    }
   });
 });
 

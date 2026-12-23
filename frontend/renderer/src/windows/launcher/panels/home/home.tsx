@@ -22,7 +22,14 @@ function Home() {
   const [isTipsOpen, setIsTipsOpen] = useState(false);
 
   return (
-    <Box sx={{ position: "absolute", inset: 0, maxWidth: 0 }}>
+    <Box
+      sx={{
+        position: "absolute",
+        inset: 0,
+        maxWidth: 0,
+        pointerEvents: "auto",
+      }}
+    >
       <Popup
         open={isTipsOpen}
         onClose={() => setIsTipsOpen(false)}

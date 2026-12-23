@@ -22,7 +22,7 @@
 #   version   indique si elle doit être mise à jour
 #   (pas de `path` : le dossier d'installation de chaque entrée est décidé par le launcher,
 #    dans la config main `entryPaths`, jamais par le remote)
-#   type      zip_url | hash_url | thunderstore_modpack_url | nexus_modpack_url
+#   type      zip_url | hash_url | thunderstore_modpack_url | nexus_modpack_url | curseforge_modpack_url
 #   hash      sha256 du manifeste des fichiers de l'entrée (généré par `yarn build:manifest`)
 #   content   lien, liste, ou manifeste inline
 #   hash-folder / zip / api-url / folder_in_zip   selon le type (voir la doc) ;

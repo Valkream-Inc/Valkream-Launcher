@@ -26,6 +26,8 @@ export interface Settings {
   language: "fr" | "en";
   /** Clé API personnelle Nexus Mods (provider `nexus_modpack_url`). Locale : jamais envoyée au remote. */
   nexusApiKey: string;
+  /** Autorisation locale, confirmée par le joueur, d'ouvrir les liens `nxm://` dans le launcher. */
+  nexusProtocolEnabled: boolean;
   /** Clé API personnelle CurseForge (provider `curseforge_modpack_url`). Locale : jamais envoyée au remote. */
   curseforgeApiKey: string;
   /** Niveau de zoom de la page des réglages (1 = 100 %). */

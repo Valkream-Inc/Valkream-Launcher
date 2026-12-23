@@ -21,17 +21,23 @@ function ServerInfo() {
   const serverInfos = rawServerInfos || null;
   const { actualInstance, actualChannel } = useGames();
   const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const isOnline = serverInfos?.status === "server online";
+  const isTcpReachable = serverInfos?.status === "server reachable";
 
   // Determine the display based on the state
   const statusText = isLoading
     ? "--/--"
-    : serverInfos?.status === "server online"
+    : isOnline
     ? `${serverInfos.players.online}/${serverInfos.players.max}`
+    : isTcpReachable
+    ? "?/?"
     : "--/--";
 
   const pingText = isLoading
     ? ""
-    : serverInfos?.status === "server online"
+    : isOnline
+    ? `(${serverInfos.ping} ms)`
+    : isTcpReachable
     ? `(${serverInfos.ping} ms)`
     : "(...)";
 
@@ -61,7 +67,7 @@ function ServerInfo() {
               ? t("home.inMaintenance")
               : maintenanceStatus === "upcoming"
               ? t("home.maintenanceUpcoming")
-              : serverInfos?.status === "server online"
+              : isOnline || isTcpReachable
               ? t("home.online")
               : t("home.offline")}
           </span>

@@ -148,7 +148,8 @@ Le fichier `changelog.json` est un **index des versions** : pour chaque version 
 | une archive (jeu, BepInEx, config) | `zip_url` | lien vers un `.zip` ou `.tar.gz` | le plus simple ; pas de vérification fichier par fichier. `hash` (facultatif) = sha256 du `.zip` : vérifié avant l'extraction, archive refusée si différent (sans effet sur un `.tar.gz`, extrait au fil du téléchargement) |
 | un dossier de fichiers **vérifié par hash** | `hash_url` | lien vers `hash.json` | réparable, mises à jour fichier par fichier ; `hash` obligatoire |
 | des mods Thunderstore | `thunderstore_modpack_url` | liste `[Auteur-Nom-Version, …]` | chaque mod a son dossier ; `api-url` pour Hexium |
-| des mods Nexus Mods | `nexus_modpack_url` | liste `jeu-idMod-idFichier` | clé API **Premium** du joueur, `.zip` seulement |
+| des mods Nexus Mods | `nexus_modpack_url` | liste `jeu-idMod-idFichier` | clé API du joueur ; Premium automatique ou clic manuel `nxm://` pour les comptes gratuits, `.zip` seulement |
+| des fichiers / modpacks CurseForge | `curseforge_modpack_url` | ZIP exporté CurseForge, liste `projectId-fileId` ou JSON `files` | clé API personnelle configurée localement |
 | rien (entrée réservée) | `empty` | aucun | ne télécharge ni ne supprime rien ; la version est simplement enregistrée |
 | le jeu depuis la copie **Steam du joueur** | `steam_library` | manifeste de hash du jeu | rien n'est hébergé chez nous ; voir README « Jeux Steam » ; DepotDownloader en solution de secours |
 | la version **exacte** du jeu, toujours téléchargée depuis Steam | `depot_steam` | manifeste de hash du jeu | comme `steam_library`, mais la bibliothèque Steam du joueur n'est jamais utilisée ; `depot` **obligatoire** (QR code) |
@@ -216,7 +217,7 @@ mods:                                                   # combinable, dans n'imp
   une erreur propre à une variante l'indique (`index.event : lien invalide … [canal beta]`).
 - L'accueil affiche l'événement et la maintenance **du canal sélectionné** ; les onglets Mods et Contributeurs, ceux du canal ouvert.
 - **Maintenance planifiée** : `enabled` est l'interrupteur général. Avec un `start_date` (ISO 8601) dans le futur, la maintenance est *annoncée* (le lancement reste possible) ; sans `start_date` ou une fois passé, le lancement est *bloqué*. `end_date` est indicatif : la maintenance ne se termine que quand `enabled` passe à `false`.
-- **Statut du serveur** : un clic ouvre un popup (joueurs en ligne, si le jeu les expose via GameDig ; disponibilité sur 24 h, en mémoire). Le bouton « Rejoindre » (`steam://connect/ip:port`) n'apparaît que si la config main de l'instance a `launchInServerDetails: true` (défaut : non).
+- **Statut du serveur** : un clic ouvre un popup (joueurs en ligne si le protocole les expose via GameDig ; disponibilité sur 24 h, en mémoire). WindRose n'exposant pas de réponse GameDig connue, le launcher teste son port TCP et affiche « En ligne », `?/?` joueurs et le ping de connexion ; il ne peut pas en déduire le nombre de joueurs. Le bouton « Rejoindre » (`steam://connect/ip:port`) n'apparaît que si la config main de l'instance a `launchInServerDetails: true` (défaut : non).
 - **Notifications** (fenêtre non focalisée) : serveur de nouveau disponible, maintenance commencée ou terminée.
 - Schémas JSON : `doc/schemas/index.config.schema.json` et `doc/schemas/latest.schema.json` (autocomplétion VS Code, le second via l'extension YAML de Red Hat).
 - Côté outils : `build-manifest --latest <fichier>` met à jour le `hash` d'un latest `.yml` (commentaires conservés) comme `.json`.
@@ -232,6 +233,12 @@ mods:                                                   # combinable, dans n'imp
 
 Exemples complets prêts à copier : [`examples/`](examples/README.md) (Valheim alpha via Steam, Minecraft avec Java installé par le launcher).
 
+## WindRose : Steam et CurseForge
+
+WindRose utilise l'AppID Steam **3041230** (jeu client), déjà déclaré dans `frontend/main/src/instances/instances.config.ts`. Le modèle non actif `backend/public/games/WindRose-Valkream-v1/latest/latest.example.yml` montre la structure `steam_library` et l'entrée CurseForge ; `curseforge-mods.example.json` illustre le format `files: [{ projectID, fileID }]`. Les IDs CurseForge de cet exemple sont fictifs : remplacez-les par les références réelles et utilisez une clé API CurseForge.
+
+Le `latest.yml` publié reste volontairement en `empty` tant que les fichiers du jeu ne sont pas disponibles pour générer un manifeste exact. Depuis une installation Steam propre, créez le manifeste avec `yarn build:manifest <dossier-du-jeu> <sortie> --manifest-only --latest latest.yml --entry game-base.windrose`, récupérez le `buildid` correspondant à la version, puis remplacez les chemins et valeurs d'exemple. Ne publiez pas le modèle tel quel. L'AppID du serveur dédié est distinct et ne doit pas remplacer celui du jeu client.
+
 ## 7. Erreurs fréquentes
 
 | Symptôme | Cause probable | Correction |
@@ -244,7 +251,7 @@ Exemples complets prêts à copier : [`examples/`](examples/README.md) (Valheim 
 | « lien illisible » sur une option | URL ou `/chemin` inaccessible | vérifier le fichier sur le serveur ; l'entrée seule est invalidée, pas le launcher |
 | « l'entrée `x` doit être installée avant » | `local:x/…` lu avant que `x` soit installée | déclarer `x` **avant** dans le `latest.yml` |
 | Le jeu n'apparaît pas dans le choix | pas de canal visible (jeu sans `stable`, tests désactivés) ou `enabled` faux | voir §5 et `enabled` |
-| Nexus : `err.nexusPremium` | compte Nexus sans Premium | impossible à automatiser sans Premium |
+| Nexus : `err.nexusPremium` | compte gratuit sans lien de téléchargement direct | activez nxm:// dans les réglages puis cliquez sur « Manual Download » dans le navigateur |
 | Steam : fichiers d'une autre version | le jeu du joueur n'est pas au build attendu | le dialogue propose 3 solutions (README « Jeux Steam ») |
 
 ## 8. Glossaire
