@@ -91,7 +91,7 @@ const instancesConfig: InstanceMainConfig[] = [
     id: "WindRose-Valkream-v1",
     server: {
       type: "windrose",
-      host: "24.200.93.146",
+      host: "51.222.46.122",
       port: 7777,
       timeout: 2000,
     },
@@ -100,11 +100,11 @@ const instancesConfig: InstanceMainConfig[] = [
       windrose: "game",
       // Les entrées `build-*` partagent le contenu : chaque entrée installe maintenant vers client + serveur.
       ue4ss: ["game/R5/Binaries/Win64", "game/R5/Builds/WindowsServer/R5/Binaries/Win64"],
-      "mods-ue4ss-curseforge": [
+      "mods-ue4ss-2": [
         "game/R5/Binaries/Win64/ue4ss/Mods",
         "game/R5/Builds/WindowsServer/R5/Binaries/Win64/ue4ss/Mods",
       ],
-      "mods-ue4ss-thunderstore": [
+      "mods-ue4ss-1": [
         "game/R5/Binaries/Win64/ue4ss/Mods",
         "game/R5/Builds/WindowsServer/R5/Binaries/Win64/ue4ss/Mods",
       ],
