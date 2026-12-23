@@ -100,7 +100,12 @@ export const curseforgeDataOf = (value: unknown): Record<string, unknown> => {
 
 const safeFileName = (value: string | undefined, fallback: string): string => {
   const base = path.posix.basename((value ?? "").replace(/\\/g, "/"));
-  const safe = base.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_").replace(/[. ]+$/, "");
+  const safe = [...base]
+    .map((character) =>
+      character.charCodeAt(0) < 0x20 || '<>:"/\\|?*'.includes(character) ? "_" : character,
+    )
+    .join("")
+    .replace(/[. ]+$/, "");
   return safe && safe !== "." && safe !== ".." ? safe : fallback;
 };
 
