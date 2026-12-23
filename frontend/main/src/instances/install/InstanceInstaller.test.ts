@@ -229,9 +229,10 @@ describe("InstanceInstaller", () => {
         "/stable.yml": {
           version: "1.0.0",
           "game-base": {
-            game: {
+            base: {
               version: "1.0.0",
               type: "hash_url",
+              "hash-folder": "/h/",
               content: "/manifest.json",
               zip: "/game.zip",
               folder_in_zip: ["client", "server"],
