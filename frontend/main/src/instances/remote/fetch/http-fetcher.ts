@@ -9,4 +9,4 @@
 import { noCache } from "../../../core/constants.js";
 import { httpGetText } from "../../../lib/net/http.js";
 
-export const httpFetchText = (url: string): Promise<string> => httpGetText(url, { noCache, timeout: 5000 });
+export const httpFetchText = (url: string): Promise<string> => httpGetText(url, { noCache, timeout: 3000 });

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "WindRose-Valkream-v1",
+  "requiredSpaceMb": 25000,
+  "enabled": {
+    "win32": true,
+    "linux": false,
+    "darwin": false
+  },
+  "channels": {
+    "stable": "/games/WindRose-Valkream-v1/latest/latest.yml"
+  },
+  "event": "/games/WindRose-Valkream-v1/latest/config/event.json",
+  "maintenance": "/games/WindRose-Valkream-v1/latest/config/maintenance.json",
+  "contributors": "/games/WindRose-Valkream-v1/latest/config/contributors.json",
+  "mods": "/games/WindRose-Valkream-v1/latest/config/mods.json"
+}

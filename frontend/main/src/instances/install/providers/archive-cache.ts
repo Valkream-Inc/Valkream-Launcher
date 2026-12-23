@@ -12,7 +12,7 @@ import fs from "fs";
 export class ArchiveCache {
   private readonly files = new Map<string, string>();
 
-  /** `uses` : nombre d'entrées à traiter par lien d'archive (pour supprimer après la dernière). */
+  /** `uses` : nombre d'extractions à faire par lien d'archive (pour supprimer après la dernière). */
   constructor(private readonly uses: ReadonlyMap<string, number> = new Map()) {}
 
   get(link: string): string | undefined {

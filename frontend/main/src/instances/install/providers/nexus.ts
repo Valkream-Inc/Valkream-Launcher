@@ -72,7 +72,9 @@ export const nexusDownloadLink = async (apiUrl: string, ref: NexusRef, apiKey: s
 };
 
 export const nexusProvider: Provider = async (context) => {
-  const { entry, entryDir, tempDir, io, name, signal, previousOwned, beforeCommit } = context;
+  const { entry, entryDir, tempDir, io, name, signal, beforeCommit } = context;
+  const previousOwnedByPath =
+    context.previousOwnedByPath ?? context.entryDirs.map(() => context.previousOwned);
 
   const list = await context.loadContent<string[]>();
   if (!Array.isArray(list)) throw new LocalizedError("err.modsListInvalid", { name });
@@ -115,7 +117,12 @@ export const nexusProvider: Provider = async (context) => {
   const owned = refs.map((ref) => ref.folder);
   for (const folder of owned) context.discard(resolveInside(entryDir, folder));
   context.commit(stage);
-  for (const folder of previousOwned.filter((item) => !owned.includes(item))) context.discard(resolveInside(entryDir, folder));
+  for (const [pathIndex, previous] of previousOwnedByPath.entries()) {
+    const targetDir = context.entryDirs[pathIndex] ?? entryDir;
+    for (const folder of previous.filter((item) => !owned.includes(item))) {
+      context.discard(resolveInside(targetDir, folder), pathIndex);
+    }
+  }
 
   const hash = createHash("sha256").update([...list].sort().join("\n")).digest("hex");
   return { hash: entry.hash ?? hash, owned };

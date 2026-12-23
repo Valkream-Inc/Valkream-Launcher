@@ -64,6 +64,15 @@ describe("groupEntriesByPath", () => {
       ["game/config", 1, false],
     ]);
   });
+
+  it("affiche une entrée multi-chemins dans chaque table de destination", () => {
+    const multi = { ...entry("multi", "game/client", "outdated"), installPaths: ["game/client", "game/server"] };
+    const tables = groupEntriesByPath([multi]);
+    assert.deepEqual(tables.map((table) => [table.path, table.entries[0].name, table.failing]), [
+      ["game/client", "multi", true],
+      ["game/server", "multi", true],
+    ]);
+  });
 });
 
 describe("overlappingPaths", () => {
@@ -73,6 +82,13 @@ describe("overlappingPaths", () => {
       [["game", "game/mods"], ["game", "game/cfg"]],
     );
     assert.deepEqual(overlappingPaths([entry("a", "game/mods", "up-to-date"), entry("b", "game/mods2", "up-to-date")]), []);
+    assert.deepEqual(
+      overlappingPaths([
+        { ...entry("a", "game", "up-to-date"), installPaths: ["game", "shared/mods"] },
+        entry("b", "shared/mods/extra", "up-to-date"),
+      ]),
+      [["shared/mods", "shared/mods/extra"]],
+    );
   });
 });
 

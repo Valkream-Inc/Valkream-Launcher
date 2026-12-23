@@ -81,14 +81,16 @@ const isFailing = (entry: EntryReport): boolean =>
 export const groupEntriesByPath = (entries: readonly EntryReport[]): PathTable[] => {
   const tables = new Map<string, PathTable>();
   for (const entry of entries) {
-    const key = entry.path.replace(/^\/+|\/+$/g, "");
-    let table = tables.get(key);
-    if (!table) {
-      table = { path: key, entries: [], failing: false };
-      tables.set(key, table);
+    const paths = new Set((entry.installPaths ?? [entry.path]).map((item) => item.replace(/^\/+|\/+$/g, "")));
+    for (const key of paths) {
+      let table = tables.get(key);
+      if (!table) {
+        table = { path: key, entries: [], failing: false };
+        tables.set(key, table);
+      }
+      table.entries.push(entry);
+      table.failing ||= isFailing(entry);
     }
-    table.entries.push(entry);
-    table.failing ||= isFailing(entry);
   }
   return [...tables.values()];
 };
@@ -99,7 +101,12 @@ export const groupEntriesByPath = (entries: readonly EntryReport[]): PathTable[]
  * une erreur, mais les `to_ignore` / `gameFolderToPreserve` doivent alors être précis.
  */
 export const overlappingPaths = (entries: readonly EntryReport[]): [string, string][] => {
-  const paths = [...new Set(entries.map((e) => e.path.replace(/^\/+|\/+$/g, "")))];
+  const paths = [
+    ...new Set(
+      entries.flatMap((entry) => entry.installPaths ?? [entry.path])
+        .map((item) => item.replace(/^\/+|\/+$/g, "")),
+    ),
+  ];
   const overlaps: [string, string][] = [];
   for (const a of paths) {
     for (const b of paths) {

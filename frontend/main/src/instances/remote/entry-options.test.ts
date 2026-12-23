@@ -11,8 +11,9 @@ describe("entry-options", () => {
     const read = new Set<string>();
     for (const match of source.matchAll(/\bentry\.([A-Za-z_]\w*)/g)) read.add(match[1]);
     for (const match of source.matchAll(/\bentry\["([\w-]+)"\]/g)) read.add(match[1]);
-    // `path` est injecté depuis la config main ; `key` de boucle `entry[key]` est couvert par les listes ci-dessous
+    // `path` et `installPaths` sont injectés depuis la config main ; `key` de boucle `entry[key]` est couvert ci-dessous
     read.delete("path");
+    read.delete("installPaths");
     for (const key of ["gameFolderToRemove", "to_ignore"]) read.add(key);
     const missing = [...read].filter((key) => !KNOWN_OPTION_KEYS.has(key));
     assert.deepEqual(missing, []);

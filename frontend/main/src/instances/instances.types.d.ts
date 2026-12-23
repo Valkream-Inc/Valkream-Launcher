@@ -22,13 +22,13 @@ export interface InstanceMainConfig {
   /** Lien vers `games/<id>/index.config.json` (`/chemin` relatif au serveur de fichiers, ou URL). */
   indexUrl: string;
   /**
-   * Dossier d'installation de chaque entrée du `latest.yml`, par NOM d'entrée, relatif à
+   * Dossier(s) d'installation de chaque entrée du `latest.yml`, par NOM d'entrée, relatif à
    * la racine de l'instance. Le remote ne choisit jamais où le launcher écrit : une entrée
    * absente d'ici est refusée. Une valeur peut être déclinée par plateforme
-   * (`{ win32: "game", default: "game-linux" }`) ; sans valeur pour la plateforme,
-   * l'entrée n'est pas proposée.
+   * (`{ win32: "game", default: "game-linux" }`) ou être un tableau de chemins pour déployer
+   * le même contenu dans plusieurs dossiers ; sans valeur pour la plateforme, l'entrée n'est pas proposée.
    */
-  entryPaths: Record<string, RawOption<string>>;
+  entryPaths: Record<string, RawOption<string | string[]>>;
   /** Exécutable du jeu, relatif à la racine de l'instance. */
   executable?: Partial<Record<GamePlatform, string>>;
   /**

@@ -6,7 +6,7 @@ Une **instance** = un jeu (ou une variante d'un jeu) décrit par trois couches r
 
 | Couche | Fichier | Décide |
 | --- | --- | --- |
-| Main | `frontend/main/src/instances/instances.config.ts` | serveur de jeu, lien de l'`index.config.json` du jeu (`indexUrl`), **dossier d'installation de chaque entrée** (`entryPaths`, par nom d'entrée, déclinable par plateforme), exécutable, Steam |
+| Main | `frontend/main/src/instances/instances.config.ts` | serveur de jeu, lien de l'`index.config.json` du jeu (`indexUrl`), **dossier(s) d'installation de chaque entrée** (`entryPaths`, par nom d'entrée, déclinable par plateforme), exécutable, Steam |
 | Render | `frontend/renderer/src/instances/instances.config.tsx` | nom, images, **fonds** (image, vidéo, audio, modèle 3D + scène), textes, liens, réglages (`customGamesSettings`, niveaux normal / special / danger), tableaux Debug |
 | Remote | `backend/public/games/<id>/` | `index.config.json` (plateformes, **liens des latest stable / beta**, événement, maintenance, mods, contributeurs — chacun unique ou par canal, voir [configs.md](configs.md#5-les-canaux-stable-beta-alpha)) et `latest.yml` / `latest.beta.yml` (versions, sources, hash) |
 
@@ -194,6 +194,7 @@ Quand une entrée est mise à jour (version ou hash différent, même dossier), 
   - Une chaîne qui commence par `/` est donc un lien : `path` et `folder_in_zip` s'écrivent sans `/` initial.
   - Exceptions : `content` (archive, manifeste, liste), `hash-folder` et `api-url` sont déjà des liens vers ce que le provider télécharge : seule leur plateforme est choisie.
   - Une entrée dont `path`, `type` ou `content` n'a pas de valeur pour la plateforme (ni `default`) n'est pas proposée dessus (aucune erreur).
+- `entryPaths` dans la config main accepte une chaîne ou une liste de chemins relatifs sûrs. Une liste installe la même entrée dans chaque destination. `folder_in_zip` peut aussi être une liste : chaque valeur sélectionne le sous-dossier de l'archive correspondant à la destination de même index, et les deux listes doivent avoir la même longueur. Sans liste `folder_in_zip`, le même contenu est copié partout.
 - Pipeline (`instances/remote/release-options.ts`) : latest.yml → choix de la plateforme → lecture des liens (mis en cache pour le hors ligne) → validation de l'entrée résolue → rapport / installation. Un lien illisible invalide l'entrée (`latest.<niveau>.<entrée>.<option> : lien illisible`), jamais le launcher.
 
 ## Conservation et exclusion (par entrée du latest.yml)
@@ -217,6 +218,16 @@ Il écrit `hash.json` + `hash/` et affiche le `hash` à reporter dans le `latest
 ### Archive `zip` (installation complète)
 
 Une entrée `hash_url` peut déclarer `zip: <lien>` : une archive de **tous** les fichiers du manifeste (mêmes chemins relatifs, `folder_in_zip` si ils sont dans un sous-dossier). Quand plus de la moitié des fichiers est à récupérer (première installation), le launcher télécharge l'archive en une fois (compressée) au lieu des fichiers un par un. Chaque fichier extrait est quand même vérifié par son hash ; un fichier absent de l'archive ou au mauvais hash est repris individuellement via `hash-folder`. Pour une simple mise à jour, l'archive n'est pas utilisée. Exemple : `cd <dossier-source> && zip -r ../all.zip . -x 'logs/*'`, puis `zip: /games/<id>/latest/all.zip`.
+
+`entryPaths` peut déclarer plusieurs destinations pour la même entrée ; le manifeste est alors vérifié et installé dans chacune. Une liste `folder_in_zip` associe un dossier de l'archive à chaque destination, dans l'ordre :
+
+```ts
+entryPaths: { valheim: ["game/client", "game/server"] }
+```
+
+```yaml
+folder_in_zip: [client, server]
+```
 
 ### Cache des hash
 

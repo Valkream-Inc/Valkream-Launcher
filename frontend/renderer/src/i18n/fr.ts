@@ -206,6 +206,16 @@ const fr: Messages = {
       titleInvalid: "Clé API Nexus Mods refusée",
       notify: "Saisissez votre clé API Nexus Mods pour continuer l'installation.",
     },
+    curseforgeKey: {
+      why: "La clé API CurseForge est nécessaire pour installer des fichiers ou des modpacks CurseForge.",
+      label: "Clé API CurseForge",
+      save: "Enregistrer",
+      saved: "Clé CurseForge enregistrée",
+      cleared: "Clé CurseForge effacée",
+      stateSet: "Clé enregistrée.",
+      stateMissing: "Aucune clé enregistrée : les fichiers CurseForge ne pourront pas être installés.",
+      privacy: "La clé reste sur votre ordinateur et n'est envoyée qu'à l'API officielle CurseForge.",
+    },
     gamesRoot: {
       progress:
         "Déplacement : {{done}} / {{total}} ({{percent}} %). Ne lancez pas de jeu avant la fin.",
@@ -288,6 +298,7 @@ const fr: Messages = {
   },
   games: {
     offline: "Serveur injoignable : dernières informations connues affichées. Les mises à jour reprendront au retour de la connexion.",
+    installed: "Installé",
     deprecated: {
       title: "Installations qui ne sont plus proposées",
       label: "OBSOLÈTE",

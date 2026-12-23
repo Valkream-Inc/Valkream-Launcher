@@ -37,6 +37,7 @@ const electronAPI: ElectronAPI = {
 
   // jeux : une seule API pour toutes les instances
   getInstances: () => ipcRenderer.invoke("instances:list"),
+  getInstalledInstances: () => ipcRenderer.invoke("instances:installed"),
   getInstanceInfos: (id, channel) => ipcRenderer.invoke("instances:infos", id, channel),
   getInstanceStatus: (id, channel) =>
     ipcRenderer.invoke("instances:status", id, channel),

@@ -68,6 +68,8 @@ export interface ElectronAPI {
 
   // jeux : une seule API pour toutes les instances (`id` = Valheim-Valkream-v2, SevenDtoD-Valkream-v2…)
   getInstances(): Promise<InstanceSummary[]>;
+  /** Installations présentes sur le disque, disponibles même si le catalogue distant est inaccessible. */
+  getInstalledInstances(): Promise<{ id: string; channel: Channel }[]>;
   /** Serveur de jeu, événement et maintenance. */
   getInstanceInfos(id: InstanceId, channel?: Channel): Promise<InstanceInfos>;
   /** Statut d'accueil : installé ? à jour ? jouable ? */

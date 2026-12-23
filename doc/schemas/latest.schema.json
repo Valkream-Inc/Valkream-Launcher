@@ -43,6 +43,7 @@
                   "steam_library",
                   "depot_steam",
                   "nexus_modpack_url",
+                  "curseforge_modpack_url",
                   "empty"
                 ]
               },
@@ -110,7 +111,13 @@
             "description": "Archive complète (hash_url)"
           },
           "folder_in_zip": {
-            "type": "string"
+            "oneOf": [
+              { "type": "string" },
+              {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            ]
           },
           "buildid": {
             "type": [
@@ -251,6 +258,7 @@
                   "steam_library",
                   "depot_steam",
                   "nexus_modpack_url",
+                  "curseforge_modpack_url",
                   "empty"
                 ]
               },
@@ -318,7 +326,13 @@
             "description": "Archive complète (hash_url)"
           },
           "folder_in_zip": {
-            "type": "string"
+            "oneOf": [
+              { "type": "string" },
+              {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            ]
           },
           "buildid": {
             "type": [

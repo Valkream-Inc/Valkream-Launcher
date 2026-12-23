@@ -32,6 +32,7 @@ import ButtonDebug from "../settings-list/global/button-debug";
 import ButtonOpenAppData from "../settings-list/global/button-open-appdata";
 import ButtonUninstallGlobal from "../settings-list/global/button-uninstall-global";
 import GamesRootSetting from "../settings-list/global/games-root-setting";
+import CurseForgeKeySetting from "../settings-list/global/curseforge-key-setting";
 import NexusKeySetting from "../settings-list/global/nexus-key-setting";
 import SelectDownloadLimit from "../settings-list/global/select-download-limit";
 import SelectLanguage from "../settings-list/global/select-language";
@@ -290,7 +291,8 @@ export default function InstanceSettings({
         <SelectLanguage />
         <SelectLauncherTheme />
         <SelectLauncherBackgroundType />
-        {isAdminActive && <NexusKeySetting />}
+        <NexusKeySetting />
+        <CurseForgeKeySetting />
       </SettingsTab>
 
       <SettingsTab id="game" activeTab={activeTab}>

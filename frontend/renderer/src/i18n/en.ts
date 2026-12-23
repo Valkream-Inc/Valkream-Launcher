@@ -203,6 +203,16 @@ const en: Messages = {
       titleInvalid: "Nexus Mods API key rejected",
       notify: "Enter your Nexus Mods API key to continue the installation.",
     },
+    curseforgeKey: {
+      why: "A CurseForge API key is required to install CurseForge files or modpacks.",
+      label: "CurseForge API key",
+      save: "Save",
+      saved: "CurseForge key saved",
+      cleared: "CurseForge key cleared",
+      stateSet: "Key saved.",
+      stateMissing: "No key saved: CurseForge files cannot be installed.",
+      privacy: "The key stays on your computer and is sent only to the official CurseForge API.",
+    },
     gamesRoot: {
       progress:
         "Moving: {{done}} / {{total}} ({{percent}}%). Do not launch a game until it is finished.",
@@ -285,6 +295,7 @@ const en: Messages = {
   },
   games: {
     offline: "Server unreachable: showing the last known information. Updates will resume when the connection is back.",
+    installed: "Installed",
     deprecated: {
       title: "Installations no longer offered",
       label: "DEPRECATED",

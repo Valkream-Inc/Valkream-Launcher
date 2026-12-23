@@ -74,6 +74,8 @@ export interface ProviderContext {
   entry: ReleaseEntry;
   /** Dossier de l'entrée (`installDir/path`), déjà validé par la liste blanche. */
   entryDir: string;
+  /** Tous les dossiers cibles de l'entrée, avec `entryDir` en premier. */
+  entryDirs: string[];
   /** Dossier temporaire de cette synchronisation. */
   tempDir: string;
   plan: UpdatePlan;
@@ -84,6 +86,8 @@ export interface ProviderContext {
   hashes: HashCache;
   /** Dossiers possédés enregistrés lors de la précédente installation de l'entrée. */
   previousOwned: string[];
+  /** Dossiers possédés par destination, dans l'ordre de `entryDirs`. */
+  previousOwnedByPath: string[][];
   signal?: AbortSignal;
   /** Octets libres du disque de l'installation (`undefined` : inconnu, aucune vérification). */
   freeSpace?: (directory: string) => number | undefined;
@@ -96,6 +100,8 @@ export interface ProviderContext {
   steam: () => Promise<SteamGame | null>;
   /** Clé API Nexus Mods du joueur (réglage local ; chaîne vide si absente). Jamais journalisée. */
   nexusApiKey: () => Promise<string>;
+  /** Clé API CurseForge du joueur (réglage local ; chaîne vide si absente). Jamais journalisée. */
+  curseforgeApiKey: () => Promise<string>;
   /** Archives déjà téléchargées pendant cette synchronisation (partagées entre entrées). */
   archives: ArchiveCache;
   /** Document JSON du `content` (lien, donnée inline ou `local:<entrée>/<fichier>`), `key` appliquée. */
@@ -105,10 +111,17 @@ export interface ProviderContext {
    * retire les dossiers `gameFolderToRemove`. Jusque-là, l'installation n'est pas touchée.
    */
   beforeCommit: () => void;
-  /** Bascule le dossier de préparation dans `entryDir` en gardant de quoi revenir en arrière (voir `rollback.ts`). */
-  commit: (stage: string, onFile?: (relative: string, destination: string) => void) => void;
-  /** Retire un fichier ou dossier de l'entrée en le gardant de côté (retour en arrière) ; chemin absolu dans `entryDir`. */
-  discard: (target: string) => void;
+  /** Bascule le stage dans toutes les destinations, ou seulement `targetIndex`, avec filtre optionnel par destination. */
+  commit: (
+    stage: string,
+    options?: {
+      targetIndex?: number;
+      accept?: (relative: string, targetIndex: number) => boolean;
+      onFile?: (relative: string, destination: string) => void;
+    },
+  ) => void;
+  /** Retire un fichier ou dossier, dans toutes les destinations ou uniquement `targetIndex`. */
+  discard: (target: string, targetIndex?: number) => void;
   report: (step: "download" | "extract" | "verify", message: string, transfer?: TransferProgress) => void;
 }
 

@@ -16,7 +16,19 @@ Un jeu (une **instance**) est décrit par une clé commune, son `id` (ex : `Valh
 | 5 | `backend/public/games/<id>/config/*.json` | admin | immédiat (serveur) | événement, maintenance, liste des mods, contributeurs (affichage) |
 
 Règle d'or : **le serveur ne décide jamais où le launcher écrit sur le disque.** Les chemins sont dans le fichier 1
-(`entryPaths`) ; mettre `path` dans un `latest.yml` est refusé. Une entrée du `latest.yml` sans dossier dans `entryPaths` (pour la plateforme), sans `type`, ou sans `content` (hors type `empty`) est **ignorée** : elle n'est ni installée ni signalée comme erreur. Un serveur compromis ne peut donc pas écrire n'importe où.
+(`entryPaths`) ; mettre `path` dans un `latest.yml` est refusé. `entryPaths` accepte un chemin ou un tableau de chemins :
+une entrée est alors installée dans tous ces dossiers. Une entrée du `latest.yml` sans dossier dans `entryPaths` (pour
+la plateforme), sans `type`, ou sans `content` (hors type `empty`) est **ignorée** : elle n'est ni installée ni signalée
+comme erreur. Un serveur compromis ne peut donc pas écrire n'importe où.
+
+```ts
+entryPaths: {
+  valheim: ["game/client", "game/server"],
+}
+```
+
+Par défaut, le même contenu est extrait dans chaque dossier. Pour prendre un sous-dossier différent de la même archive
+pour chaque destination, déclarez une liste `folder_in_zip` de même longueur, dans le même ordre.
 
 ```
 joueur ouvre le launcher
@@ -77,7 +89,7 @@ correspondent plus au `hash`. **Si tu changes `content` sans changer `version`, 
 | `type` | provider d'installation | `zip_url` |
 | `content` | quoi télécharger : lien, liste ou manifeste | `https://…` |
 | `hash` | sha256 du manifeste (types à hash) ou de l'archive `.zip` (`zip_url`) | manifeste : `yarn build:manifest` ; zip : `sha256sum fichier.zip` |
-| `folder_in_zip` | sous-dossier de l'archive à extraire (sans `/` initial) | `config` |
+| `folder_in_zip` | sous-dossier de l'archive à extraire (sans `/` initial), ou une liste par destination | `config` ou `[client, server]` |
 | `gameFolderToRemove` | supprimés avant la mise à jour | `[BepInEx/cache]` |
 | `gameFolderToPreserve` | gardés à la mise à jour (config du joueur) | `[fichier.cfg]` ou `{ path, from: ">=1.2.0" }` |
 | `to_ignore` | motifs ignorés par le hash et le nettoyage (logs, caches) | `[logs/**]` |

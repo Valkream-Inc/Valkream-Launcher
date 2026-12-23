@@ -13,24 +13,16 @@ import VideoBackground from "./video-background/video-background";
 const GltfBackground = lazy(() => import("./gltf-background/gltf-background"));
 
 import { useBackground } from "../../context/background.context";
-import { useInfos } from "../../context/infos.context";
 
 function Background() {
   const { backgroundType } = useBackground();
-  const { isLoading } = useInfos();
 
   return (
     <>
-      {/* afficher l'image pendant le chargement*/}
-      {isLoading && <ImgBackground />}
-
-      {/* Cas général */}
-      {!isLoading && (
-        <VideoBackground
-          style={{ display: backgroundType === "video" ? "block" : "none" }}
-        />
-      )}
-      {backgroundType === "image" && <ImgBackground />}
+      <ImgBackground />
+      <VideoBackground
+        style={{ display: backgroundType === "video" ? "block" : "none" }}
+      />
       {backgroundType === "3d" && (
         <Suspense fallback={null}>
           <GltfBackground />

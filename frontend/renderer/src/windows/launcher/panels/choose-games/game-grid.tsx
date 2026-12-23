@@ -61,7 +61,13 @@ export default function GameGrid({ games, onSelect }: Props) {
                   >
                     {game.name}
                   </Typography>
-                  {game.channel !== "stable" && (
+                  {game.installed ? (
+                    <Chip
+                      size="small"
+                      label={t("games.installed")}
+                      color="success"
+                    />
+                  ) : game.channel !== "stable" && (
                     <Chip
                       size="small"
                       label={t(`channel.${game.channel}`)}

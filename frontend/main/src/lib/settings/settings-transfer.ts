@@ -12,7 +12,7 @@ import { isObject } from "../format/guards.js";
 
 const FORMAT = "valkream-launcher-settings";
 /** Réglages jamais écrits dans un export. */
-const SECRET_KEYS: readonly SettingKey[] = ["nexusApiKey"];
+const SECRET_KEYS: readonly SettingKey[] = ["nexusApiKey", "curseforgeApiKey"];
 
 export const buildSettingsExport = (settings: Settings): string => {
   const exported = Object.fromEntries(Object.entries(settings).filter(([key]) => !SECRET_KEYS.includes(key as SettingKey)));

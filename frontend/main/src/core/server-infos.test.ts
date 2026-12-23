@@ -6,7 +6,30 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { playerNames } from "./server-infos.js";
+import { playerNames, registerWindroseGame } from "./server-infos.js";
+
+describe("registerWindroseGame", () => {
+  it("adds Windrose to GameDig with its Valve protocol and query-port offset", () => {
+    const games: Record<string, unknown> = {};
+    registerWindroseGame(games);
+    assert.deepEqual(games.windrose, {
+      name: "Windrose",
+      release_year: 2024,
+      options: {
+        port: 7777,
+        port_query_offset: 1,
+        protocol: "valve",
+      },
+    });
+  });
+
+  it("does not replace a game definition already provided by GameDig", () => {
+    const existing = { name: "official Windrose" };
+    const games: Record<string, unknown> = { windrose: existing };
+    registerWindroseGame(games);
+    assert.equal(games.windrose, existing);
+  });
+});
 
 describe("playerNames", () => {
   it("nettoie, dédoublonne et trie les pseudos ; ignore les entrées sans nom", () => {

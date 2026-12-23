@@ -4,6 +4,8 @@
     "esbenp.prettier-vscode",
     "bradlc.vscode-tailwindcss",
     "usernamehw.errorlens",
-    "redhat.vscode-yaml"
+    "redhat.vscode-yaml",
+    "pkief.material-icon-theme",
+    "cesium.gltf-vscode"
   ]
 }

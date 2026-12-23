@@ -101,6 +101,41 @@ describe("dossier d'installation (config main)", () => {
     assert.deepEqual(win.errors, []);
   });
 
+  it("injecte toutes les destinations, y compris une liste propre à la plateforme", async () => {
+    const paths = {
+      multi: { win32: ["game/client", "game/server"], default: "game" },
+    };
+    const { release, errors } = await flattenRelease(
+      { version: "1.0.0", "game-details": { multi: entry } },
+      "win32",
+      resolver,
+      paths,
+    );
+    assert.deepEqual(errors, []);
+    assert.equal(release["game-details"]!.multi.path, "game/client");
+    assert.deepEqual(release["game-details"]!.multi.installPaths, ["game/client", "game/server"]);
+
+    const fallback = await flattenRelease(
+      { version: "1.0.0", "game-details": { multi: entry } },
+      "linux",
+      resolver,
+      paths,
+    );
+    assert.equal(fallback.release["game-details"]!.multi.path, "game");
+    assert.equal(fallback.release["game-details"]!.multi.installPaths, undefined);
+  });
+
+  it("refuse des destinations identiques ou imbriquées", async () => {
+    const { release, errors } = await flattenRelease(
+      { version: "1.0.0", "game-details": { multi: entry } },
+      "win32",
+      resolver,
+      { multi: ["game", "game/client"] },
+    );
+    assert.deepEqual(release["game-details"], {});
+    assert.match(errors.join("\n"), /destinations identiques ou imbriquées interdites/);
+  });
+
   it("pas de dossier main pour la plateforme : entrée non proposée", async () => {
     const raw = { version: "1.0.0", "game-details": { nolinux: entry, all: entry } };
     const linux = await run(raw, "linux");

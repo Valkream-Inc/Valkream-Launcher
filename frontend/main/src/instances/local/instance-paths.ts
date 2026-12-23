@@ -6,7 +6,7 @@
  * Module pur côté Electron (le chemin racine est injecté).
  */
 
-import type { Channel, GamePlatform } from "@shared/types";
+import type { Channel, GamePlatform, ReleaseEntry } from "@shared/types";
 
 import type { InstanceMainConfig } from "../instances.types.js";
 import { instanceRootPath, resolveInside } from "../../lib/fs/paths.js";
@@ -38,4 +38,15 @@ export const installLocations = (
  */
 export const entryDirectory = (installDir: string, entryPath: string): string =>
   resolveInside(installDir, entryPath);
+
+/** Destinations d'une entrée, avec `path` comme compatibilité et destination principale. */
+export const installPathsForEntry = (
+  entry: Pick<ReleaseEntry, "path" | "installPaths">,
+): string[] => entry.installPaths ?? [entry.path];
+
+/** Dossiers absolus d'une entrée après vérification qu'ils restent dans l'installation. */
+export const entryDirectoriesForEntry = (
+  installDir: string,
+  entry: Pick<ReleaseEntry, "path" | "installPaths">,
+): string[] => installPathsForEntry(entry).map((entryPath) => entryDirectory(installDir, entryPath));
 

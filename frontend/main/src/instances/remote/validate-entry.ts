@@ -19,6 +19,7 @@ export const ENTRY_TYPES = [
   "steam_library",
   "depot_steam",
   "nexus_modpack_url",
+  "curseforge_modpack_url",
   "empty",
 ];
 
@@ -29,8 +30,10 @@ const isSteamType = (type: string): boolean => type === "steam_library" || type 
 
 const NEXUS_REFERENCE = /^[a-z0-9_]+-\d+-\d+$/; // jeu-idMod-idFichier
 const THUNDERSTORE_DEPENDENCY = /^[^-\s]+-[^-\s]+-[^\s]+$/; // Auteur-Nom-Version
+const CURSEFORGE_REFERENCE = /^\d+-\d+$/; // projectId-fileId
 
-const isModpackType = (type: string): boolean => type === "thunderstore_modpack_url" || type === "nexus_modpack_url";
+const isModpackType = (type: string): boolean =>
+  type === "thunderstore_modpack_url" || type === "nexus_modpack_url" || type === "curseforge_modpack_url";
 
 const checkContentValue = (
   type: string,
@@ -39,7 +42,7 @@ const checkContentValue = (
 ): string[] => {
   if (typeof content === "string" && isLocalContent(content)) {
     if (!isHashType(type) && !isModpackType(type)) {
-      return [`${where} : local: réservé à hash_url, steam_library, depot_steam, thunderstore_modpack_url et nexus_modpack_url`];
+      return [`${where} : local: réservé aux manifestes de hash, aux providers Steam et aux modpacks`];
     }
     return parseLocalContent(content) ? [] : [`${where} : local:<entrée>/<fichier> attendu (chemin relatif sûr) : ${content}`];
   }
@@ -57,14 +60,35 @@ const checkContentValue = (
   if (Array.isArray(content)) {
     if (isHashType(type)) return [`${where} : lien ou manifeste {chemin: sha256} attendu`];
     const nexus = type === "nexus_modpack_url";
+    const curseforge = type === "curseforge_modpack_url";
     return content.flatMap((item, index) =>
-      typeof item === "string" && (nexus ? NEXUS_REFERENCE : THUNDERSTORE_DEPENDENCY).test(item)
+      typeof item === "string" &&
+      (nexus ? NEXUS_REFERENCE : curseforge ? CURSEFORGE_REFERENCE : THUNDERSTORE_DEPENDENCY).test(item)
         ? []
-        : [`${where}[${index}] : ${nexus ? "« jeu-idMod-idFichier » (ex : valheim-1234-5678)" : "« Auteur-Nom-Version »"} attendu`],
+        : [`${where}[${index}] : ${nexus ? "« jeu-idMod-idFichier » (ex : valheim-1234-5678)" : curseforge ? "« projectId-fileId » (ex : 12345-67890)" : "« Auteur-Nom-Version »"} attendu`],
     );
   }
 
   if (isObject(content)) {
+    if (type === "curseforge_modpack_url") {
+      if (!Array.isArray(content.files)) return [`${where}.files : liste CurseForge attendue`];
+      const errors = content.files.flatMap((item, index) => {
+        if (!isObject(item)) {
+          return typeof item === "string" && CURSEFORGE_REFERENCE.test(item)
+            ? []
+            : [`${where}.files[${index}] : projectID et fileID numériques attendus`];
+        }
+        const projectId = item.projectID ?? item.projectId;
+        const fileId = item.fileID ?? item.fileId;
+        return /^\d+$/.test(String(projectId ?? "")) && /^\d+$/.test(String(fileId ?? ""))
+          ? []
+          : [`${where}.files[${index}] : projectID et fileID numériques attendus`];
+      });
+      if (content.overrides !== undefined && (typeof content.overrides !== "string" || !isSafeRelativePath(content.overrides))) {
+        errors.push(`${where}.overrides : chemin relatif sûr attendu`);
+      }
+      return errors;
+    }
     if (!isHashType(type)) return [`${where} : lien ou liste attendu`];
     return Object.entries(content).flatMap(([filePath, hash]) => [
       ...(isSafeRelativePath(filePath) ? [] : [`${where}.${filePath} : chemin invalide`]),
@@ -85,6 +109,14 @@ const checkPathList = (value: unknown, where: string): string[] => {
       : [`${where}[${index}] : chemin relatif sûr attendu (sans « .. », ni lecteur)`],
   );
 };
+
+const normalizedPath = (value: string): string =>
+  value
+    .replace(/\\/g, "/")
+    .split("/")
+    .filter((segment) => segment !== "" && segment !== ".")
+    .join("/")
+    .toLowerCase();
 
 const checkPreserveList = (value: unknown, where: string): string[] => {
   if (!Array.isArray(value)) return [`${where} : tableau attendu`];
@@ -126,8 +158,30 @@ export const checkEntry = (entry: unknown, where: string): string[] => {
   // Injecté depuis la config main (entryPaths) par `flattenRelease`.
   if (entry.path === undefined) {
     errors.push(`${where}.path : aucun dossier d'installation dans la config main (entryPaths) pour cette entrée`);
-  } else if (!isNonEmptyString(entry.path) || !isSafeRelativePath(entry.path)) {
+  } else if (!isNonEmptyString(entry.path) || !isSafeRelativePath(entry.path) || normalizedPath(entry.path) === "") {
     errors.push(`${where}.path : chemin relatif sûr requis (sans « .. », ni lecteur)`);
+  }
+  if (entry.installPaths !== undefined) {
+    const paths = entry.installPaths;
+    if (!Array.isArray(paths) || paths.length < 2) {
+      errors.push(`${where}.installPaths : au moins deux chemins attendus`);
+    } else {
+      errors.push(...checkPathList(paths, `${where}.installPaths`));
+      if (paths[0] !== entry.path) errors.push(`${where}.installPaths[0] : doit correspondre à path`);
+      const normalized = paths
+        .filter((item): item is string => typeof item === "string")
+        .map(normalizedPath);
+      if (
+        normalized.some((item) => item === "") ||
+        normalized.some((item, index) =>
+          normalized.some((other, otherIndex) =>
+            index !== otherIndex && (item === other || item.startsWith(`${other}/`) || other.startsWith(`${item}/`)),
+          ),
+        )
+      ) {
+        errors.push(`${where}.installPaths : destinations identiques ou imbriquées interdites`);
+      }
+    }
   }
 
   const type = typeof entry.type === "string" ? entry.type : "";
@@ -190,7 +244,7 @@ export const checkEntry = (entry: unknown, where: string): string[] => {
 
   if (entry.key !== undefined && !isDataLink(entry.key)) {
     if (!isHashType(type) && !isModpackType(type)) {
-      errors.push(`${where}.key : réservé à hash_url, steam_library, depot_steam, thunderstore_modpack_url et nexus_modpack_url`);
+      errors.push(`${where}.key : réservé aux manifestes de hash, aux providers Steam et aux modpacks`);
     } else if (typeof entry.key !== "string" || !isValidKey(entry.key)) {
       errors.push(`${where}.key : chemin pointé attendu (ex : dependencies.mods, ou « . »)`);
     }
@@ -204,8 +258,16 @@ export const checkEntry = (entry: unknown, where: string): string[] => {
   if (entry.folder_in_zip !== undefined && !isDataLink(entry.folder_in_zip)) {
     if (type !== "zip_url" && type !== "hash_url") {
       errors.push(`${where}.folder_in_zip : réservé à zip_url et hash_url`);
-    } else if (typeof entry.folder_in_zip !== "string" || !isSafeRelativePath(entry.folder_in_zip)) {
-      errors.push(`${where}.folder_in_zip : chemin relatif sûr attendu`);
+    } else if (typeof entry.folder_in_zip === "string") {
+      if (!isSafeRelativePath(entry.folder_in_zip)) errors.push(`${where}.folder_in_zip : chemin relatif sûr attendu`);
+    } else if (Array.isArray(entry.folder_in_zip)) {
+      errors.push(...checkPathList(entry.folder_in_zip, `${where}.folder_in_zip`));
+      const pathCount = Array.isArray(entry.installPaths) ? entry.installPaths.length : 1;
+      if (entry.folder_in_zip.length !== pathCount) {
+        errors.push(`${where}.folder_in_zip : ${pathCount} valeur(s) attendue(s), une par destination`);
+      }
+    } else {
+      errors.push(`${where}.folder_in_zip : chemin relatif sûr ou liste de chemins attendue`);
     }
   }
 

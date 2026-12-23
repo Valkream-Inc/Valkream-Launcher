@@ -246,6 +246,18 @@ describe("validateReleaseConfig", () => {
     assert.match(errorsOf(validateReleaseConfig({ version: "0.0.0", "game-base": { v: bad } })), /zip : lien de l'archive attendu/);
   });
 
+  it("folder_in_zip en liste : une destination par chemin d'installation", () => {
+    const multi = {
+      ...validEntry(),
+      path: "game/client",
+      installPaths: ["game/client", "game/server"],
+      folder_in_zip: ["client", "server"],
+    };
+    assert.equal(errorsOf(validateReleaseConfig({ version: "0.0.0", "game-base": { v: multi } })), "");
+    const mismatch = { ...multi, folder_in_zip: ["client"] };
+    assert.match(errorsOf(validateReleaseConfig({ version: "0.0.0", "game-base": { v: mismatch } })), /folder_in_zip : 2 valeur\(s\) attendue\(s\)/);
+  });
+
   it("key : réservé à hash_url / thunderstore, chemin pointé valide", () => {
     const ok = { ...validEntry(), type: "hash_url", "hash-folder": "/h/", key: "dependencies.mods" };
     assert.doesNotMatch(errorsOf(validateReleaseConfig({ version: "0.0.0", "game-base": { v: ok } })), /key/);

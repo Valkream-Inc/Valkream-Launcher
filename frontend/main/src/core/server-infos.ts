@@ -12,6 +12,20 @@ import { httpGet } from "../lib/net/http.js";
 import type { ServerQueryConfig } from "../types/core.js";
 import { errorOnce, errorResolved } from "../lib/log-throttle.js";
 
+const WINDROSE_GAME: import("gamedig").GameDigGameConfig = {
+  name: "Windrose",
+  release_year: 2024,
+  options: {
+    port: 7777,
+    port_query_offset: 1,
+    protocol: "valve",
+  },
+};
+
+export const registerWindroseGame = (games: Record<string, unknown>): void => {
+  games.windrose ??= WINDROSE_GAME;
+};
+
 /** Durée pendant laquelle un « serveur joignable » est réutilisé. Un échec n'est JAMAIS mémorisé : la reconnexion est vue au tour suivant. */
 const REACHABLE_TTL_MS = 15_000;
 
@@ -67,7 +81,8 @@ class InfosManager {
   async getServerInfos(server: ServerQueryConfig): Promise<ServerInfos> {
     try {
       // Chargé à la demande : gamedig est lourd et n'est utile qu'à la première requête serveur
-      const { GameDig } = await import("gamedig");
+      const { GameDig, games } = await import("gamedig");
+      registerWindroseGame(games);
       const res = await GameDig.query(server);
 
       errorResolved(`server:${server.host}:${server.port}`);

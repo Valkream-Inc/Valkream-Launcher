@@ -17,28 +17,58 @@ import type { Provider } from "./types.js";
 import { LocalizedError } from "../../../lib/errors/localized-error.js";
 
 export const zipProvider: Provider = async (context) => {
-  const { entry, entryDir, tempDir, plan, platform, name, beforeCommit } = context;
+  const { entry, entryDirs, tempDir, plan, platform, name, beforeCommit } = context;
 
   const content = entry.content;
   if (typeof content !== "string") {
     throw new LocalizedError("err.zipLinkMissing", { name, platform });
   }
 
-  // Préparation dans un dossier dédié : l'installation n'est touchée qu'à la bascule.
-  const stage = path.join(tempDir, `${name}.stage`);
-  fs.rmSync(stage, { recursive: true, force: true });
-  await fetchArchive(
-    context,
-    content,
-    stage,
-    (relative) => shouldWriteFile(relative, plan, fs.existsSync(path.join(entryDir, relative))),
-    name,
-    typeof entry.hash === "string" ? entry.hash : undefined,
-  );
+  const folders = Array.isArray(entry.folder_in_zip) ? entry.folder_in_zip : undefined;
+  if (folders && folders.length !== entryDirs.length) {
+    throw new Error(`latest.game-details.${name}.folder_in_zip : une valeur par destination attendue`);
+  }
+  const stages: { directory: string; targetIndex?: number }[] = [];
+  const count = folders ? entryDirs.length : 1;
+  for (let index = 0; index < count; index++) {
+    const targetIndex = folders ? index : undefined;
+    const entryDir = targetIndex === undefined ? context.entryDir : entryDirs[targetIndex];
+    const stage = path.join(tempDir, folders ? `${name}.stage.${index}` : `${name}.stage`);
+    fs.rmSync(stage, { recursive: true, force: true });
+    await fetchArchive(
+      context,
+      content,
+      stage,
+      (relative) =>
+        folders
+          ? shouldWriteFile(relative, plan, fs.existsSync(path.join(entryDir, relative)))
+          : entryDirs.some((targetDir) =>
+              shouldWriteFile(relative, plan, fs.existsSync(path.join(targetDir, relative))),
+            ),
+      name,
+      typeof entry.hash === "string" ? entry.hash : undefined,
+      folders?.[index],
+    );
+    stages.push({ directory: stage, ...(targetIndex !== undefined ? { targetIndex } : {}) });
+  }
 
   beforeCommit();
-  fs.mkdirSync(entryDir, { recursive: true });
-  context.commit(stage);
+  for (const stage of stages) {
+    if (stage.targetIndex !== undefined) {
+      context.commit(stage.directory, { targetIndex: stage.targetIndex });
+    } else if (entryDirs.length > 1) {
+      context.commit(stage.directory, {
+        accept: (relative, targetIndex) =>
+          shouldWriteFile(
+            relative,
+            plan,
+            fs.existsSync(path.join(entryDirs[targetIndex], relative)),
+          ),
+      });
+    } else {
+      context.commit(stage.directory);
+    }
+  }
 
   return { hash: entry.hash };
 };

@@ -9,6 +9,7 @@ import {
   Box,
   Button,
   Chip,
+  CircularProgress,
   Grid,
   InputAdornment,
   TextField,
@@ -45,6 +46,8 @@ export default function ChooseGames() {
   const { t } = useTranslation();
   const { changeActualInstance, refreshChannel } = useGames();
   const [games, setGames] = useState<GameEntry[]>([]);
+  const [installedGames, setInstalledGames] = useState<GameEntry[]>([]);
+  const [loading, setLoading] = useState(true);
   // Au moins un jeu n'est décrit que par le cache : le serveur ne répond pas, ce sont les dernières infos connues
   const [offline, setOffline] = useState(false);
 
@@ -52,16 +55,30 @@ export default function ChooseGames() {
   // (stable, puis beta / alpha si le joueur les a activés), pour ne jamais recharger le jeu stable.
   // Relu toutes les 10 s et au retour sur la fenêtre : hors ligne au démarrage, la liste apparaît dès le retour du réseau
   useEffect(() => {
-    const load = () =>
-    Promise.all([
-      window.electron_API.getInstances(),
-      window.electron_API.getSettings("betaEnabled"),
-      window.electron_API.getSettings("oldEnabled"),
-    ])
-      .then(([summaries, testChannelsEnabled, oldEnabled]) => {
+    const load = async () => {
+      void window.electron_API.getInstalledInstances()
+        .then((installed) => {
+          setInstalledGames(
+            installed.flatMap(({ id, channel }) => {
+              const render = instancesRenderConfig.find((item) => item.id === id);
+              return render
+                ? [{ id, channel, name: render.name, icon: render.images.name, installed: true }]
+                : [];
+            }),
+          );
+        })
+        .catch(console.error);
+      try {
+        const [summaries, testChannelsEnabled, oldEnabled] = await Promise.all([
+          window.electron_API.getInstances(),
+          window.electron_API.getSettings("betaEnabled"),
+          window.electron_API.getSettings("oldEnabled"),
+        ]);
         const renderIds = instancesRenderConfig.map((item) => item.id);
         const selectable = summaries.filter((summary) => isSelectable(summary, renderIds));
-        setOffline(summaries.some((summary) => summary.indexSource === "cache"));
+        setOffline(summaries.some((summary) =>
+          summary.indexSource === "cache" || summary.availability === "unreachable",
+        ));
         // Aucun jeu en stable : on propose les beta d'office (sinon page vide)
         const tests = effectiveTestChannels(
           selectable.map((summary) => summary.channels),
@@ -79,9 +96,14 @@ export default function ChooseGames() {
               }));
             }),
         );
-      })
-      .catch(console.error);
-    load();
+      } catch (error) {
+        console.error(error);
+        setOffline(true);
+      } finally {
+        setLoading(false);
+      }
+    };
+    void load();
     const timer = setInterval(load, 10_000);
     window.addEventListener("focus", load);
     return () => {
@@ -171,9 +193,30 @@ export default function ChooseGames() {
       .map(({ game }) => game);
   }, [search, games]);
 
+  const visibleGames = useMemo(() => {
+    if (!offline && !loading) return filteredGames;
+    const known = new Set(filteredGames.map((game) => `${game.id}@${game.channel}`));
+    const deprecatedKeys = new Set(deprecated.map((item) => `${item.id}@${item.channel}`));
+    const local = installedGames.filter(
+      (game) =>
+        !known.has(`${game.id}@${game.channel}`) &&
+        !deprecatedKeys.has(`${game.id}@${game.channel}`),
+    );
+    if (!search.trim()) return [...filteredGames, ...local];
+    const query = normalize(search);
+    return [
+      ...filteredGames,
+      ...local.filter((game) =>
+        fuzzyMatch(query, normalize(`${game.name}${game.channel === "stable" ? "" : game.channel}`)) ||
+        fuzzyMatch(query, normalize(game.id),
+        ),
+      ),
+    ];
+  }, [deprecated, filteredGames, installedGames, loading, offline, search]);
+
   // Les anciennes versions archivées (canal `old`) sont présentées à part, sous les jeux actuels
-  const currentGames = useMemo(() => filteredGames.filter((game) => game.channel !== "old"), [filteredGames]);
-  const archivedGames = useMemo(() => filteredGames.filter((game) => game.channel === "old"), [filteredGames]);
+  const currentGames = useMemo(() => visibleGames.filter((game) => game.channel !== "old"), [visibleGames]);
+  const archivedGames = useMemo(() => visibleGames.filter((game) => game.channel === "old"), [visibleGames]);
 
   const colors = searchColors(theme);
 
@@ -182,8 +225,9 @@ export default function ChooseGames() {
       <Box
         sx={{
           backgroundColor: backgroundColor(),
-          height: "100vh",
-          minWidth: "100vw",
+          height: "100dvh",
+          width: "100%",
+          minWidth: 0,
           display: "flex",
           flexDirection: "column",
           overflow: "hidden",
@@ -267,6 +311,12 @@ export default function ChooseGames() {
             pb: 9,
           }}
         >
+          {loading && (
+            <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 1, mb: 3 }}>
+              <CircularProgress size={20} />
+              <Typography sx={{ color: colors.text }}>{t("common.loading")}</Typography>
+            </Box>
+          )}
           {offline && (
             <Alert severity="warning" variant="outlined" sx={{ maxWidth: 520, mx: "auto", mb: 3, color: colors.text }}>
               {t("games.offline")}
@@ -322,7 +372,7 @@ export default function ChooseGames() {
             </Box>
           )}
 
-          {filteredGames.length === 0 && deprecated.length === 0 && (
+          {visibleGames.length === 0 && deprecated.length === 0 && !loading && (
             <Typography
               sx={{
                 textAlign: "center",

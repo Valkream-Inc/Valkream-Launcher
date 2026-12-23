@@ -189,7 +189,7 @@ yarn install
 yarn dev
 ```
 
-> En développement, l'extension **React DevTools** de ton Chrome / Edge / Brave est chargée automatiquement (sinon `REACT_DEVTOOLS_PATH`). Certains dossiers (`node_modules`…) sont masqués dans VS Code via `.vscode/settings.json`. Des tâches équivalentes aux commandes ci-dessous sont dans `Terminal > Exécuter la tâche...`, et un profil de debug Electron est fourni dans `.vscode/launch.json`.
+> En développement, React DevTools est détectée depuis Chrome / Edge / Brave / Opera ou Firefox (`.xpi` extrait dans les données dev du launcher ; certaines API Firefox peuvent rester incompatibles avec Electron). `REACT_DEVTOOLS_PATH` permet de choisir un dossier décompressé manuellement. Prettier formate à l'enregistrement. Dans VS Code, les tâches `Assets : vérifier tailles et budgets` et `Assets : optimiser (copies)` contrôlent les assets ou génèrent une copie optimisée séparée des sources.
 
 ### Mode développeur dans le launcher
 
