@@ -74,6 +74,11 @@ describe("validateRemoteIndex", () => {
     const index = { ...validIndex(), enabled: {}, event: { name: "e" }, mods: [{ name: "m" }] };
     assert.equal(validateRemoteIndex(index).ok, true);
   });
+
+  it("valide le booléen old de l'index", () => {
+    assert.equal(validateRemoteIndex({ ...validIndex(), old: true }).ok, true);
+    assert.match(errorsOf(validateRemoteIndex({ ...validIndex(), old: "true" })), /index\.old : booléen attendu/);
+  });
 });
 
 describe("maintenance de l'index", () => {

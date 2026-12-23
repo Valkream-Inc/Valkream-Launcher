@@ -74,6 +74,15 @@ describe("InstanceRegistry", () => {
     assert.deepEqual([linux.availability, linux.channels, linux.launchOnly], ["disabled", ["stable"], true]);
   });
 
+  it("une instance launch-only peut être classée dans les anciennes versions par l'index", async () => {
+    const { resolver } = fakeResolver({
+      "/games/steam/index.config.json": online(indexOf("steam", { enabled: { win32: true }, old: true })),
+    });
+    const [result] = await list(resolver, [config("steam", { launchOnly: true })]);
+
+    assert.deepEqual([result.availability, result.channels, result.launchOnly], ["enabled", ["old"], true]);
+  });
+
   it("un index qui porte l'id d'un autre jeu est invalide", async () => {
     const { resolver } = fakeResolver({
       "/games/a/index.config.json": online(indexOf("autre", { enabled: { win32: true } })),

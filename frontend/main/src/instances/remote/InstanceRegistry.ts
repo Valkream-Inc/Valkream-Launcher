@@ -46,7 +46,7 @@ export class InstanceRegistry {
         }
 
         const { index } = load;
-        const channels: Channel[] = launchOnly ? ["stable"] : [];
+        const channels: Channel[] = launchOnly ? [index.old === true ? "old" : "stable"] : [];
         if (!launchOnly) {
           for (const channel of ["stable", "beta", "alpha", "old"] as const) {
             if (isFetchableLink(index.channels?.[channel])) channels.push(channel);

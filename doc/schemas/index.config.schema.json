@@ -48,6 +48,10 @@
       },
       "description": "Liens vers les latest*.yml de chaque canal : un canal absent n'est pas proposé."
     },
+    "old": {
+      "type": "boolean",
+      "description": "Pour une instance launchOnly, affiche le jeu dans la section des anciennes versions sans latest.old.yml."
+    },
     "requiredSpaceMb": {
       "type": "number",
       "minimum": 0,

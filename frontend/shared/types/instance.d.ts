@@ -77,6 +77,8 @@ export interface RemoteIndex {
   enabled: Partial<Record<GamePlatform, boolean>>;
   /** Liens vers les `latest*.yml` de chaque canal (un canal absent n'est pas proposé). */
   channels?: Partial<Record<Channel, string>>;
+  /** Pour une instance `launchOnly`, affiche le jeu dans la section des anciennes versions, sans release `old`. */
+  old?: boolean;
   /** Espace libre minimal (Mo) exigé avant une première installation du jeu. */
   requiredSpaceMb?: number;
   event?: PerChannel<LinkOrData<GameEvent>>;

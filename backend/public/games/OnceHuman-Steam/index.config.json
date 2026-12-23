@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "OnceHuman-Steam",
+  "old": false,
   "enabled": {
     "win32": true
   }

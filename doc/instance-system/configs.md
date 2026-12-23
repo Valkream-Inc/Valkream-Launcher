@@ -181,6 +181,7 @@ Sinon                                        → zip_url
 - Chaque canal a **sa propre installation** sur le disque : tester la beta ne touche jamais le jeu stable.
 - `stable` est toujours proposé ; `beta` et `alpha` seulement si le joueur active « Afficher les canaux de test ».
 - `old` (anciennes versions archivées) est présenté à part, sous les jeux actuels, et affiché par défaut ; le joueur peut le masquer (« Afficher les anciennes versions », onglet Launcher). Il ne dépend pas des canaux de test.
+- Pour un jeu `launchOnly` sans `latest.yml`, `"old": true` à la racine de `index.config.json` le classe dans cette section ; `false` ou absent le laisse parmi les jeux actuels. Ce booléen ne remplace pas `channels.old`, qui reste le lien vers un `latest.old.yml` pour les jeux gérés par Valkream.
 - Un canal absent d'`index.config.json` n'existe pas. Un jeu **sans `stable`** n'apparaît que si les tests sont activés.
 - Workflow type : modifier `latest.beta.yml` → tester → copier dans `latest.yml`.
 
