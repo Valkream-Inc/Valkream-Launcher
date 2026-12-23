@@ -1,6 +1,6 @@
 {
   "name": "Valkream-Launcher",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "type": "module",
   "description": "Launcher Multi-Gaming moddé pour Valkream (Valheim, 7 Days To Die, etc.)",
   "author": "Valkream Team",
@@ -27,6 +27,8 @@
     "build:main": "yarn clean:main && tsc -p main/tsconfig.json --sourceMap false",
     "build:electron": "tsx build-script.ts --obf=true",
     "check:build": "tsx scripts/check-build.ts",
+    "check:assets": "tsx scripts/check-assets.ts",
+    "optimize:assets": "tsx scripts/optimize-assets.ts",
     "check:runtime": "tsx scripts/check-runtime.ts",
     "clean:main": "node -e \"require('node:fs').rmSync('.tsbuild',{recursive:true,force:true})\""
   },
@@ -52,6 +54,7 @@
   "devDependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
+    "@gltf-transform/cli": "^4.5.1",
     "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.6.0",
     "@react-three/drei": "^10.7.9",
@@ -67,6 +70,7 @@
     "electron": "45.8.0",
     "electron-builder": "26.18.1",
     "esbuild": "^0.28.2",
+    "ffmpeg-static": "^5.3.0",
     "i18next": "^27.2.13",
     "javascript-obfuscator": "^5.12.1",
     "jimp": "^2.3.1",
@@ -78,6 +82,7 @@
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.3",
     "react-router-dom": "^7.18.8",
+    "sharp": "^0.35.6",
     "three": "^0.187.0",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",

@@ -138,6 +138,24 @@
       "group": "test",
       "presentation": { "panel": "shared", "reveal": "always", "clear": true }
     },
+    {
+      "label": "Assets : vérifier tailles et budgets",
+      "detail": "Contrôle manuel des PNG, vidéos, modèles GLB, textures et vertices",
+      "type": "shell",
+      "command": "yarn workspace Valkream-Launcher check:assets",
+      "problemMatcher": [],
+      "group": "test",
+      "presentation": { "panel": "shared", "reveal": "always", "clear": true }
+    },
+    {
+      "label": "Assets : optimiser (copies)",
+      "detail": "Génère une copie optimisée des PNG, vidéos et GLB dans frontend/renderer/assets-optimized",
+      "type": "shell",
+      "command": "yarn workspace Valkream-Launcher optimize:assets",
+      "problemMatcher": [],
+      "group": "test",
+      "presentation": { "panel": "shared", "reveal": "always", "clear": true }
+    },
 
     // ───────────────────────── Build ─────────────────────────
     {

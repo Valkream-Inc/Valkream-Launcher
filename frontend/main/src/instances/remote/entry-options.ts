@@ -13,7 +13,8 @@ import type { EntryOptionSpec } from "@shared/types";
 const ALL = ["*"];
 const STEAM = ["steam_library", "depot_steam"];
 const HASHED = ["hash_url", ...STEAM];
-const MODPACK = ["thunderstore_modpack_url", "nexus_modpack_url"];
+const MODPACK = ["thunderstore_modpack_url", "nexus_modpack_url", "curseforge_modpack_url"];
+const API_MODPACK = ["thunderstore_modpack_url", "nexus_modpack_url"];
 
 const spec = (key: string, kind: EntryOptionSpec["kind"], types: string[], extra: Partial<EntryOptionSpec> = {}): EntryOptionSpec => ({
   key,
@@ -28,16 +29,16 @@ const spec = (key: string, kind: EntryOptionSpec["kind"], types: string[], extra
 export const ENTRY_OPTIONS: EntryOptionSpec[] = [
   spec("version", "text", ALL, { requiredFor: ["*"] }),
   spec("type", "text", ALL, { requiredFor: ["*"] }),
-  spec("content", "text", ALL, { perPlatform: true, requiredFor: ["zip_url", "hash_url", "thunderstore_modpack_url", "nexus_modpack_url", "steam_library", "depot_steam"] }),
+  spec("content", "text", ALL, { perPlatform: true, requiredFor: ["zip_url", "hash_url", "thunderstore_modpack_url", "nexus_modpack_url", "curseforge_modpack_url", "steam_library", "depot_steam"] }),
   spec("hash", "text", ["zip_url", ...HASHED], { perPlatform: true }),
   spec("hash-folder", "text", HASHED, { perPlatform: true, requiredFor: ["hash_url"] }),
   spec("zip", "text", ["hash_url"], { perPlatform: true }),
-  spec("folder_in_zip", "text", ["zip_url", "hash_url"], { perPlatform: true }),
+  spec("folder_in_zip", "yaml", ["zip_url", "hash_url"], { perPlatform: true, example: "[client, server]" }),
   spec("key", "text", [...HASHED, ...MODPACK], { perPlatform: true }),
   spec("buildid", "text", STEAM, { perPlatform: true }),
   spec("steam-beta", "text", STEAM, { perPlatform: true }),
   spec("depot", "yaml", STEAM, { perPlatform: true, requiredFor: ["depot_steam"], example: '{ id: 892972, manifest: "0" }' }),
-  spec("api-url", "text", MODPACK, { perPlatform: true }),
+  spec("api-url", "text", API_MODPACK, { perPlatform: true }),
   spec("api-urls", "yaml", ["thunderstore_modpack_url"], { perPlatform: true, example: "{ Auteur-Nom: https://hexium.gg }" }),
   spec("dependencies", "yaml", ["thunderstore_modpack_url"], { perPlatform: true, example: "{ skip: [denikson-BepInExPack_Valheim] }" }),
   spec("gameFolderToRemove", "lines", ALL, { perPlatform: true }),

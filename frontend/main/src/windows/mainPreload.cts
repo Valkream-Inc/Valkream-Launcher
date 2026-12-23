@@ -37,6 +37,7 @@ const electronAPI: ElectronAPI = {
 
   // jeux : une seule API pour toutes les instances
   getInstances: () => ipcRenderer.invoke("instances:list"),
+  getInstalledInstances: () => ipcRenderer.invoke("instances:installed"),
   getInstanceInfos: (id, channel) => ipcRenderer.invoke("instances:infos", id, channel),
   getInstanceStatus: (id, channel) =>
     ipcRenderer.invoke("instances:status", id, channel),
@@ -62,6 +63,7 @@ const electronAPI: ElectronAPI = {
   removeToolsDepotProgressListeners: () => ipcRenderer.removeAllListeners("tools:depot-progress"),
   toolsExportHash: (ignore) => ipcRenderer.invoke("tools:export-hash", ignore),
   nexusValidateKey: (key) => ipcRenderer.invoke("nexus:validate-key", key),
+  nexusSetProtocolHandler: (enabled) => ipcRenderer.invoke("nexus:set-protocol-handler", enabled),
   toolsModsList: (source, apiUrl, key, withDependencies, community) =>
     ipcRenderer.invoke(
       "tools:mods-list",
@@ -72,6 +74,8 @@ const electronAPI: ElectronAPI = {
       community,
     ),
   toolsOpenTextFile: () => ipcRenderer.invoke("tools:open-text-file"),
+  toolsOpenModListFile: () => ipcRenderer.invoke("tools:open-mod-list-file"),
+  toolsReadCurseForgeSource: (link: unknown) => ipcRenderer.invoke("tools:read-curseforge-source", link),
   toolsSettingsExport: () => ipcRenderer.invoke("tools:settings-export"),
   toolsSettingsImport: () => ipcRenderer.invoke("tools:settings-import"),
   toolsLatestEdit: (request: unknown) => ipcRenderer.invoke("tools:latest-edit", request),

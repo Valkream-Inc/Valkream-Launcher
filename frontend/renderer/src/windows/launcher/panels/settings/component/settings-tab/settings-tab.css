@@ -10,6 +10,7 @@
   width: calc(80% - 2px);
   max-width: calc(100% - 7cm - 2px);
   height: calc(100vh - 1cm);
+  height: calc(100dvh - 1cm);
   /* Défilement vertical seulement : un bloc trop large défile DANS son cadre (voir .settings-elements-box),
      jamais tout le contenu de la page. */
   overflow-x: hidden;

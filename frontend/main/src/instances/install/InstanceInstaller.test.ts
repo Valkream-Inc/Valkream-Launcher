@@ -6,9 +6,11 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import type { InstanceMainConfig } from "../instances.types.js";
+import { pkg } from "../../core/constants.js";
 import { InstanceInspector } from "../local/InstanceInspector.js";
 import { computeStatus } from "../local/status.js";
 import { InstanceInstaller } from "./InstanceInstaller.js";
+import { nexusHeaders } from "./providers/nexus.js";
 import { readInstallState, readInstanceSettings, writeInstallState, writeInstanceSetting } from "./state/install-store.js";
 import { listRollbacks, restoreEntry, unpinEntry } from "./files/rollback.js";
 import { readGameSourceDir, writeGameSourceDir } from "./game-source.js";
@@ -86,6 +88,17 @@ const index = (channels: Record<string, string>) => ({
   enabled: { win32: true },
   channels,
 });
+
+describe("en-têtes API Nexus", () => {
+  it("identifie Valkream et la version installée dans chaque requête", () => {
+    assert.deepEqual(nexusHeaders("personal-key"), {
+      apikey: "personal-key",
+      "Application-Name": "Valkream-Launcher",
+      "Application-Version": pkg.version,
+      Accept: "application/json",
+    });
+  });
+});
 const dir = (channel: "stable" | "beta") => instanceRootPath(root, "g", channel);
 const read = (channel: "stable" | "beta", file: string) =>
   fs.readFileSync(path.join(dir(channel), file), "utf8");
@@ -128,6 +141,122 @@ describe("InstanceInstaller", () => {
     assert.equal(fs.existsSync(path.join(dir("stable"), "game/logs/run.log")), false); // to_ignore : jamais téléchargé
     assert.equal(fs.existsSync(path.join(dir("stable"), ".tmp")), false);
     assert.equal(readInstallState(dir("stable")).entries.base.version, "1.0.0");
+  });
+
+  it("installe le même contenu dans plusieurs destinations", async () => {
+    const original = config.entryPaths.cfg;
+    config.entryPaths.cfg = ["game/client", "game/server"];
+    try {
+      const remote = {
+        "/index.json": index({ stable: "/stable.yml" }),
+        "/stable.yml": {
+          version: "1.0.0",
+          "game-details": {
+            cfg: { version: "1.0.0", type: "zip_url", content: "/multi.zip" },
+          },
+        },
+      };
+      const { installer, inspector } = build(remote, {
+        "/multi.zip": JSON.stringify({ "shared/settings.ini": "shared" }),
+      });
+      const result = await installer.sync("g", "stable");
+
+      assert.deepEqual(result.failed, []);
+      assert.equal(read("stable", "game/client/shared/settings.ini"), "shared");
+      assert.equal(read("stable", "game/server/shared/settings.ini"), "shared");
+      assert.deepEqual(readInstallState(dir("stable")).entries.cfg.paths, ["game/client", "game/server"]);
+      const row = (await inspector.report("g", "stable")).entries.find((entry) => entry.name === "cfg");
+      assert.deepEqual(row?.installPaths, ["game/client", "game/server"]);
+      assert.equal(row?.status, "up-to-date");
+    } finally {
+      config.entryPaths.cfg = original;
+    }
+  });
+
+  it("associe chaque folder_in_zip à sa destination et restaure les deux au rollback", async () => {
+    const original = config.entryPaths.cfg;
+    config.entryPaths.cfg = ["game/client", "game/server"];
+    try {
+      const makeRemote = (version: string) => ({
+        "/index.json": index({ stable: "/stable.yml" }),
+        "/stable.yml": {
+          version,
+          "game-details": {
+            cfg: {
+              version,
+              type: "zip_url",
+              content: "/multi.zip",
+              folder_in_zip: ["client", "server"],
+            },
+          },
+        },
+      });
+      const install = build(makeRemote("1.0.0"), {
+        "/multi.zip": JSON.stringify({
+          "client/settings.ini": "client-v1",
+          "server/settings.ini": "server-v1",
+        }),
+      });
+      await install.installer.sync("g", "stable");
+
+      const update = build(makeRemote("2.0.0"), {
+        "/multi.zip": JSON.stringify({
+          "client/settings.ini": "client-v2",
+          "server/settings.ini": "server-v2",
+        }),
+      });
+      await update.installer.sync("g", "stable");
+      assert.equal(read("stable", "game/client/settings.ini"), "client-v2");
+      assert.equal(read("stable", "game/server/settings.ini"), "server-v2");
+
+      const [rollback] = listRollbacks(dir("stable"));
+      assert.equal(rollback.pathChanges?.length, 2);
+      restoreEntry(dir("stable"), "cfg");
+      assert.equal(read("stable", "game/client/settings.ini"), "client-v1");
+      assert.equal(read("stable", "game/server/settings.ini"), "server-v1");
+    } finally {
+      config.entryPaths.cfg = original;
+    }
+  });
+
+  it("hash_url vérifie et extrait une archive spécifique dans chaque destination", async () => {
+    const original = config.entryPaths.base;
+    config.entryPaths.base = ["game/client", "game/server"];
+    try {
+      const gameManifest = { "bin/game.exe": sha("game") };
+      const remote = {
+        "/index.json": index({ stable: "/stable.yml" }),
+        "/stable.yml": {
+          version: "1.0.0",
+          "game-base": {
+            base: {
+              version: "1.0.0",
+              type: "hash_url",
+              "hash-folder": "/h/",
+              content: "/manifest.json",
+              zip: "/game.zip",
+              folder_in_zip: ["client", "server"],
+              hash: manifestHash(gameManifest, []),
+            },
+          },
+        },
+        "/manifest.json": gameManifest,
+      };
+      const { installer, downloads } = build(remote, {
+        "/game.zip": JSON.stringify({
+          "client/bin/game.exe": "game",
+          "server/bin/game.exe": "game",
+        }),
+      });
+      const result = await installer.sync("g", "stable");
+
+      assert.deepEqual(result.failed, []);
+      assert.equal(read("stable", "game/client/bin/game.exe"), "game");
+      assert.equal(read("stable", "game/server/bin/game.exe"), "game");
+      assert.equal(downloads.filter((url) => url.endsWith("/game.zip")).length, 1);
+    } finally {
+      config.entryPaths.base = original;
+    }
   });
 
   it("progression limitée dans le temps, avec temps écoulé", async () => {
@@ -641,11 +770,27 @@ describe("InstanceInstaller", () => {
 
       const noKey = await run(mk(["valheim-1-2"], "2"), "");
       assert.match(noKey.result.failed[0]?.error ?? "", /Nexus/);
+      assert.equal(noKey.result.failed[0]?.nexusKey, "missing");
       const sevenZip = await run(mk(["valheim-5-99"], "3"), "SECRET");
       assert.match(sevenZip.result.failed[0]?.error ?? "", /zip/);
     } finally {
       globalThis.fetch = originalFetch;
     }
+  });
+
+  it("curseforge : une clé absente est signalée pour ouvrir la popup de saisie", async () => {
+    const remote = {
+      "/index.json": index({ stable: "/stable.yml" }),
+      "/stable.yml": {
+        version: "1.0.0",
+        "game-details": {
+          mods: { version: "1", type: "curseforge_modpack_url", content: ["12345-67890"] },
+        },
+      },
+    };
+    const { installer } = build(remote, {});
+    const result = await installer.sync("g", "stable");
+    assert.equal(result.failed[0]?.curseforgeKey, "missing");
   });
 
   it("entrée optionnelle désactivée : ses mods sont retirés, ceux des autres entrées restent", async () => {

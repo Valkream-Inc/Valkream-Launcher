@@ -98,7 +98,7 @@ const mapLimited = async <T>(items: readonly T[], limit: number, task: (item: T)
 };
 
 export const thunderstoreProvider: Provider = async (context) => {
-  const { entry, entryDir, tempDir, platform, resolver, io, name, signal, previousOwned, beforeCommit } = context;
+  const { entry, entryDir, tempDir, platform, resolver, io, name, signal, beforeCommit } = context;
 
   const content = entry.content;
   if (content === undefined || (typeof content === "object" && !Array.isArray(content))) {
@@ -117,6 +117,8 @@ export const thunderstoreProvider: Provider = async (context) => {
   const skip = new Set(entry.dependencies?.skip ?? []);
   const owned = mods.map((mod) => mod.folder);
   const queue = [...mods];
+  const previousOwnedByPath =
+    context.previousOwnedByPath ?? context.entryDirs.map(() => context.previousOwned);
 
   // Chaque mod est extrait dans un dossier de préparation ; la bascule se fait une fois tout prêt.
   const stage = path.join(tempDir, `${name}.stage`);
@@ -198,7 +200,12 @@ export const thunderstoreProvider: Provider = async (context) => {
   beforeCommit();
   for (const folder of owned) context.discard(resolveInside(entryDir, folder));
   context.commit(stage);
-  for (const folder of previousOwned.filter((item) => !owned.includes(item))) context.discard(resolveInside(entryDir, folder));
+  for (const [pathIndex, previous] of previousOwnedByPath.entries()) {
+    const targetDir = context.entryDirs[pathIndex] ?? entryDir;
+    for (const folder of previous.filter((item) => !owned.includes(item))) {
+      context.discard(resolveInside(targetDir, folder), pathIndex);
+    }
+  }
 
   // Le domaine d'un mod fait partie de ce qui est installé : le changer relance l'installation de l'entrée
   const hashed = [...list].sort().concat([...apiUrls].sort().map(([folder, url]) => `${folder}@${url}`));

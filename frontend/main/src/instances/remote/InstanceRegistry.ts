@@ -35,25 +35,29 @@ export class InstanceRegistry {
 
     return Promise.all(
       configs.map(async (config): Promise<InstanceSummary> => {
+        const launchOnly = config.launchOnly === true ? true : undefined;
         const load = await loadRemoteIndex(resolver, config.indexUrl, config.id);
 
         if (load.kind === "unreachable") {
-          return { id: config.id, availability: "unreachable", channels: [], indexSource: "none", errors: load.errors };
+          return { id: config.id, availability: "unreachable", channels: [], launchOnly, indexSource: "none", errors: load.errors };
         }
         if (load.kind === "invalid") {
-          return { id: config.id, availability: "invalid", channels: [], indexSource: load.source, errors: load.errors };
+          return { id: config.id, availability: "invalid", channels: [], launchOnly, indexSource: load.source, errors: load.errors };
         }
 
         const { index } = load;
-        const channels: Channel[] = [];
-        for (const channel of ["stable", "beta", "alpha", "old"] as const) {
-          if (isFetchableLink(index.channels?.[channel])) channels.push(channel);
+        const channels: Channel[] = launchOnly ? [index.old === true ? "old" : "stable"] : [];
+        if (!launchOnly) {
+          for (const channel of ["stable", "beta", "alpha", "old"] as const) {
+            if (isFetchableLink(index.channels?.[channel])) channels.push(channel);
+          }
         }
 
         return {
           id: config.id,
           availability: index.enabled[platform] === true ? "enabled" : "disabled",
           channels,
+          launchOnly,
           indexSource: load.source,
           errors: [],
         };

@@ -44,7 +44,7 @@ function GltfBackground() {
   const { camera, lights, fogArgs, environment, hasCampfire } = scene;
 
   return (
-    <div className="background" onClick={handleClick}>
+    <div className="background gltf-background" onClick={handleClick}>
       {/* "percentage" = PCFShadowMap : évite le warning PCFSoftShadowMap */}
       <Canvas shadows="percentage" camera={camera} dpr={[1, 1.5]} frameloop={visible ? "always" : "never"}>
         <ambientLight

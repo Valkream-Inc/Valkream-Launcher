@@ -31,6 +31,18 @@ declare module "gamedig" {
     timeout?: number;
   }
 
+  export interface GameDigGameConfig {
+    name: string;
+    release_year: number;
+    options: {
+      port: number;
+      port_query_offset: number;
+      protocol: string;
+    };
+  }
+
+  export const games: Record<string, unknown>;
+
   export interface GameDigState {
     numplayers: number;
     maxplayers: number;

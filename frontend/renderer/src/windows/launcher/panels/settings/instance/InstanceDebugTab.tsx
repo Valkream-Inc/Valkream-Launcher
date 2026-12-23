@@ -118,7 +118,7 @@ export default function InstanceDebugTab({
   const needle = query.trim().toLowerCase();
   const matches = (entry: EntryReport) =>
     needle === "" ||
-    [entry.name, titleOf(entry), entry.type, entry.tier, entry.path].some(
+    [entry.name, titleOf(entry), entry.type, entry.tier, ...(entry.installPaths ?? [entry.path])].some(
       (value) =>
         String(value ?? "")
           .toLowerCase()

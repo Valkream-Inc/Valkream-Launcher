@@ -77,6 +77,8 @@ export interface RemoteIndex {
   enabled: Partial<Record<GamePlatform, boolean>>;
   /** Liens vers les `latest*.yml` de chaque canal (un canal absent n'est pas proposé). */
   channels?: Partial<Record<Channel, string>>;
+  /** Pour une instance `launchOnly`, affiche le jeu dans la section des anciennes versions, sans release `old`. */
+  old?: boolean;
   /** Espace libre minimal (Mo) exigé avant une première installation du jeu. */
   requiredSpaceMb?: number;
   event?: PerChannel<LinkOrData<GameEvent>>;
@@ -104,6 +106,7 @@ export type EntryType =
   | "steam_library"
   | "depot_steam"
   | "nexus_modpack_url"
+  | "curseforge_modpack_url"
   /** Entrée déclarée mais sans téléchargement : ne fait rien (utile pour réserver une entrée ou la désactiver). */
   | "empty";
 
@@ -173,8 +176,8 @@ export interface RawReleaseEntry {
    * vérifié par son hash, et ceux qui manquent ou diffèrent sont repris un par un.
    */
   zip?: RawOption<string>;
-  /** `zip_url` et `hash_url` (avec `zip`) : dossier de l'archive à extraire. */
-  folder_in_zip?: RawOption<string>;
+  /** `zip_url` et `hash_url` (avec `zip`) : dossier de l'archive à extraire, ou un dossier par destination. */
+  folder_in_zip?: RawOption<string | string[]>;
   /** `steam_library` et `depot_steam` : `buildid` Steam attendu (affiché si la version installée par le joueur est différente). */
   buildid?: RawOption<string | number>;
   /** `steam_library` et `depot_steam` : branche bêta Steam à choisir (affichée dans le mode d'emploi). */
@@ -220,6 +223,8 @@ export interface ReleaseEntry {
   version: string;
   /** Dossier d'installation, relatif à la racine de l'instance : vient de la config main. */
   path: string;
+  /** Toutes les destinations de l'entrée, dans l'ordre ; la première est aussi `path`. */
+  installPaths?: string[];
   type: EntryType;
   hash?: string;
   /** Lien, liste ou manifeste (jamais une table par plateforme). */
@@ -227,7 +232,7 @@ export interface ReleaseEntry {
   key?: string;
   "hash-folder"?: string;
   zip?: string;
-  folder_in_zip?: string;
+  folder_in_zip?: string | string[];
   buildid?: string | number;
   "steam-beta"?: string;
   depot?: DepotOptions;
@@ -284,6 +289,8 @@ export interface InstanceSummary {
   id: InstanceId;
   availability: InstanceAvailability;
   channels: Channel[];
+  /** Jeu lancé directement par Steam, sans canal de téléchargement. */
+  launchOnly?: boolean;
   /** D'où vient l'index utilisé. */
   indexSource: "online" | "cache" | "none";
   errors: string[];
@@ -331,8 +338,10 @@ export interface EntryReport {
   name: string;
   tier: ReleaseTier;
   type: EntryType | string;
-  /** Sous-chemin géré par l'entrée (relatif à la racine d'installation). */
+  /** Destination principale (relative à la racine d'installation). */
   path: string;
+  /** Toutes les destinations gérées par l'entrée, dans l'ordre ; la première est aussi `path`. */
+  installPaths?: string[];
   declaredVersion: string;
   installedVersion?: string;
   declaredHash?: string;
@@ -490,7 +499,15 @@ export interface DepotOptions {
 
 export interface InstanceSyncResult {
   installed: string[];
-  failed: { name: string; error: string; steamIssue?: SteamSourceIssue; /** Clé API Nexus absente ou refusée : le launcher propose de la saisir. */ nexusKey?: "missing" | "invalid" }[];
+  failed: {
+    name: string;
+    error: string;
+    steamIssue?: SteamSourceIssue;
+    /** Clé API Nexus absente ou refusée : le launcher propose de la saisir. */
+    nexusKey?: "missing" | "invalid";
+    /** Clé API CurseForge absente ou refusée : le launcher propose de la saisir. */
+    curseforgeKey?: "missing" | "invalid";
+  }[];
   /** Le jeu est-il jouable après cette synchronisation ? */
   works: boolean;
   /** L'utilisateur a annulé : les entrées restantes n'ont pas été traitées (ce n'est pas un échec). */
@@ -640,7 +657,7 @@ export interface LogRecord {
 
 /** Progression d'un outil admin (onglet Tools). */
 /** API des mods pour l'outil de liste : `auto` détecte (lien de page, format des lignes). */
-export type ModsApi = "auto" | "thunderstore" | "hexium" | "nexus";
+export type ModsApi = "auto" | "thunderstore" | "hexium" | "nexus" | "curseforge";
 
 export interface ToolsProgress {
   tool: "hash" | "mods" | "updates";

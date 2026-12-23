@@ -27,7 +27,7 @@ import type {
 import { variantContext } from "../remote/variant-context.js";
 import type { VariantContext } from "../remote/variants.js";
 import type { InstanceMainConfig } from "../instances.types.js";
-import { entryDirectory, installLocations, type InstallLocations } from "./instance-paths.js";
+import { entryDirectoriesForEntry, installLocations, type InstallLocations } from "./instance-paths.js";
 import { loadRemoteIndex } from "../remote/InstanceRegistry.js";
 import { readInstallState, readInstanceSettings, SETTINGS_FILE, STATE_FILE } from "../install/state/install-store.js";
 import { HashCache } from "../install/files/hash-cache.js";
@@ -308,10 +308,16 @@ export class InstanceInspector {
       const content = entry.content;
       if (content === undefined || Array.isArray(content)) return;
       const manifest = await loadEntryContent<Manifest>(this.options.resolver, entry, installDir, release);
-      const directory = entryDirectory(installDir, entry.path);
-      const diff = await verifyManifest(directory, manifest, entry.to_ignore ?? [], (file) =>
-        hashes.hash(file, { fresh }),
+      const directories = entryDirectoriesForEntry(installDir, entry);
+      const differences = await Promise.all(
+        directories.map((directory) =>
+          verifyManifest(directory, manifest, entry.to_ignore ?? [], (file) => hashes.hash(file, { fresh })),
+        ),
       );
+      const diff = {
+        missing: [...new Set(differences.flatMap((item) => item.missing))],
+        changed: [...new Set(differences.flatMap((item) => item.changed))],
+      };
       row.files = diff;
       if (diff.missing.length > 0 || diff.changed.length > 0) row.status = "modified";
     } catch (error) {
@@ -332,12 +338,14 @@ export const buildRow = (
   tier: ReleaseTier,
   entry: ReleaseEntry,
   entryErrors: string[],
-  installed: { version: string; hash?: string; path?: string; rolledBack?: { version: string; hash?: string } } | undefined,
+  installed: { version: string; hash?: string; path?: string; paths?: string[]; rolledBack?: { version: string; hash?: string } } | undefined,
   settings: Record<string, InstanceSettingValue>,
 ): EntryReport => {
   const optionalSetting = entry?.optional?.setting;
   const skipped = optionalSetting !== undefined && settings[optionalSetting] !== true;
   const declaredVersion = String(entry?.version ?? "");
+  const installedPaths = installed?.paths ?? (installed?.path !== undefined ? [installed.path] : undefined);
+  const declaredPaths = entry.installPaths ?? [entry.path];
 
   let status: EntryReport["status"];
   if (entryErrors.length > 0) status = "invalid";
@@ -347,8 +355,9 @@ export const buildRow = (
   else if (isRolledBack(installed, declaredVersion, entry?.hash)) status = "up-to-date"; // retour en arrière : version du remote non reproposée
   else if (
     installed.version !== declaredVersion ||
-    // Dossier de l'entrée changé depuis l'installation : réinstallation (sinon rien ne bouge)
-    (installed.path !== undefined && installed.path !== String(entry?.path ?? "")) ||
+    // Destinations changées depuis l'installation : réinstallation (sinon rien ne bouge)
+    (installedPaths !== undefined &&
+      (installedPaths.length !== declaredPaths.length || installedPaths.some((item, index) => item !== declaredPaths[index]))) ||
     (entry.hash !== undefined && installed.hash !== entry.hash)
   ) {
     status = "outdated";
@@ -359,6 +368,7 @@ export const buildRow = (
     tier,
     type: String(entry?.type ?? ""),
     path: String(entry?.path ?? ""),
+    ...(entry.installPaths ? { installPaths: entry.installPaths } : {}),
     declaredVersion,
     installedVersion: installed?.version,
     declaredHash: entry?.hash,

@@ -21,7 +21,7 @@ import type {
 
 import { type Lang, type Translate, translator } from "../../lib/errors/messages.js";
 import { isPathInside } from "../../lib/fs/paths.js";
-import { entryDirectory } from "../local/instance-paths.js";
+import { entryDirectory, entryDirectoriesForEntry, installPathsForEntry } from "../local/instance-paths.js";
 import {
   buildRow,
   type InstanceInspector,
@@ -29,9 +29,9 @@ import {
 } from "../local/InstanceInspector.js";
 import { locateSteamGame, type SteamGame } from "../local/steam/steam-library.js";
 import type { ParamResolver } from "../remote/ParamResolver.js";
-import { removeWithPlan } from "./files/fs-ops.js";
+import { listFiles, removeWithPlan } from "./files/fs-ops.js";
 import { commitStaged } from "./files/staging.js";
-import { abandonEntryBackup, beginEntryBackup, clearRollbacks, type EntryBackup, finishEntryBackup } from "./files/rollback.js";
+import { abandonEntryBackup, beginEntryBackup, clearRollbacks, discardEntryBackup, type EntryBackup, finishEntryBackup } from "./files/rollback.js";
 import {
   clearGameSourceDir,
   DEPOT_DIR,
@@ -60,6 +60,7 @@ import {
   thunderstoreUninstall,
 } from "./providers/thunderstore.js";
 import { nexusProvider, nexusUninstall } from "./providers/nexus.js";
+import { curseforgeProvider, curseforgeUninstall } from "./providers/curseforge.js";
 import type { InstallIO, Provider, Uninstaller } from "./providers/types.js";
 import { zipProvider } from "./providers/zip.js";
 import { emptyProvider } from "./providers/empty.js";
@@ -74,11 +75,13 @@ const DEFAULT_PROVIDERS: Record<string, Provider> = {
   depot_steam: depotSteamProvider,
   thunderstore_modpack_url: thunderstoreProvider,
   nexus_modpack_url: nexusProvider,
+  curseforge_modpack_url: curseforgeProvider,
 };
 
 const DEFAULT_UNINSTALLERS: Record<string, Uninstaller> = {
   thunderstore_modpack_url: thunderstoreUninstall,
   nexus_modpack_url: nexusUninstall,
+  curseforge_modpack_url: curseforgeUninstall,
   // Les autres types ne savent pas quels fichiers leur appartiennent : seul l'état est oublié.
 };
 
@@ -93,6 +96,10 @@ export interface InstallerOptions {
   language?: () => Promise<GuideLanguage> | GuideLanguage;
   /** Clé API Nexus Mods du joueur (réglage local). */
   nexusApiKey?: () => Promise<string> | string;
+  /** Clé API CurseForge du joueur (réglage local). */
+  curseforgeApiKey?: () => Promise<string> | string;
+  /** Ouvre une page externe (utilisée pour les téléchargements Nexus gratuits). */
+  openExternal?: (url: string) => Promise<void>;
   /** Garder la version précédente d'une entrée mise à jour (rollback). Défaut : oui. */
   keepBackups?: () => Promise<boolean> | boolean;
   /** Retrouve le jeu dans la bibliothèque Steam du joueur (injectable pour les tests). */
@@ -338,7 +345,11 @@ export class InstanceInstaller {
         const link =
           item.entry.type === "zip_url" ? item.entry.content : item.entry.zip;
         if (typeof link === "string")
-          archiveUses.set(link, (archiveUses.get(link) ?? 0) + 1);
+          archiveUses.set(
+            link,
+            (archiveUses.get(link) ?? 0) +
+              (Array.isArray(item.entry.folder_in_zip) ? installPathsForEntry(item.entry).length : 1),
+          );
       }
       const archives = new ArchiveCache(archiveUses);
 
@@ -372,10 +383,14 @@ export class InstanceInstaller {
             // Entrée optionnelle désactivée par le joueur : on retire ses mods puis on l'oublie.
             const uninstall = (this.options.uninstallers ??
               DEFAULT_UNINSTALLERS)[String(item.entry.type)];
-            await uninstall?.({
-              entryDir: entryDirectory(installDir, item.entry.path),
-              previousOwned: state.entries[item.name]?.owned ?? [],
-            });
+            const previous = state.entries[item.name];
+            const previousPaths = previous?.paths ?? (previous?.path ? [previous.path] : [item.entry.path]);
+            for (const previousPath of previousPaths) {
+              await uninstall?.({
+                entryDir: entryDirectory(installDir, previousPath),
+                previousOwned: previous?.owned ?? [],
+              });
+            }
             removeInstalledEntry(installDir, item.name);
             clearRollbacks(installDir, item.name); // plus rien à restaurer pour une entrée retirée
             result.installed.push(item.name);
@@ -392,11 +407,17 @@ export class InstanceInstaller {
               type: String(item.entry.type),
             });
 
-          const entryDir = entryDirectory(installDir, item.entry.path);
+          const entryDirs = entryDirectoriesForEntry(installDir, item.entry);
+          const entryDir = entryDirs[0];
           const previous = state.entries[item.name];
-          // Dossier changé depuis l'installation : réinstallation complète, l'ancien dossier est nettoyé.
-          const pathChanged =
-            previous?.path !== undefined && previous.path !== item.entry.path;
+          const previousPaths = previous?.paths ?? (previous?.path ? [previous.path] : undefined);
+          const targetPaths = installPathsForEntry(item.entry);
+          // Dossiers changés depuis l'installation : réinstallation complète.
+          const pathChanged = previousPaths !== undefined &&
+            (previousPaths.length !== targetPaths.length || previousPaths.some((itemPath, index) => itemPath !== targetPaths[index]));
+          const previousOwnedByPath = entryDirs.map((_, pathIndex) =>
+            previousPaths?.includes(targetPaths[pathIndex]) ? previous?.owned ?? [] : [],
+          );
           const plan = planEntryUpdate(
             item.entry,
             pathChanged ? undefined : previous?.version,
@@ -408,28 +429,53 @@ export class InstanceInstaller {
             previous !== undefined &&
             !pathChanged &&
             (previous.version !== String(item.entry.version) || previous.hash !== item.entry.hash);
-          backup = isUpdate && (await this.options.keepBackups?.()) !== false ? beginEntryBackup(installDir, item.name, entryDir) : undefined;
-          const discard = (target: string) => (backup ? backup.discard(target) : fs.rmSync(target, { recursive: true, force: true }));
+          const keepBackup = isUpdate && (await this.options.keepBackups?.()) !== false;
+          backup = keepBackup || entryDirs.length > 1
+            ? beginEntryBackup(installDir, item.name, entryDirs)
+            : undefined;
+          const discardAt = (target: string) => (backup ? backup.discard(target) : fs.rmSync(target, { recursive: true, force: true }));
+          const discard = (target: string, targetIndex?: number) => {
+            if (targetIndex !== undefined) {
+              const targetDir = entryDirs[targetIndex];
+              if (!targetDir) throw new Error(`Destination d'installation inconnue : ${targetIndex}`);
+              if (!isPathInside(targetDir, target)) {
+                throw new Error(`Suppression hors du dossier de l'entrée : ${target}`);
+              }
+              discardAt(target);
+              return;
+            }
+            const relative = path.relative(entryDir, target);
+            if (relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
+              throw new Error(`Suppression hors du dossier de l'entrée : ${target}`);
+            }
+            for (const targetDir of entryDirs) {
+              discardAt(relative === "" ? targetDir : path.join(targetDir, relative));
+            }
+          };
 
           // Rien n'est retiré ni écrit dans l'installation avant que tout soit prêt (voir staging.ts).
           let removed = false;
           const beforeCommit = () => {
             if (removed) return;
             removed = true;
-            removeWithPlan(entryDir, item.entry.gameFolderToRemove ?? [], plan, discard);
+            for (const targetDir of entryDirs) {
+              removeWithPlan(targetDir, item.entry.gameFolderToRemove ?? [], plan, discardAt);
+            }
           };
 
           const provided = await provider({
             name: item.name,
             entry: item.entry,
             entryDir,
+            entryDirs,
             tempDir,
             plan,
             platform,
             resolver,
             io,
             hashes,
-            previousOwned: pathChanged ? [] : (previous?.owned ?? []),
+            previousOwned: previousOwnedByPath[0] ?? [],
+            previousOwnedByPath,
             signal,
             freeSpace: (directory) => {
               try {
@@ -440,6 +486,11 @@ export class InstanceInstaller {
             },
             archives,
             nexusApiKey: async () => (await this.options.nexusApiKey?.()) ?? "",
+            curseforgeApiKey: async () => (await this.options.curseforgeApiKey?.()) ?? "",
+            openExternal: async (url) => {
+              if (!this.options.openExternal) throw new LocalizedError("err.externalOpenUnavailable");
+              await this.options.openExternal(url);
+            },
             steam: async () => {
               // Dossier indiqué par le joueur (ou téléchargé par DepotDownloader) : prioritaire.
               const chosen = readGameSourceDir(installDir);
@@ -473,7 +524,36 @@ export class InstanceInstaller {
               else clearDepotFileList(installDir);
             },
             beforeCommit,
-            commit: (stage, onFile) => commitStaged(stage, entryDir, onFile, backup),
+            commit: (stage, options = {}) => {
+              const indexes = options.targetIndex === undefined
+                ? entryDirs.map((_, targetIndex) => targetIndex)
+                : [options.targetIndex];
+              for (const targetIndex of indexes) {
+                const targetDir = entryDirs[targetIndex];
+                if (!targetDir) throw new Error(`Destination d'installation inconnue : ${targetIndex}`);
+                const needsCopy = options.accept !== undefined || (options.targetIndex === undefined && entryDirs.length > 1);
+                let targetStage = stage;
+                if (needsCopy) {
+                  targetStage = `${stage}.target-${targetIndex}`;
+                  fs.rmSync(targetStage, { recursive: true, force: true });
+                  fs.mkdirSync(targetStage, { recursive: true });
+                  for (const relative of listFiles(stage)) {
+                    if (options.accept && !options.accept(relative, targetIndex)) continue;
+                    const source = path.join(stage, ...relative.split("/"));
+                    const destination = path.join(targetStage, ...relative.split("/"));
+                    fs.mkdirSync(path.dirname(destination), { recursive: true });
+                    const mode = fs.statSync(source).mode & 0o777;
+                    fs.copyFileSync(source, destination);
+                    fs.chmodSync(destination, mode);
+                  }
+                }
+                fs.mkdirSync(targetDir, { recursive: true });
+                commitStaged(targetStage, targetDir, options.onFile, backup);
+              }
+              if (indexes.length > 1 || options.accept || (options.targetIndex !== undefined && indexes.length > 0)) {
+                fs.rmSync(stage, { recursive: true, force: true });
+              }
+            },
             discard,
             t,
             report: (step, message, transfer) =>
@@ -481,40 +561,46 @@ export class InstanceInstaller {
           });
 
           beforeCommit();
-          if (pathChanged && previous?.path !== undefined) {
-            // Ancien dossier : on retire seulement ce que l'entrée possédait (mods listés), jamais le reste.
+          if (pathChanged && previousPaths !== undefined) {
             const uninstall = (this.options.uninstallers ??
               DEFAULT_UNINSTALLERS)[String(item.entry.type)];
-            await uninstall?.({
-              entryDir: entryDirectory(installDir, previous.path),
-              previousOwned: previous.owned ?? [],
-            });
+            for (const previousPath of previousPaths.filter((oldPath) => !targetPaths.includes(oldPath))) {
+              await uninstall?.({
+                entryDir: entryDirectory(installDir, previousPath),
+                previousOwned: previous?.owned ?? [],
+              });
+            }
           }
           recordInstalledEntry(installDir, item.name, {
             version: String(item.entry.version),
             hash: provided.hash,
             owned: provided.owned,
             path: item.entry.path,
+            paths: targetPaths,
           });
-          if (backup && previous) {
+          if (backup && keepBackup && previous) {
             finishEntryBackup(installDir, item.name, backup, {
               fromVersion: previous.version,
               fromHash: previous.hash,
               fromOwned: previous.owned,
               fromPath: previous.path,
+              fromPaths: previousPaths,
               toVersion: String(item.entry.version),
               toHash: item.entry.hash,
               entryDir: path.relative(installDir, entryDir).split(path.sep).join("/"),
+              entryDirs: entryDirs.map((directory) => path.relative(installDir, directory).split(path.sep).join("/")),
             });
-            backup = undefined;
+          } else if (backup) {
+            discardEntryBackup(installDir, item.name);
           }
+          backup = undefined;
           result.installed.push(item.name);
           emit({ ...common, step: "done" });
         } catch (error) {
           // Échec ou annulation : ce qui avait été mis de côté est remis, l'installation reste comme avant
           if (backup) {
             try {
-              abandonEntryBackup(installDir, item.name, backup, entryDirectory(installDir, item.entry.path));
+              abandonEntryBackup(installDir, item.name, backup);
             } catch {
               /* au pire la sauvegarde reste en .rollback, sans effet sur le jeu */
             }
@@ -549,11 +635,16 @@ export class InstanceInstaller {
             error instanceof LocalizedError && (error.key === "err.nexusKeyMissing" || error.key === "err.nexusKeyInvalid")
               ? error.key === "err.nexusKeyMissing" ? "missing" : "invalid"
               : undefined;
+          const curseforgeKey =
+            error instanceof LocalizedError && (error.key === "err.curseforgeKeyMissing" || error.key === "err.curseforgeKeyInvalid")
+              ? error.key === "err.curseforgeKeyMissing" ? "missing" : "invalid"
+              : undefined;
           result.failed.push({
             name: item.name,
             error: message,
             ...(steamIssue ? { steamIssue } : {}),
             ...(nexusKey ? { nexusKey } : {}),
+            ...(curseforgeKey ? { curseforgeKey } : {}),
           });
           emit({
             ...common,

@@ -17,6 +17,10 @@ export interface GameEntry {
   name: string;
   /** Chemin d'image ou élément React personnalisé. */
   icon: string | ReactNode;
+  /** Carte locale proposée pendant une indisponibilité du catalogue distant. */
+  installed?: boolean;
+  /** Jeu lancé directement via Steam après confirmation. */
+  launchOnly?: boolean;
 }
 
 /** Résultat d'une correspondance floue (`null` si pas de match). */

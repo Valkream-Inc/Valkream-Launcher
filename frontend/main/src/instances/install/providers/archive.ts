@@ -26,15 +26,17 @@ export const fetchArchive = async (
   label: string,
   /** sha256 attendu de l'archive `.zip` (vérifié avant l'extraction ; `.tar.gz` : calculé pendant le flux). Un `.tar.gz` est vérifié au fil du flux (dossier vidé si le hash diffère). */
   expectedHash?: string,
+  folderInZip?: string,
 ): Promise<void> => {
   const { entry, tempDir, resolver, io, signal, archives, freeSpace } = context;
+  const selectedFolder = folderInZip ?? (typeof entry.folder_in_zip === "string" ? entry.folder_in_zip : undefined);
   const url = resolver.urlOf(link);
   fs.mkdirSync(outDir, { recursive: true });
 
   if (isTarGz(url)) {
     const text = context.t("progress.downloadExtract", { label });
     context.report("download", text);
-    await io.streamExtract(url, outDir, { folderInZip: entry.folder_in_zip, accept, expectedHash }, signal, (transfer) =>
+    await io.streamExtract(url, outDir, { folderInZip: selectedFolder, accept, expectedHash }, signal, (transfer) =>
       context.report("download", text, transfer),
     );
     return;
@@ -68,13 +70,13 @@ export const fetchArchive = async (
   // Avant d'extraire : l'archive est encore sur le disque, les fichiers décompressés s'y ajoutent
   // (c'est le pic : ex. 15 Go d'archive + 25 Go de jeu = 40 Go).
   if (io.uncompressedSize) {
-    const extractedSize = await io.uncompressedSize(zipPath, { folderInZip: entry.folder_in_zip, accept });
+    const extractedSize = await io.uncompressedSize(zipPath, { folderInZip: selectedFolder, accept });
     assertDiskSpace(freeSpace?.(tempDir), extractedSize, label);
   }
 
   context.report("extract", context.t("progress.extract", { label }));
   await io.extract(zipPath, outDir, {
-    folderInZip: entry.folder_in_zip,
+    folderInZip: selectedFolder,
     accept,
     onProgress: (transfer) => context.report("extract", context.t("progress.extract", { label }), transfer),
   });

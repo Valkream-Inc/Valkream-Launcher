@@ -6,7 +6,7 @@ Une **instance** = un jeu (ou une variante d'un jeu) décrit par trois couches r
 
 | Couche | Fichier | Décide |
 | --- | --- | --- |
-| Main | `frontend/main/src/instances/instances.config.ts` | serveur de jeu, lien de l'`index.config.json` du jeu (`indexUrl`), **dossier d'installation de chaque entrée** (`entryPaths`, par nom d'entrée, déclinable par plateforme), exécutable, Steam |
+| Main | `frontend/main/src/instances/instances.config.ts` | serveur de jeu, lien de l'`index.config.json` du jeu (`indexUrl`), **dossier(s) d'installation de chaque entrée** (`entryPaths`, par nom d'entrée, déclinable par plateforme), exécutable, Steam |
 | Render | `frontend/renderer/src/instances/instances.config.tsx` | nom, images, **fonds** (image, vidéo, audio, modèle 3D + scène), textes, liens, réglages (`customGamesSettings`, niveaux normal / special / danger), tableaux Debug |
 | Remote | `backend/public/games/<id>/` | `index.config.json` (plateformes, **liens des latest stable / beta**, événement, maintenance, mods, contributeurs — chacun unique ou par canal, voir [configs.md](configs.md#5-les-canaux-stable-beta-alpha)) et `latest.yml` / `latest.beta.yml` (versions, sources, hash) |
 
@@ -39,14 +39,14 @@ frontend/
 
 - Fait : types partagés, règle de lien, validation de l'index et du `latest.yml`, résolveur avec cache disque, registre, confinement des chemins.
 - Fait : **installation par canal** (`instances/<id>/stable|beta/`) avec état (`instance.state.json`) et réglages (`instance.settings.json`) propres à chaque canal : la beta n'a aucun fichier en commun avec le stable.
-- Fait : **moteur d'installation** (`instances/install/InstanceInstaller.ts`) : providers `zip_url`, `hash_url`, `thunderstore_modpack_url`, `nexus_modpack_url`, `steam_library`, `empty` (ne fait rien) ; reprise par entrée ; une synchronisation à la fois par installation.
+- Fait : **moteur d'installation** (`instances/install/InstanceInstaller.ts`) : providers `zip_url`, `hash_url`, `thunderstore_modpack_url`, `nexus_modpack_url`, `curseforge_modpack_url`, `steam_library`, `empty` (ne fait rien) ; reprise par entrée ; une synchronisation à la fois par installation.
 - Fait : **rapport** (`instances:report`) : un statut par entrée + récapitulatif « fonctionne ou non ».
 - Fait : **UI 100 % générique** : choix du jeu, accueil (un seul `InstanceButton` : installer / réinstaller / mettre à jour / jouer, avec progression), réglages General / Launcher / Game / Mods (affichage joueur) / Dev (outils du jeu : désinstaller, ouvrir le dossier…) / Tools (préparation du remote : hash d'un dossier, liste de mods) / Debug (diagnostic : récapitulatif, tableaux filtrables, réglages, journal d'installation, « Réparer »). Dev, Tools et Debug sont réservés aux admins. Fonds image / vidéo / 3D, loader, liens et infos serveur lisent la config render de l'instance active.
 - Fait : instances `Valheim-Valkream-v2` et `SevenDtoD-Valkream-v2` (7 Days to Die installé entièrement dans le launcher, comme Valheim).
 - Fait : **une seule API** `window.electron_API` (`getInstances`, `getInstanceInfos`, `getInstanceStatus`, `getInstanceReport`, `syncInstance`, `launchInstance`, `openInstanceFolder`, `uninstallInstance`, `setInstanceSetting`, `onInstanceProgress`…). Les anciens managers, IPC, panneaux et API par jeu (`electron_Valheim_API`, `electron_SevenDtoD_API`) sont supprimés.
 - Fait : **réglages d'installation** : `instance.settings.json` ne contient que les **choix du joueur** ; la lecture ajoute toujours les valeurs par défaut de l'instance, donc un défaut modifié par une nouvelle version du launcher s'applique à tous ceux qui ne l'ont pas changé.
 - Pas de migration des anciennes installations : réinstallation propre dans `instances/<id>/<canal>/` (les anciens dossiers ne sont pas touchés).
-- Fait : providers `nexus_modpack_url` (clé API Premium du joueur), Hexium (Thunderstore-compatible) et `steam_library`.
+- Fait : providers `nexus_modpack_url` (clé API locale, lien manuel pour comptes gratuits), `curseforge_modpack_url`, Hexium (Thunderstore-compatible) et `steam_library`.
 
 ## Ajouter un jeu
 
@@ -165,7 +165,7 @@ Ce document n'est pas un avis juridique : le contrat d'abonné Steam et les cond
 
 ## Jeu « launch only »
 
-Config main avec `launchOnly: true` et `steamAppId` : rien n'est téléchargé en local, le launcher ne fait que lancer le jeu Steam (`steam://rungameid/<appId>`) et l'afficher dans la palette de jeux Valkream (serveur, événement, maintenance, mods et contributeurs de l'`index.config.json`, qui n'a besoin que de `enabled`). Pas de `latest.yml` ni d'`entryPaths`, jeu toujours « installé » et à jour, synchronisation sans effet, pas de réglages propres (ni réparation, ni désinstallation, ni retour en arrière).
+Config main avec `launchOnly: true` et `steamAppId` : rien n'est téléchargé en local, le launcher ne fait que lancer le jeu Steam (`steam://rungameid/<appId>`). Un clic sur la carte dans le choix du jeu demande confirmation avant d'ouvrir Steam ; annuler laisse le joueur dans le choix du jeu. Dans `index.config.json`, `enabled` contrôle les plateformes proposées ; aucun canal ni `latest.yml` n'est nécessaire. Le booléen racine optionnel `old: true` classe l'entrée dans « Anciennes versions ». Aucun chemin `entryPaths` à déclarer (`{}`), jeu toujours « installé » et à jour, synchronisation sans effet, pas de réglages propres (ni réparation, ni désinstallation, ni retour en arrière).
 
 ## Retour à la version précédente (rollback local)
 
@@ -194,6 +194,7 @@ Quand une entrée est mise à jour (version ou hash différent, même dossier), 
   - Une chaîne qui commence par `/` est donc un lien : `path` et `folder_in_zip` s'écrivent sans `/` initial.
   - Exceptions : `content` (archive, manifeste, liste), `hash-folder` et `api-url` sont déjà des liens vers ce que le provider télécharge : seule leur plateforme est choisie.
   - Une entrée dont `path`, `type` ou `content` n'a pas de valeur pour la plateforme (ni `default`) n'est pas proposée dessus (aucune erreur).
+- `entryPaths` dans la config main accepte une chaîne ou une liste de chemins relatifs sûrs. Une liste installe la même entrée dans chaque destination. `folder_in_zip` peut aussi être une liste : chaque valeur sélectionne le sous-dossier de l'archive correspondant à la destination de même index, et les deux listes doivent avoir la même longueur. Sans liste `folder_in_zip`, le même contenu est copié partout.
 - Pipeline (`instances/remote/release-options.ts`) : latest.yml → choix de la plateforme → lecture des liens (mis en cache pour le hors ligne) → validation de l'entrée résolue → rapport / installation. Un lien illisible invalide l'entrée (`latest.<niveau>.<entrée>.<option> : lien illisible`), jamais le launcher.
 
 ## Conservation et exclusion (par entrée du latest.yml)
@@ -218,6 +219,16 @@ Il écrit `hash.json` + `hash/` et affiche le `hash` à reporter dans le `latest
 
 Une entrée `hash_url` peut déclarer `zip: <lien>` : une archive de **tous** les fichiers du manifeste (mêmes chemins relatifs, `folder_in_zip` si ils sont dans un sous-dossier). Quand plus de la moitié des fichiers est à récupérer (première installation), le launcher télécharge l'archive en une fois (compressée) au lieu des fichiers un par un. Chaque fichier extrait est quand même vérifié par son hash ; un fichier absent de l'archive ou au mauvais hash est repris individuellement via `hash-folder`. Pour une simple mise à jour, l'archive n'est pas utilisée. Exemple : `cd <dossier-source> && zip -r ../all.zip . -x 'logs/*'`, puis `zip: /games/<id>/latest/all.zip`.
 
+`entryPaths` peut déclarer plusieurs destinations pour la même entrée ; le manifeste est alors vérifié et installé dans chacune. Une liste `folder_in_zip` associe un dossier de l'archive à chaque destination, dans l'ordre :
+
+```ts
+entryPaths: { valheim: ["game/client", "game/server"] }
+```
+
+```yaml
+folder_in_zip: [client, server]
+```
+
 ### Cache des hash
 
 Les hash des fichiers installés sont mémorisés dans `instance.hashes.json` (à côté de `instance.state.json`), avec la taille et la date de chaque fichier : la vérification d'une installation ne relit que les fichiers modifiés depuis. La réparation (`repair`) ignore ce cache et relit tout le disque.
@@ -226,10 +237,20 @@ Les hash des fichiers installés sont mémorisés dans `instance.hashes.json` (�
 
 Type `nexus_modpack_url`, `content` = liste `jeu-idMod-idFichier` (ex : `valheim-1234-5678`, inline, lien, `local:` ou `key`). Chaque mod est extrait dans `nexus-<idMod>` sous le `path` de l'entrée (mêmes garanties que Thunderstore : bascule atomique, mods retirés supprimés). `api-url` vaut `https://api.nexusmods.com` par défaut.
 
-- **Clé API du joueur** : réglage local Launcher → « Clé API Nexus Mods » (jamais envoyée au remote ni journalisée). Sans clé : échec explicite.
-- **Compte Premium requis** pour le téléchargement automatique (`download_link.json`) : sans Premium Nexus exige un lien `nxm://` généré sur son site, impossible à automatiser (erreur `err.nexusPremium`).
+- **Clé API du joueur** : réglage local général Launcher → « Clé API Nexus Mods » (jamais envoyée au remote ni journalisée). Si elle manque au premier téléchargement, une popup explique son usage et permet de la saisir ; l'installation reprend après validation.
+- **Compte Premium** : téléchargement automatique. Les comptes gratuits peuvent aussi installer les mods : activez l'association `nxm://` dans Réglages → Launcher (avec confirmation), puis cliquez sur « Manual Download » quand le navigateur Nexus s'ouvre. Le lien temporaire n'est conservé qu'en mémoire pendant l'installation.
 - **Archives `.zip` uniquement** (`.7z` / `.rar` : erreur explicite). Pas de résolution de dépendances (l'API Nexus n'en expose pas).
-- Outil Tools : sélecteur **API** (auto / Thunderstore / Hexium / Nexus Mods). Une liste `jeu-idMod-idFichier` ou un lien de page `nexusmods.com/<jeu>/mods/<id>` (fichier principal retenu) donne nom, résumé, image et page de chaque mod, avec la clé enregistrée dans les réglages. Les requêtes sont limitées (4 en parallèle, espacées, reprise sur 429).
+- Outil Tools : sélecteur **API** (auto / Thunderstore / Hexium / Nexus Mods / CurseForge). Pour Nexus, une liste `jeu-idMod-idFichier` ou un lien de page `nexusmods.com/<jeu>/mods/<id>` (fichier principal retenu) donne nom, résumé, image et page du mod.
+
+## CurseForge
+
+Type `curseforge_modpack_url`. `content` accepte un ZIP exporté depuis CurseForge (`manifest.json` + dossier `overrides`), une liste de références `projectId-fileId`, ou un JSON contenant une propriété `files` de même format. Les fichiers `.zip` sont extraits dans un dossier géré par le launcher ; les autres fichiers sont installés avec leur nom d'origine. Les fichiers optionnels (`required: false`) sont ignorés. Les fichiers retirés de la liste sont nettoyés lors d'une mise à jour.
+
+Chaque joueur renseigne sa clé API CurseForge dans Réglages → Launcher, ou la saisit dans la popup affichée si l'installation en a besoin. Après l'enregistrement, l'installation reprend automatiquement. La clé est locale, exclue des exports de réglages et envoyée uniquement à l'API officielle dans l'en-tête `x-api-key`. Pour obtenir une clé, utilisez le portail développeur CurseForge for Studios.
+
+Pour trouver les références : un export CurseForge fournit `projectID` et `fileID` dans `manifest.json`. Pour un mod isolé, le File ID apparaît dans l'URL de la version sous `/files/<fileId>` ; le Project ID est visible dans les détails du projet ou dans un manifeste. Valkream attend `projectId-fileId` (ex. `12345-67890`) ; une URL de page de mod CurseForge seule n'est pas une référence valide.
+
+Dans l'assistant Tools, l'étape Mods permet de charger une entrée CurseForge, d'importer un manifeste ou une liste depuis un fichier, ou de lire un JSON/ZIP CurseForge accessible par lien. On peut ajouter des références `projectId-fileId`, comparer les `fileId` aux fichiers publiés, choisir les versions et générer les métadonnées de l'onglet Mods. La liste générale de l'onglet Mods accepte aussi ces sources via son sélecteur d'API et son import de fichier ; les résultats sont fusionnés avec les autres sources. Les archives contenant des fichiers `overrides` peuvent générer l'onglet Mods, mais leur republication depuis l'éditeur est bloquée afin d'éviter de perdre ces fichiers.
 
 ## Mods Thunderstore
 
@@ -307,9 +328,14 @@ La résolution des dépendances **transitives** Thunderstore reste désactivée 
 
 ## Onglet Tools (admin)
 
-- **Assistant de mise à jour** (en avant, remplace Publier et Incrémenter) : 4 étapes. 1) Source : jeu + canal, latest en ligne (`tools:remote-game`), fichier ou texte collé ; c'est la référence de comparaison. 2) Entrées : une carte par entrée (type, version, listes `to_ignore` / `gameFolderToRemove` / `gameFolderToPreserve`, `content` par option, zip et manifeste de hash générés depuis un dossier avec `tools:build-zip` / `tools:hash-folder`, YAML avancé), ajout, retrait, désactivation / réactivation des entrées commentées. Pour une entrée `thunderstore_modpack_url` : liste des mods éditable (dans l'entrée ou dans le JSON du serveur : ajout par `Auteur-Nom` ou lien de page, retrait, version, recherche des mises à jour, publication sous une nouvelle version) ; en haut de l'étape, **générer les modpacks** depuis un dossier `plugins` (`tools:scan-mods`, `tools:classify-mods`, `tools:zip-mods`) : chaque mod est cherché sur Thunderstore puis Hexium, les mods inconnus des deux sont « personnalisés » (archive `zip_url` avec hash), les JSON et entrées sont créés ou réécrits, avec alerte si le nom d'entrée n'a pas de dossier d'installation (`entryPaths`). Ancien bouton : bouton « Mettre à jour les mods » (dernière version de chaque mod sur Thunderstore ou Hexium, choix des mods à monter, liste inline ou JSON du modpack republié sous la nouvelle version). Pour une entrée `steam_library` / `depot_steam` : bloc « Nouvelle version Steam » (version du jeu, buildid, manifeste SteamDB et depot par plateforme ; chaque plateforme cochée est téléchargée par DepotDownloader, hashée puis supprimée, et écrit `version`, `buildid`, `content` (hash.json, lien dérivé de l'ancien avec la nouvelle version), `hash` et `depot` ; les plateformes non cochées gardent leurs données). 3) Notes de la version (`changelog.json`), événement, maintenance et contributeurs (JSON liés, aperçu simplifié) ; les dates se saisissent dans le fuseau choisi (local, Québec, Paris, UTC) et sont écrites en UTC (`…Z`), avec raccourcis « maintenant » et durées. 4) Résumé : incrément (`bump`, seules les entrées modifiées montent), liste des changements, alertes (version, version d'entrée, hash à refaire ou absent, notes manquantes, entrées désactivées), vérification des liens, canal de destination (beta → stable), puis `tools:save-files` écrit tout dans l'arborescence `games/<id>/…` d'un dossier choisi, avec l'ancien latest daté en option. Toute édition du YAML passe par `main/src/instances/tools/latest-editor.ts` (commentaires conservés). Les options de chaque entrée viennent d'un catalogue unique (`main/src/instances/remote/entry-options.ts`) : chaque option est éditée selon sa valeur (chaîne, valeur par plateforme, liste, YAML libre), s'ajoute depuis une liste filtrée par type d'entrée (ou par nom personnalisé), et le résultat est validé en direct par le même validateur que le launcher (`validate-entry.ts`) ; une option absente du catalogue est signalée. **Ajouter un paramètre** : le valider dans `validate-entry.ts`, l'ajouter au catalogue, puis sa description dans l'i18n (`assistant.options.desc.<clé>`) ; un test échoue si le validateur lit une option que le catalogue ne connaît pas. Les anciens petits outils (hash, Steam, comparaison, mods, réglages) sont supprimés : l'assistant les remplace.
+- **Assistant de mise à jour** (en avant, remplace Publier et Incrémenter) : 7 étapes (Jeu, Index, Canal et source, Entrées, Mods, Notes, Résumé). La source du latest peut être en ligne, un fichier ou du texte collé. L'éditeur d'entrées gère type, version, listes `to_ignore` / `gameFolderToRemove` / `gameFolderToPreserve`, `content` par plateforme, archive et manifeste de hash générés depuis un dossier, YAML avancé, ajout/retrait et désactivation/réactivation d'entrées.
+  - Dans l'étape **Mods**, les entrées Thunderstore / Hexium, Nexus et CurseForge peuvent être chargées depuis l'entrée, un lien pris en charge ou un fichier. Les listes sont éditables (ajout/retrait/version), les versions peuvent être vérifiées et épinglées, puis leurs métadonnées sont générées dans la liste de l'onglet Mods. L'import depuis fichier et le sélecteur d'API du générateur prennent en charge les références CurseForge et manifestes exportés ; la fusion conserve les autres sources. Les archives CurseForge avec `overrides` ne peuvent pas être republiées par cet éditeur.
+  - Le générateur de modpacks depuis un dossier `plugins` (`tools:scan-mods`, `tools:classify-mods`, `tools:zip-mods`) recherche les mods sur Thunderstore puis Hexium ; ceux qui sont inconnus sont classés « personnalisés » et regroupés en archive `zip_url` avec hash. Les JSON/entrées sont créés ou réécrits, avec alerte si une entrée n'a pas de dossier d'installation (`entryPaths`).
+  - Pour `steam_library` / `depot_steam`, le bloc « Nouvelle version Steam » permet de saisir version, buildid et manifeste SteamDB par plateforme ; les plateformes cochées sont téléchargées avec DepotDownloader, hashées puis supprimées, et leurs valeurs `version`, `buildid`, `content`, `hash` et `depot` sont mises à jour. Les plateformes non cochées gardent leurs données.
+  - Les étapes Notes (changelog, événement, maintenance, contributeurs) et Résumé gèrent l'aperçu, l'incrément des versions modifiées, les alertes (versions, hash à refaire, notes manquantes, entrées désactivées), la vérification des liens, le canal de destination (beta → stable) et l'enregistrement de l'arborescence `games/<id>/…`, avec copie datée de l'ancien latest en option. Les dates sont saisies dans le fuseau choisi puis écrites en UTC.
+  - Toute édition YAML conserve les commentaires. Les options proposées viennent du catalogue `main/src/instances/remote/entry-options.ts` et sont validées en direct par `validate-entry.ts`.
 - **Hash d'un dossier** : choix du dossier par dialogue, motifs `to_ignore` optionnels → `hash` du latest.yml, `hash.json` (copier / enregistrer), export `hash.json` + `hash/` prêt pour le backend. Même algorithme que `scripts/build-manifest.ts` (`instances/tools/hash-folder.ts`).
-- **Liste de mods depuis un manifest** : dépendances Thunderstore (une par ligne, tableau JSON ou lien) → `ModDisplay[]` avec image, description et lien (API Thunderstore), aperçu, copie / enregistrement pour `mods.config.json` (`instances/tools/mods-list.ts`).
+- **Liste de mods** : selon le sélecteur d'API (Thunderstore, Hexium, Nexus ou CurseForge), importe une liste, un manifeste, un lien pris en charge ou un fichier ; récupère nom, résumé, image et lien de chaque mod, puis permet de fusionner les résultats dans le JSON de l'onglet Mods (`instances/tools/mods-list.ts` et `curseforge-mods.ts`).
 
 
 ## Dossier d'installation, versions du launcher et mises à jour

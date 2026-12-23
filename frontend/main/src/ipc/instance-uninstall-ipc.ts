@@ -13,6 +13,7 @@ import { getInstanceInfos, getInstanceInspector } from "../instances/services.js
 import { instanceRootPath } from "../lib/fs/paths.js";
 import { removeTreeWithProgress } from "../lib/fs/remove-progress.js";
 import DirsManager from "../core/dirs.js";
+import { scanInstalledInstances } from "../instances/local/installed-scan.js";
 import { LocalizedError } from "../lib/errors/localized-error.js";
 import { assertIdle, assertNotMoving, isChannel, listDeprecated, resolve } from "./instance-ipc-common.js";
 
@@ -33,6 +34,8 @@ const removeWithProgress = async (
 };
 
 export default function registerInstanceUninstallIpc(): void {
+  ipcMain.handle("instances:installed", () => scanInstalledInstances(DirsManager.gamesRoot()));
+
   // Installations que le launcher ne propose plus : listées pour pouvoir les désinstaller
   ipcMain.handle("instances:deprecated", () => listDeprecated());
 

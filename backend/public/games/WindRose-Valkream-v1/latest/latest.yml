@@ -1,0 +1,26 @@
+version: 1.0.0
+
+game-base:
+  windrose:
+    version: 1.0.0
+    type: empty
+
+game-details:
+  ue4ss:
+    version: 1.0.0
+    type: empty
+  mods-ue4ss-1:
+    version: 1.0.0
+    type: empty
+  mods-ue4ss-2:
+    version: 1.0.0
+    type: empty
+  mods-admin-ue4ss:
+    version: 1.0.0
+    type: empty
+  mods-r5:
+    version: 1.0.0
+    type: empty
+  mods-admin-r5:
+    version: 1.0.0
+    type: empty

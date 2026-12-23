@@ -31,6 +31,9 @@ jobs:
       # Tests du moteur, de la config main et des fichiers de backend/public
       - run: yarn workspace Valkream-Launcher test
 
+      # Budgets des vrais assets du renderer (vidéos, PNG et modèles GLB)
+      - run: yarn workspace Valkream-Launcher check:assets
+
       # Politique de cache du backend
       - run: yarn workspace dev-file-server test
 

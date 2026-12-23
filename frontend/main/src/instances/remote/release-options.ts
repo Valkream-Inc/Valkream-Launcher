@@ -22,6 +22,7 @@ import { isFetchableLink } from "./link.js";
 import type { ParamResolver } from "./ParamResolver.js";
 import { resolveVariants, type VariantContext } from "./variants.js";
 import { isObject } from "../../lib/format/guards.js";
+import { isSafeRelativePath } from "../../lib/fs/paths.js";
 
 export const RELEASE_TIERS = ["game-base", "game-details"] as const;
 
@@ -131,7 +132,7 @@ export const flattenRelease = async (
   raw: unknown,
   platform: GamePlatform,
   resolver: ParamResolver,
-  entryPaths: Readonly<Record<string, RawOption<string>>>,
+  entryPaths: Readonly<Record<string, RawOption<string | string[]>>>,
   context: VariantContext = {},
 ): Promise<FlatRelease> => {
   if (!isObject(raw)) return { release: raw as ReleaseConfig, errors: [] };
@@ -158,9 +159,42 @@ export const flattenRelease = async (
         delete selected.path;
         // Aucun dossier d'installation (entrée inconnue du main, ou sans valeur pour cette plateforme) : ignorée.
         if (!(name in entryPaths)) return;
-        const installPath = pickPlatform(entryPaths[name], platform);
-        if (installPath === undefined || installPath === null) return;
-        selected.path = installPath;
+        delete selected.installPaths;
+        const configuredPaths = pickPlatform(entryPaths[name], platform);
+        if (configuredPaths === undefined || configuredPaths === null) return;
+        const installPaths =
+          typeof configuredPaths === "string"
+            ? [configuredPaths]
+            : Array.isArray(configuredPaths) && configuredPaths.every((item) => typeof item === "string")
+              ? configuredPaths
+              : [];
+        if (installPaths.length === 0 || installPaths.some((item) => !isSafeRelativePath(item))) {
+          errors.push(`${prefix}.path : chemin(s) relatif(s) sûr(s) attendu(s) dans entryPaths`);
+          return;
+        }
+        const normalizedPaths = installPaths.map((item) =>
+          item
+            .replace(/\\/g, "/")
+            .split("/")
+            .filter((segment) => segment !== "" && segment !== ".")
+            .join("/")
+            .toLowerCase(),
+        );
+        if (normalizedPaths.some((item) => item === "")) {
+          errors.push(`${prefix}.path : un chemin d'installation ne peut pas viser la racine`);
+          return;
+        }
+        const overlaps = normalizedPaths.some((item, index) =>
+          normalizedPaths.some((other, otherIndex) =>
+            index !== otherIndex && (item === other || item.startsWith(`${other}/`) || other.startsWith(`${item}/`)),
+          ),
+        );
+        if (overlaps) {
+          errors.push(`${prefix}.path : destinations identiques ou imbriquées interdites dans entryPaths`);
+          return;
+        }
+        selected.path = installPaths[0];
+        if (installPaths.length > 1) selected.installPaths = installPaths;
 
         const result = await resolveEntryLinks(selected, { ...context, platform }, resolver, prefix);
         // Aucune config pour cette entrée (type absent, ou contenu absent sauf type `empty`) : ignorée.

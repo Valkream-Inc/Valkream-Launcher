@@ -43,6 +43,7 @@ describe("InstanceInfos : maintenance planifiée, disponibilité, « Rejoindre �
     assert.equal(joinUrlFor({ launchInServerDetails: true, server }), "steam://connect/1.2.3.4:2457");
     assert.equal(joinUrlFor({ launchInServerDetails: false, server }), undefined);
     assert.equal(joinUrlFor({ server }), undefined);
+    assert.equal(joinUrlFor({ launchInServerDetails: true }), undefined);
   });
 });
 
@@ -114,6 +115,28 @@ describe("InstanceInfos", () => {
 
   it("instance inconnue : lève", async () => {
     await assert.rejects(() => make({}).infos.get("nope"), /inconnue/);
+  });
+
+  it("instance sans serveur : ne lance pas de requête GameDig", async () => {
+    const resolver = {
+      urlOf: (link: string) => link,
+      getJson: async () => ({ value: index({}), source: "online" }),
+    } as unknown as ParamResolver;
+    let queries = 0;
+    const infos = new InstanceInfos({
+      configs: [{ ...config, server: undefined }],
+      resolver,
+      platform: "win32",
+      queryServer: async () => {
+        queries++;
+        throw new Error("should not query");
+      },
+    });
+    const result = await infos.get("g");
+
+    assert.deepEqual(result.serverInfos, { status: "server offline" });
+    assert.equal(result.joinUrl, undefined);
+    assert.equal(queries, 0);
   });
 
   it("requête serveur de jeu partagée pendant 4 s, puis renouvelée", async () => {

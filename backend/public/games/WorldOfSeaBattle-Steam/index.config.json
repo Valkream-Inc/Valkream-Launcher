@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "WorldOfSeaBattle-Steam",
+  "old": false,
+  "enabled": {
+    "win32": true,
+    "darwin": true,
+    "linux": true
+  }
+}

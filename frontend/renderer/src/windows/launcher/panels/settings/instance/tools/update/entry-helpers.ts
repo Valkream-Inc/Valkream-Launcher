@@ -7,7 +7,7 @@
 
 import { parse as parseYaml } from "yaml";
 
-export const ENTRY_TYPES = ["zip_url", "hash_url", "thunderstore_modpack_url", "nexus_modpack_url", "steam_library", "depot_steam", "empty"] as const;
+export const ENTRY_TYPES = ["zip_url", "hash_url", "thunderstore_modpack_url", "nexus_modpack_url", "curseforge_modpack_url", "steam_library", "depot_steam", "empty"] as const;
 
 /** Options modifiables en YAML libre (par plateforme, langue, canal…). */
 export const EDITABLE_KEYS = [

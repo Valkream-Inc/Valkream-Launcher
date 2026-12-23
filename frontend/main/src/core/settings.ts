@@ -26,7 +26,10 @@ export const isValidSetting = (key: SettingKey, value: unknown): boolean => {
     case "language":
       return value === "fr" || value === "en";
     case "nexusApiKey":
+    case "curseforgeApiKey":
       return typeof value === "string";
+    case "nexusProtocolEnabled":
+      return typeof value === "boolean";
     case "settingsZoom":
       return (
         typeof value === "number" &&
@@ -66,6 +69,8 @@ class SettingsManager {
     launcherTheme: "modern",
     backgroundType: "video",
     nexusApiKey: "",
+    curseforgeApiKey: "",
+    nexusProtocolEnabled: false,
     settingsZoom: 1,
     language: Intl.DateTimeFormat().resolvedOptions().locale.startsWith("fr")
       ? "fr"

@@ -9,7 +9,14 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
-import { extensionRoots, findExtensionDir } from "./dev-tools.js";
+import {
+  adaptFirefoxManifestForElectron,
+  extensionRoots,
+  firefoxProfileDirectories,
+  firefoxProfileRoots,
+  findExtensionDir,
+  findFirefoxReactDevTools,
+} from "./dev-tools.js";
 
 let root: string;
 beforeEach(() => {
@@ -65,5 +72,74 @@ describe("dev-tools", () => {
           p.includes("com.operasoftware.Opera"),
       ),
     );
+  });
+
+  it("cherche React DevTools dans les profils Firefox Windows, Linux et macOS", () => {
+    const win = firefoxProfileRoots(
+      "win32",
+      { APPDATA: "C:\\R" },
+      "C:\\U",
+    );
+    assert.ok(win[0].includes("Mozilla"));
+    assert.ok(win[0].endsWith("Profiles"));
+
+    const linux = firefoxProfileRoots("linux", {}, "/home/x");
+    assert.ok(linux.some((p) => p.includes(".mozilla") && p.includes("firefox")));
+
+    const mac = firefoxProfileRoots("darwin", {}, "/Users/x");
+    assert.ok(mac.some((p) => p.includes("Application Support") && p.endsWith("Profiles")));
+  });
+
+  it("lit les profils Firefox personnalisés déclarés dans profiles.ini", () => {
+    const profileRoot = path.join(root, "firefox", "Profiles");
+    const customProfile = path.join(root, "firefox", "custom-profile");
+    const xpi = path.join(customProfile, "extensions", "@react-devtools.xpi");
+    fs.mkdirSync(path.dirname(xpi), { recursive: true });
+    fs.mkdirSync(profileRoot, { recursive: true });
+    fs.writeFileSync(
+      path.join(root, "firefox", "profiles.ini"),
+      "[Profile0]\nName=custom\nIsRelative=1\nPath=custom-profile\n",
+    );
+    fs.writeFileSync(xpi, "xpi");
+
+    assert.ok(firefoxProfileDirectories([profileRoot]).includes(customProfile));
+    assert.deepEqual(findFirefoxReactDevTools([profileRoot]), { path: xpi, archived: true });
+  });
+
+  it("convertit le background Firefox MV3 en service worker Chromium pour Electron", () => {
+    const extensionDir = path.join(root, "firefox-extension");
+    fs.mkdirSync(extensionDir);
+    const manifestPath = path.join(extensionDir, "manifest.json");
+    fs.writeFileSync(
+      manifestPath,
+      JSON.stringify({
+        manifest_version: 3,
+        browser_specific_settings: { gecko: { id: "@react-devtools" } },
+        background: { scripts: ["build/background.js"] },
+        web_accessible_resources: [{ resources: ["panel.html"], matches: ["<all_urls>"], extension_ids: [] }],
+      }),
+    );
+
+    adaptFirefoxManifestForElectron(extensionDir);
+
+    assert.deepEqual(JSON.parse(fs.readFileSync(manifestPath, "utf8")), {
+      manifest_version: 3,
+      background: { service_worker: "build/background.js" },
+      web_accessible_resources: [{ resources: ["panel.html"], matches: ["<all_urls>"] }],
+    });
+  });
+
+  it("trouve le XPI Firefox et une extension déjà décompressée", () => {
+    const profileRoot = path.join(root, "profiles");
+    const xpi = path.join(profileRoot, "profile-x", "extensions", "@react-devtools.xpi");
+    fs.mkdirSync(path.dirname(xpi), { recursive: true });
+    fs.writeFileSync(xpi, "xpi");
+    assert.deepEqual(findFirefoxReactDevTools([profileRoot]), { path: xpi, archived: true });
+    fs.rmSync(xpi);
+
+    const unpacked = path.join(profileRoot, "profile-y", "extensions", "@react-devtools");
+    fs.mkdirSync(unpacked, { recursive: true });
+    fs.writeFileSync(path.join(unpacked, "manifest.json"), "{}");
+    assert.deepEqual(findFirefoxReactDevTools([profileRoot]), { path: unpacked, archived: false });
   });
 });

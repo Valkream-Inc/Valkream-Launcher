@@ -186,6 +186,10 @@ const validateResolvedIndex = (
     }
   }
 
+  if (raw.old !== undefined && typeof raw.old !== "boolean") {
+    errors.push(`${where}.old : booléen attendu`);
+  }
+
   if (
     raw.requiredSpaceMb !== undefined &&
     !(typeof raw.requiredSpaceMb === "number" && Number.isFinite(raw.requiredSpaceMb) && raw.requiredSpaceMb > 0)

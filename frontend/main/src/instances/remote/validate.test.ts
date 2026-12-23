@@ -74,6 +74,11 @@ describe("validateRemoteIndex", () => {
     const index = { ...validIndex(), enabled: {}, event: { name: "e" }, mods: [{ name: "m" }] };
     assert.equal(validateRemoteIndex(index).ok, true);
   });
+
+  it("valide le booléen old de l'index", () => {
+    assert.equal(validateRemoteIndex({ ...validIndex(), old: true }).ok, true);
+    assert.match(errorsOf(validateRemoteIndex({ ...validIndex(), old: "true" })), /index\.old : booléen attendu/);
+  });
 });
 
 describe("maintenance de l'index", () => {
@@ -234,6 +239,19 @@ describe("validateReleaseConfig", () => {
     assert.equal(errorsOf(validateReleaseConfig({ version: "0.0.0", "game-details": { mods: local } })), "");
   });
 
+  it("CurseForge : références projectId-fileId et manifestes exportés sont acceptés", () => {
+    const list = { ...validEntry(), type: "curseforge_modpack_url", content: ["123-456", "789-1011"] };
+    assert.equal(errorsOf(validateReleaseConfig({ version: "0.0.0", "game-details": { mods: list } })), "");
+    const manifest = {
+      ...validEntry(),
+      type: "curseforge_modpack_url",
+      content: { manifestType: "minecraftModpack", files: [{ projectID: 123, fileID: 456 }], overrides: "overrides" },
+    };
+    assert.equal(errorsOf(validateReleaseConfig({ version: "0.0.0", "game-details": { mods: manifest } })), "");
+    const invalid = { ...list, content: ["123-0"] };
+    assert.match(errorsOf(validateReleaseConfig({ version: "0.0.0", "game-details": { mods: invalid } })), /projectId-fileId/);
+  });
+
   it("champs réservés : folder_in_zip à zip_url/hash_url, zip à hash_url, api-url à thunderstore/nexus", () => {
     const entry = { ...validEntry(), type: "hash_url", "hash-folder": "/h/", folder_in_zip: "x", "api-url": "https://a.b" };
     const errors = errorsOf(validateReleaseConfig({ version: "0.0.0", "game-base": { v: entry } }));
@@ -244,6 +262,18 @@ describe("validateReleaseConfig", () => {
     assert.match(errorsOf(validateReleaseConfig({ version: "0.0.0", "game-base": { v: other } })), /zip : réservé à hash_url/);
     const bad = { ...entry, zip: "pas un lien" };
     assert.match(errorsOf(validateReleaseConfig({ version: "0.0.0", "game-base": { v: bad } })), /zip : lien de l'archive attendu/);
+  });
+
+  it("folder_in_zip en liste : une destination par chemin d'installation", () => {
+    const multi = {
+      ...validEntry(),
+      path: "game/client",
+      installPaths: ["game/client", "game/server"],
+      folder_in_zip: ["client", "server"],
+    };
+    assert.equal(errorsOf(validateReleaseConfig({ version: "0.0.0", "game-base": { v: multi } })), "");
+    const mismatch = { ...multi, folder_in_zip: ["client"] };
+    assert.match(errorsOf(validateReleaseConfig({ version: "0.0.0", "game-base": { v: mismatch } })), /folder_in_zip : 2 valeur\(s\) attendue\(s\)/);
   });
 
   it("key : réservé à hash_url / thunderstore, chemin pointé valide", () => {

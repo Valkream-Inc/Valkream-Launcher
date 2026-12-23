@@ -8,6 +8,7 @@
 
 import os from "os";
 import path from "path";
+import { shell } from "electron";
 
 import type { Channel, GamePlatform } from "@shared/types";
 
@@ -72,6 +73,8 @@ export const getInstanceInstaller = (): InstanceInstaller => {
     platform: platform(),
     io: realInstallIO,
     nexusApiKey: () => SettingsManager.getSetting("nexusApiKey"),
+    curseforgeApiKey: () => SettingsManager.getSetting("curseforgeApiKey"),
+    openExternal: (url) => shell.openExternal(url),
     keepBackups: () => SettingsManager.getSetting("rollbackBackups"),
     language: async () => ((await SettingsManager.getSetting("language")) === "en" ? "en" : "fr"),
   });

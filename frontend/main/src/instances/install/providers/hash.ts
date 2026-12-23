@@ -61,14 +61,24 @@ const extractFromZip = async (
   context: ProviderContext,
   zipUrl: string,
   files: ReadonlySet<string>,
+  folderInZip: string | undefined,
+  targetIndex: number,
 ): Promise<string> => {
-  const extractDir = path.join(context.tempDir, `${context.name}.unzipped`);
-  await fetchArchive(context, zipUrl, extractDir, (relative) => files.has(relative), `${context.name} : archive`);
+  const extractDir = path.join(context.tempDir, `${context.name}.unzipped.${targetIndex}`);
+  await fetchArchive(
+    context,
+    zipUrl,
+    extractDir,
+    (relative) => files.has(relative),
+    `${context.name} : archive`,
+    undefined,
+    folderInZip,
+  );
   return extractDir;
 };
 
 const createHashProvider = (source: "remote" | "steam" | "depot"): Provider => async (context) => {
-  const { entry, entryDir, tempDir, plan, platform, resolver, io, hashes, name, signal, beforeCommit } = context;
+  const { entry, entryDir, entryDirs, tempDir, plan, platform, resolver, io, hashes, name, signal, beforeCommit } = context;
 
   const content = entry.content;
   if (content === undefined || Array.isArray(content)) {
@@ -86,7 +96,7 @@ const createHashProvider = (source: "remote" | "steam" | "depot"): Provider => a
   const baseUrl = folderLink !== undefined ? String(folderLink).replace(/\/*$/, "/") : undefined;
   const steamGame = source !== "remote" ? await context.steam() : null;
   const mismatched: string[] = [];
-  fs.mkdirSync(entryDir, { recursive: true });
+  for (const targetDir of entryDirs) fs.mkdirSync(targetDir, { recursive: true });
 
   const wanted = Object.entries(manifest)
     .map(([file, hash]) => [normalizeRelative(file), hash.toLowerCase()] as const)
@@ -95,27 +105,34 @@ const createHashProvider = (source: "remote" | "steam" | "depot"): Provider => a
   // Fichiers à récupérer : absents ou différents (et pas conservés).
   // La vérification des fichiers déjà présents (plusieurs Go) a sa propre progression, en octets.
   const toFetch: (readonly [string, string])[] = [];
-  const existing = wanted.map(([file]) => resolveInside(entryDir, file)).map((destination) => {
-    try {
-      return fs.statSync(destination).size;
-    } catch {
-      return 0;
-    }
-  });
-  const verifyTotal = existing.reduce((sum, size) => sum + size, 0);
+  const existing = wanted.map(([file]) =>
+    entryDirs.map((targetDir) => {
+      try {
+        return fs.statSync(resolveInside(targetDir, file)).size;
+      } catch {
+        return 0;
+      }
+    }),
+  );
+  const verifyTotal = existing.flat().reduce((sum, size) => sum + size, 0);
   const verifyStartedAt = Date.now();
   let verified = 0;
   for (const [index, item] of wanted.entries()) {
     const [file, expected] = item;
-    const destination = resolveInside(entryDir, file);
-    const exists = existing[index] > 0 || fs.existsSync(destination);
-    if (exists && (await hashes.hash(destination)) === expected) {
-      verified += existing[index];
+    let needsFetch = false;
+    for (const [pathIndex, targetDir] of entryDirs.entries()) {
+      const destination = resolveInside(targetDir, file);
+      const exists = existing[index][pathIndex] > 0 || fs.existsSync(destination);
+      if (exists && (await hashes.hash(destination)) === expected) {
+        verified += existing[index][pathIndex];
+      } else if (shouldWriteFile(file, plan, exists)) {
+        needsFetch = true;
+      } else {
+        verified += existing[index][pathIndex];
+      }
       if (verifyTotal > 0) context.report("verify", context.t("progress.verify", { label: name }), progressOf(verified, verifyTotal, verifyStartedAt));
-      continue;
     }
-    verified += existing[index];
-    if (shouldWriteFile(file, plan, exists)) toFetch.push(item);
+    if (needsFetch) toFetch.push(item);
   }
 
   // Source de jeu absente alors qu'il reste des fichiers à fournir : on dit lesquels (mise à jour par différence :
@@ -138,9 +155,23 @@ const createHashProvider = (source: "remote" | "steam" | "depot"): Provider => a
 
   // Installation complète : une archive vaut mieux que des centaines de petits fichiers.
   const zipUrl = entry.zip;
-  let unzipped: string | undefined;
+  const unzippedDirs: (string | undefined)[] = entryDirs.map(() => undefined);
   if (zipUrl !== undefined && toFetch.length > 0 && toFetch.length > wanted.length * ZIP_MIN_RATIO) {
-    unzipped = await extractFromZip(context, zipUrl, new Set(toFetch.map(([file]) => file)));
+    const folders = Array.isArray(entry.folder_in_zip)
+      ? entry.folder_in_zip
+      : [typeof entry.folder_in_zip === "string" ? entry.folder_in_zip : undefined];
+    const count = Array.isArray(entry.folder_in_zip) ? entryDirs.length : 1;
+    for (let index = 0; index < count; index++) {
+      const extracted = await extractFromZip(
+        context,
+        zipUrl,
+        new Set(toFetch.map(([file]) => file)),
+        folders[index],
+        index,
+      );
+      if (count === 1) unzippedDirs.fill(extracted);
+      else unzippedDirs[index] = extracted;
+    }
   }
 
   // Steam / depot : AVANT toute copie, chaque fichier du joueur est vérifié par son hash. Un fichier invalide (autre version)
@@ -163,7 +194,9 @@ const createHashProvider = (source: "remote" | "steam" | "depot"): Provider => a
     );
   };
   if (steamGame) {
-    const candidates = toFetch.filter(([file]) => !(unzipped && fs.existsSync(path.join(unzipped, file))));
+    const candidates = toFetch.filter(([file]) =>
+      !unzippedDirs.some((directory) => directory && fs.existsSync(path.join(directory, file))),
+    );
     const sizes = candidates.map(([file]) => {
       try {
         return fs.statSync(path.join(steamGame.dir, ...file.split("/"))).size;
@@ -200,7 +233,7 @@ const createHashProvider = (source: "remote" | "steam" | "depot"): Provider => a
   // Tailles connues d'avance pour un vrai pourcentage et un total : fichier local (archive extraite, copie Steam)
   // sinon taille distante (requête HEAD, tolérante : une taille inconnue est estimée à la moyenne des autres).
   const sizeOfLocal = (file: string): number | undefined => {
-    for (const base of [unzipped, steamGame?.dir]) {
+    for (const base of [...unzippedDirs, steamGame?.dir]) {
       if (!base) continue;
       try {
         return fs.statSync(path.join(base, ...file.split("/"))).size;
@@ -230,8 +263,11 @@ const createHashProvider = (source: "remote" | "steam" | "depot"): Provider => a
     // Nom stable (hash du chemin) : un téléchargement interrompu est repris à la synchro suivante.
     const partial = path.join(tempDir, `${name}.${createHash("sha1").update(file).digest("hex").slice(0, 12)}.part`);
 
-    const fromZip = unzipped ? path.join(unzipped, file) : undefined;
-    if (fromZip && fs.existsSync(fromZip) && (await hashFile(fromZip)) === expected) {
+    const fromZip = unzippedDirs
+      .filter((directory): directory is string => directory !== undefined)
+      .map((directory) => path.join(directory, file))
+      .find((candidate) => fs.existsSync(candidate));
+    if (fromZip && (await hashFile(fromZip)) === expected) {
       const size = fs.statSync(fromZip).size;
       stageVerified(file, fromZip);
       progress.skip(size, file);
@@ -270,13 +306,21 @@ const createHashProvider = (source: "remote" | "steam" | "depot"): Provider => a
     progress.finish(file, bytes);
   });
 
-  if (unzipped) fs.rmSync(unzipped, { recursive: true, force: true });
+  for (const directory of new Set(unzippedDirs.filter((item): item is string => item !== undefined))) {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
 
   // Tout est prêt et vérifié : bascule.
   beforeCommit();
-  context.commit(stage, (relative, destination) => {
-    const expected = expectedByFile.get(relative);
-    if (expected) hashes.remember(destination, expected);
+  context.commit(stage, {
+    accept: (relative, targetIndex) => {
+      const targetDir = entryDirs[targetIndex] ?? entryDir;
+      return shouldWriteFile(relative, plan, fs.existsSync(resolveInside(targetDir, relative)));
+    },
+    onFile: (relative, destination) => {
+      const expected = expectedByFile.get(relative);
+      if (expected) hashes.remember(destination, expected);
+    },
   });
   return { hash: computed };
 };

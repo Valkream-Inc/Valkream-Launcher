@@ -93,12 +93,16 @@ export const contentSlots = (yamlText: string | undefined): { perPlatform: boole
     value = undefined;
   }
   if (value === undefined || value === null) return { perPlatform: false, slots: [] };
-  if (typeof value === "object" && !Array.isArray(value)) return { perPlatform: true, slots: Object.entries(value).map(([key, item]) => ({ key, value: item })) };
+  if (typeof value === "object" && !Array.isArray(value)) {
+    if (Array.isArray((value as { files?: unknown }).files))
+      return { perPlatform: false, slots: [{ key: "all", value }] };
+    return { perPlatform: true, slots: Object.entries(value).map(([key, item]) => ({ key, value: item })) };
+  }
   return { perPlatform: false, slots: [{ key: "all", value }] };
 };
 
 /** Nouveau `content` (JSON, YAML valide) : valeurs des emplacements donnés remplacées, les autres plateformes gardées telles quelles. */
-export const withContentSlots = (yamlText: string | undefined, assignments: Readonly<Record<string, string | string[]>>): string => {
+export const withContentSlots = (yamlText: string | undefined, assignments: Readonly<Record<string, unknown>>): string => {
   const { perPlatform, slots } = contentSlots(yamlText);
   if (!perPlatform) return JSON.stringify(assignments.all ?? Object.values(assignments)[0]);
   return JSON.stringify({ ...Object.fromEntries(slots.map((slot) => [slot.key, slot.value])), ...assignments });

@@ -22,6 +22,8 @@ export interface InstalledEntry {
   owned?: string[];
   /** Dossier de l'entrée (`path` de la config main) à l'installation : s'il change, l'entrée est réinstallée. */
   path?: string;
+  /** Dossiers supplémentaires de l'entrée. Absent dans les anciens états. */
+  paths?: string[];
   installedAt: string;
   /** Retour en arrière effectué : version du remote quittée, non reproposée tant qu'elle ne change pas. */
   rolledBack?: { version: string; hash?: string };
@@ -68,6 +70,7 @@ export const readInstallState = (installDir: string): InstallState => {
         ...(typeof entry.hash === "string" ? { hash: entry.hash } : {}),
         ...(owned ? { owned } : {}),
         ...(typeof entry.path === "string" ? { path: entry.path } : {}),
+        ...(Array.isArray(entry.paths) ? { paths: entry.paths.filter((item): item is string => typeof item === "string") } : {}),
         ...(isObject(entry.rolledBack) && typeof entry.rolledBack.version === "string"
           ? { rolledBack: { version: entry.rolledBack.version, ...(typeof entry.rolledBack.hash === "string" ? { hash: entry.rolledBack.hash } : {}) } }
           : {}),
@@ -85,7 +88,7 @@ export const writeInstallState = (installDir: string, state: InstallState): void
 export const recordInstalledEntry = (
   installDir: string,
   name: string,
-  entry: { version: string; hash?: string; owned?: string[]; path?: string },
+  entry: { version: string; hash?: string; owned?: string[]; path?: string; paths?: string[] },
   now: () => Date = () => new Date(),
 ): void => {
   const state = readInstallState(installDir);

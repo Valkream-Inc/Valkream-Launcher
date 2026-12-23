@@ -62,8 +62,13 @@ const definedOnly = <T extends object>(value: T | undefined): Partial<T> =>
  */
 export const joinUrlFor = (
   config: Pick<InstanceMainConfig, "launchInServerDetails" | "server">,
-  server: { host: string; port: number } = config.server,
-): string | undefined => (config.launchInServerDetails === true ? `steam://connect/${server.host}:${server.port}` : undefined);
+  server?: { host: string; port: number },
+): string | undefined => {
+  const target = server ?? config.server;
+  return config.launchInServerDetails === true && target
+    ? `steam://connect/${target.host}:${target.port}`
+    : undefined;
+};
 
 export class InstanceInfos {
   private readonly history = new AvailabilityHistory();
@@ -78,13 +83,17 @@ export class InstanceInfos {
     if (!config) throw new LocalizedError("err.unknownInstance", { id });
 
     const remote = await this.remote(config, channel);
-    const serverInfos = await this.server(config, remote.server || undefined);
+    const serverInfos: ServerInfos = config.server
+      ? await this.server(config, remote.server || undefined)
+      : { status: "server offline" };
 
     // Adresse effective (celle du remote par-dessus celle du launcher) : historique et lien « Rejoindre »
-    const target = { ...config.server, ...definedOnly(remote.server || undefined) };
+    const target = config.server
+      ? { ...config.server, ...definedOnly(remote.server || undefined) }
+      : undefined;
     const { now = Date.now } = this.options;
-    const key = `${config.id}|${target.host}:${target.port}`;
-    this.history.record(key, serverInfos.status === "server online", now());
+    const key = target ? `${config.id}|${target.host}:${target.port}` : `${config.id}|no-server`;
+    this.history.record(key, serverInfos.status !== "server offline", now());
     return {
       serverInfos,
       event: remote.event,
@@ -111,6 +120,7 @@ export class InstanceInfos {
 
   /** Réponse du serveur de jeu gardée quelques secondes ; une requête en cours est réutilisée. */
   private server(config: InstanceMainConfig, override?: RemoteServer): Promise<ServerInfos> {
+    if (!config.server) return Promise.resolve({ status: "server offline" });
     const { serverTtlMs = 4000, now = Date.now } = this.options;
     // Adresse du remote par-dessus celle du launcher (le type de protocole reste celui du launcher)
     const target: ServerQueryConfig = { ...config.server, ...definedOnly(override) };

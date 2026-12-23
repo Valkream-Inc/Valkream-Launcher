@@ -24,6 +24,7 @@ export default function ServerDetailsPopup({ open, onClose }: Props) {
   const { t } = useTranslation();
   const { serverInfos, maintenance, maintenanceStatus, availability, joinUrl } = useInfos();
   const online = serverInfos && serverInfos.status === "server online" ? serverInfos : null;
+  const reachable = serverInfos && serverInfos.status === "server reachable" ? serverInfos : null;
 
   const ago = (at: number) => {
     const { unit, count } = agoParts(Date.now() - at);
@@ -53,7 +54,11 @@ export default function ServerDetailsPopup({ open, onClose }: Props) {
     <Box sx={{ textAlign: "left", maxHeight: "50vh", overflowY: "auto", pr: 1 }}>
       {maintenanceBlock}
       <Typography sx={{ fontWeight: 700 }}>
-        {online ? t("home.serverOnlineDetails", { online: online.players.online, max: online.players.max }) : t("home.offline")}
+        {online
+          ? t("home.serverOnlineDetails", { online: online.players.online, max: online.players.max })
+          : reachable
+          ? t("home.serverReachableDetails", { ping: reachable.ping })
+          : t("home.offline")}
       </Typography>
       {online && (online.playerNames?.length ?? 0) > 0 && (
         <Typography variant="body2" sx={{ mb: 1, userSelect: "text" }}>
