@@ -282,6 +282,7 @@ const baseInstances: InstanceRenderConfig[] = [
       { entry: "mods-ue4ss-1" },
       { entry: "mods-ue4ss-2" },
       { entry: "mods-admin-ue4ss" },
+      { entry: "mods-logic" },
       { entry: "mods-r5" },
       { entry: "mods-admin-r5" },
     ],

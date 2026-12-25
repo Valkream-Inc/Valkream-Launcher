@@ -112,6 +112,7 @@ const instancesConfig: InstanceMainConfig[] = [
         "game/R5/Binaries/Win64/ue4ss/Mods",
         "game/R5/Builds/WindowsServer/R5/Binaries/Win64/ue4ss/Mods",
       ],
+      "mods-logic": ["game/R5/Content/Paks/LogicMods", "game/R5/Builds/WindowsServer/R5/Content/Paks/LogicMods"],
       "mods-r5": ["game/R5/Content/Paks/~mods", "game/R5/Builds/WindowsServer/R5/Content/Paks/~mods"],
       "mods-admin-r5": ["game/R5/Content/Paks/~mods", "game/R5/Builds/WindowsServer/R5/Content/Paks/~mods"],
     },

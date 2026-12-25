@@ -1,26 +1,41 @@
-version: 1.0.0
+version: 1.0.2
+buildDate: 2026-12-25T15:08:42.921Z
 
 game-base:
   windrose:
-    version: 1.0.0
-    type: empty
+    version: "0.10.0.9"
+    type: "steam_library"
+    content: "/games/WindRose-Valkream-v1/latest/hash/windrose-0.10.0.9.hash.json"
+    hash: "c430f6139aefa449f4189aab084d5e78a25a56827dda24e6c073ac82fb1fb58f"
+    depot: { "id": 3041231, "manifest": "4157021415624017122" }
+    to_ignore: [".DepotDownloader/**"]
+    buildid: 24803703
 
 game-details:
   ue4ss:
-    version: 1.0.0
-    type: empty
+    version: 1.0.2
+    type: "zip_url"
+    content: "/games/WindRose-Valkream-v1/latest/ue4ss-1.0.2.zip"
+    hash: "eb4d37d0f957b22cb04e9fcc2518275d4d7e7e9067ba0300a062486e43e44c9e"
   mods-ue4ss-1:
-    version: 1.0.0
-    type: empty
+    version: 1.0.2
+    type: "zip_url"
+    content: "/games/WindRose-Valkream-v1/latest/1.0.2-ue4ss-mods.zip"
+    hash: "9712063ae7f920ebe82554bc19e40a80233972d9bfea73d67d96343e4d671ea9"
   mods-ue4ss-2:
-    version: 1.0.0
+    version: 1.0.2
     type: empty
   mods-admin-ue4ss:
-    version: 1.0.0
+    version: 1.0.2
+    type: empty
+  mods-logic:
+    version: 1.0.2
     type: empty
   mods-r5:
-    version: 1.0.0
-    type: empty
+    version: 1.0.2
+    type: "zip_url"
+    content: "/games/WindRose-Valkream-v1/latest/1.0.2-R5-mods.zip"
+    hash: "7c6d8cfa12f851f2521e6727fea9da2cbd3753584c51546657076d72e5fde05b"
   mods-admin-r5:
-    version: 1.0.0
+    version: 1.0.2
     type: empty
