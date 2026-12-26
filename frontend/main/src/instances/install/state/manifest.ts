@@ -23,11 +23,11 @@ export const manifestHash = (
   toIgnore: readonly string[] = [],
 ): string => {
   const hash = createHash("sha256");
-  Object.keys(manifest)
-    .map(normalizeRelative)
-    .filter((file) => !matchesAny(file, toIgnore))
-    .sort()
-    .forEach((file) => hash.update(`${file}\0${manifest[file]}\n`));
+  Object.entries(manifest)
+    .map(([file, value]) => [normalizeRelative(file), value] as const)
+    .filter(([file]) => !matchesAny(file, toIgnore))
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .forEach(([file, value]) => hash.update(`${file}\0${value}\n`));
   return hash.digest("hex");
 };
 

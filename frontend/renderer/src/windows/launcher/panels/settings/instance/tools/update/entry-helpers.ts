@@ -6,6 +6,7 @@
  */
 
 import { parse as parseYaml } from "yaml";
+import { contentSlots, withPlatformSlot } from "./mod-helpers";
 
 export const ENTRY_TYPES = ["zip_url", "hash_url", "thunderstore_modpack_url", "nexus_modpack_url", "curseforge_modpack_url", "steam_library", "depot_steam", "empty"] as const;
 
@@ -81,6 +82,70 @@ export const suggestLink = (gameId: string, entry: string, kind: "zip" | "manife
   if (kind === "zip") return `/games/${gameId}/${slug}${version ? `-${fileSlug(version)}` : ""}.zip`;
   if (kind === "manifest") return `/games/${gameId}/hash/${slug}.json`;
   return `/games/${gameId}/hash/${slug}/`;
+};
+
+const FILE_TEMPLATE_KEYS = ["to_ignore", "folder_in_zip", "gameFolderToRemove", "gameFolderToPreserve"] as const;
+
+export interface FileEntryTemplate {
+  type: string;
+  entry: string;
+  yaml: Record<string, string>;
+}
+
+export interface EntryFileDefaults {
+  template?: FileEntryTemplate;
+  options: Record<string, string>;
+}
+
+const withPlatformSuffix = (link: string, slot: string): string =>
+  slot === "all" ? link : link.endsWith("/") ? `${link.slice(0, -1)}-${slot}/` : link.replace(/(\.[a-z.]+)$/i, `-${slot}$1`);
+
+const linksWithShape = (yamlText: string | undefined, linkFor: (slot: string) => string): string => {
+  const slots = contentSlots(yamlText);
+  const keys = slots.perPlatform && slots.slots.length > 0 ? slots.slots.map(({ key }) => key) : ["all"];
+  let result: string | undefined;
+  for (const key of keys) result = withPlatformSlot(result, key, linkFor(key));
+  return result ?? JSON.stringify(linkFor("all"));
+};
+
+/** Préremplit les options de fichiers d'une nouvelle entrée sans réutiliser de hash périmé ni le lien d'une autre entrée. */
+export const prefillEntryFileOptions = (
+  gameId: string,
+  entry: string,
+  type: string,
+  entries: readonly FileEntryTemplate[],
+): EntryFileDefaults => {
+  const isArchiveEntry = type === "zip_url" || type === "hash_url";
+  const template = isArchiveEntry
+    ? [...entries].reverse().find((item) => item.type === type && (item.yaml.content || FILE_TEMPLATE_KEYS.some((key) => item.yaml[key]) || item.yaml.zip || item.yaml["hash-folder"]))
+    : undefined;
+  const options: Record<string, string> = {};
+
+  if (isArchiveEntry) {
+    const contentKind = type === "zip_url" ? "zip" : "manifest";
+    options.content = linksWithShape(template?.yaml.content, (slot) => {
+      let link = suggestLink(gameId, entry, contentKind, type === "zip_url" ? "1" : undefined);
+      link = withPlatformSuffix(link, slot);
+      return type === "zip_url" ? link.replace(/\.zip$/i, ".tar.gz") : link;
+    });
+  }
+
+  if (template) {
+    for (const key of FILE_TEMPLATE_KEYS) {
+      if (template.yaml[key] !== undefined) options[key] = template.yaml[key];
+    }
+    if (type === "hash_url" && template.yaml["hash-folder"] !== undefined) {
+      options["hash-folder"] = JSON.stringify(suggestLink(gameId, entry, "files"));
+    }
+    if (type === "hash_url" && template.yaml.zip !== undefined) {
+      options.zip = linksWithShape(template.yaml.zip, (slot) => {
+        const link = withPlatformSuffix(suggestLink(gameId, entry, "zip", "1"), slot);
+        return link.replace(/\.zip$/i, ".tar.gz");
+      });
+    }
+  }
+
+  return { template, options };
 };
 
 /** Un lien de fichier du serveur : `/chemin` sans `..`, ou URL https. */

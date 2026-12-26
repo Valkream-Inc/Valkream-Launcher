@@ -850,7 +850,11 @@ describe("InstanceInstaller", () => {
       },
       "/manifest.json": gameManifest,
     });
-    const run = async (steamFiles: Record<string, string> | null, remote: Record<string, unknown> = steamRemote()) => {
+    const run = async (
+      steamFiles: Record<string, string> | null,
+      remote: Record<string, unknown> = steamRemote(),
+      beforeSync?: (world: ReturnType<typeof makeWorld>, steamDir: string) => void,
+    ) => {
       const steamDir = path.join(root, "steam-game");
       fs.rmSync(steamDir, { recursive: true, force: true });
       for (const [file, content] of Object.entries(steamFiles ?? {})) {
@@ -865,7 +869,12 @@ describe("InstanceInstaller", () => {
         inspector, resolver: world.resolver, platform: "win32", io: world.io,
         steamLocator: async () => (steamFiles ? { dir: steamDir, buildId: "222" } : null),
       });
-      return { ...world, steamDir, result: await installer.sync("g", "stable") };
+      beforeSync?.(world, steamDir);
+      return {
+        ...world,
+        steamDir,
+        result: await installer.sync("g", "stable"),
+      };
     };
 
     it("copie les fichiers de Steam (jamais téléchargés), nos fichiers viennent de hash-folder", async () => {
@@ -875,6 +884,22 @@ describe("InstanceInstaller", () => {
       assert.equal(read("stable", "game/mod.cfg"), "OURS");
       assert.deepEqual(downloads.filter((url) => /valheim|a\.dat/.test(url)), []);
       assert.ok(fs.existsSync(path.join(steamDir, "valheim.exe")), "le dossier Steam n'est jamais modifié");
+    });
+
+    it("refuse un fichier Steam modifié après vérification et pendant la copie", async () => {
+      const { result } = await run(
+        { "valheim.exe": "EXE-v1", "data/a.dat": "A" },
+        steamRemote(),
+        (world, steamDir) => {
+          world.io.size = async () => {
+            fs.writeFileSync(path.join(steamDir, "valheim.exe"), "EXE-v2");
+            return 1;
+          };
+        },
+      );
+
+      assert.match(result.failed[0]?.error ?? "", /hash invalide/);
+      assert.equal(fs.existsSync(path.join(dir("stable"), "game/valheim.exe")), false);
     });
 
     it("version Steam différente : refus explicite avec buildid, rien n'est installé", async () => {
@@ -917,6 +942,28 @@ describe("InstanceInstaller", () => {
       const { result } = await run(null, remote);
       assert.equal(result.failed[0]?.steamIssue?.depotAvailable, true);
       assert.match(result.failed[0]?.steamIssue?.guide ?? "", /DepotDownloader/);
+    });
+
+    it("DepotDownloader ne liste que les fichiers modifiés lors d'une mise à jour Steam", async () => {
+      const first = await run({ "valheim.exe": "EXE-v1", "data/a.dat": "A", "mod.cfg": "OURS" });
+      assert.deepEqual(first.result.failed, []);
+
+      const remote = steamRemote(false) as Record<string, any>;
+      const entry = remote["/stable.yml"]["game-base"].base;
+      entry.version = "2.0.0";
+      entry.depot = { id: 7, manifest: "123456789" };
+      remote["/manifest.json"] = { ...gameManifest, "valheim.exe": sha("EXE-v2") };
+
+      const { result } = await run(
+        { "valheim.exe": "EXE-v1", "data/a.dat": "A", "mod.cfg": "OURS" },
+        remote,
+      );
+
+      assert.equal(result.failed[0]?.steamIssue?.depotAvailable, true);
+      assert.deepEqual(
+        fs.readFileSync(path.join(dir("stable"), ".depot", "filelist.txt"), "utf8").trim().split(/\r?\n/),
+        ["valheim.exe"],
+      );
     });
 
     describe("depot_steam : DepotDownloader est la seule source", () => {

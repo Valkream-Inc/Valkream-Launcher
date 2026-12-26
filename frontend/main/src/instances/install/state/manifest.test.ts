@@ -23,6 +23,13 @@ describe("manifestHash", () => {
     assert.notEqual(manifestHash(manifest), manifestHash({ ...manifest, "a.txt": sha("x") }));
   });
 
+  it("normalise les séparateurs Windows sans perdre les valeurs de hash", () => {
+    assert.equal(
+      manifestHash(manifest),
+      manifestHash({ "a.txt": sha("a"), "b\\c.txt": sha("c") }),
+    );
+  });
+
   it("to_ignore : un fichier ignoré n'influence pas le hash", () => {
     const withLog = { ...manifest, "logs/run.log": sha("v1") };
     const withOtherLog = { ...manifest, "logs/run.log": sha("v2") };

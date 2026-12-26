@@ -2,15 +2,16 @@
  * @author Valkream Team
  * @license MIT-NC
  *
- * Étape 4 : version, résumé des changements, alertes, liens, canal de destination (passer une beta en stable)
+ * Étape finale : application de la montée choisie, résumé des changements, alertes, liens, canal de destination
+ * (passer une beta en stable)
  * et enregistrement de toute l'arborescence modifiée dans un dossier choisi.
  */
 
-import { Alert, Button, Checkbox, Chip, FormControlLabel, Stack, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
+import { Alert, Button, Checkbox, Chip, FormControlLabel, Stack, Typography } from "@mui/material";
 import { enqueueSnackbar } from "notistack";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { BumpPart, Channel, LatestWarning, OutputFile, ToolsLinkCheck } from "@shared/types";
+import type { Channel, LatestWarning, OutputFile, ToolsLinkCheck } from "@shared/types";
 
 import { archiveName } from "../../../../../../../instances/bump-latest";
 import { fail } from "../tool-helpers";
@@ -21,15 +22,12 @@ import { buildReadme, readmeModsOf } from "./readme";
 import { ALL_CHANNELS } from "./SourceStep";
 import { defaultLatestLink, treePath, type UpdateApi } from "./use-update-session";
 
-type Part = BumpPart | "none";
-
 const warningKey = (warning: LatestWarning): string => `${warning.code}:${"entry" in warning ? warning.entry : ""}:${"option" in warning ? warning.option : ""}:${"message" in warning ? warning.message : ""}`;
 
 export default function SummaryStep({ api }: { api: UpdateApi }) {
   const { t } = useTranslation();
   const { session, busy, apply, patch, targetLink, reset } = api;
   const view = session.view;
-  const [part, setPart] = useState<Part>("patch");
   const [archive, setArchive] = useState(true);
   const [readme, setReadme] = useState(false);
   const [links, setLinks] = useState<ToolsLinkCheck[] | null>(null);
@@ -49,8 +47,7 @@ export default function SummaryStep({ api }: { api: UpdateApi }) {
   if (!view) return null;
 
   const bump = async () => {
-    if (part === "none") return;
-    if (await apply([{ op: "bump", part, now: new Date().toISOString() }])) setLinks(null);
+    if (await apply([{ op: "bump", part: session.bumpPart, now: new Date().toISOString() }])) setLinks(null);
   };
 
   const checkLinks = async () => {
@@ -105,12 +102,9 @@ export default function SummaryStep({ api }: { api: UpdateApi }) {
         <Typography variant="subtitle2">{t("assistant.summary.versionTitle")}</Typography>
         <Typography variant="body2">{t("assistant.summary.versionLine", { from: originalVersion, to: view.version })}</Typography>
         <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", rowGap: 1, alignItems: "center" }}>
-          <ToggleButtonGroup exclusive size="small" value={part} onChange={(_event, next: Part | null) => next && setPart(next)} aria-label={t("assistant.summary.part")}>
-            {(["patch", "minor", "major"] as const).map((item) => (
-              <ToggleButton key={item} value={item}>{t(`tools.bump.${item}`)}</ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-          <Button variant="contained" size="small" disabled={busy || view.version !== originalVersion} onClick={bump}>{t("assistant.summary.bump")}</Button>
+          <Button variant="contained" size="small" disabled={busy || view.version !== originalVersion} onClick={bump}>
+            {t("assistant.summary.bumpSelected", { part: t(`tools.bump.${session.bumpPart}`) })}
+          </Button>
         </Stack>
         <Typography variant="caption">{t("assistant.summary.bumpHelp")}</Typography>
       </Stack>
@@ -182,7 +176,7 @@ export default function SummaryStep({ api }: { api: UpdateApi }) {
         </Stack>
         <ArchiveProgressBar active={saving} />
         {needsBump && (
-          <Alert severity="error" action={<Button color="inherit" size="small" disabled={busy || part === "none"} onClick={bump}>{t("assistant.summary.bumpNow")}</Button>}>
+          <Alert severity="error" action={<Button color="inherit" size="small" disabled={busy} onClick={bump}>{t("assistant.summary.bumpNow")}</Button>}>
             {t("assistant.summary.mustBump")}
           </Alert>
         )}

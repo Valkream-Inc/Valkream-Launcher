@@ -7,7 +7,7 @@
  */
 
 import { useCallback, useMemo, useState } from "react";
-import type { Channel, EditOp, LatestView, OutputFile, RemoteGameFiles, RemoteTextFile } from "@shared/types";
+import type { BumpPart, Channel, EditOp, LatestView, OutputFile, RemoteGameFiles, RemoteTextFile } from "@shared/types";
 import { createIndexValue, writeIndexValue } from "./index-edit";
 import { isEmptyDiff, type ModDiff } from "./prechangelog";
 
@@ -29,6 +29,8 @@ export interface UpdateSession {
   target: Channel;
   original: string;
   text: string;
+  /** Niveau de montée choisi avant l'édition, appliqué au résumé après les modifications. */
+  bumpPart: BumpPart;
   view: LatestView | null;
   /** Vue du latest tel que chargé (référence pour le pré-changelog). */
   baseView: LatestView | null;
@@ -52,6 +54,7 @@ const EMPTY: UpdateSession = {
   target: "stable",
   original: "",
   text: "",
+  bumpPart: "patch",
   view: null,
   baseView: null,
   modDiffs: {},

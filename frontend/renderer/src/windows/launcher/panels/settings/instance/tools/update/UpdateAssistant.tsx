@@ -2,8 +2,8 @@
  * @author Valkream Team
  * @license MIT-NC
  *
- * Assistant de mise à jour (admin) : 1. source, 2. entrées, 3. mods, 4. notes / événement / maintenance / équipe,
- * 5. résumé et enregistrement. Chaque étape est un bloc des réglages (même habillage que le reste du launcher).
+ * Assistant de mise à jour (admin) : la version est choisie avant l'édition ; elle est appliquée au résumé afin
+ * que les versions des entrées modifiées soient aussi incrémentées.
  */
 
 import { Button, Step, StepButton, Stepper, Typography } from "@mui/material";
@@ -19,10 +19,11 @@ import ModsStep from "./ModsStep";
 import NotesStep from "./NotesStep";
 import SourceStep from "./SourceStep";
 import SummaryStep from "./SummaryStep";
+import VersionStep from "./VersionStep";
 import { useUpdateSession } from "./use-update-session";
 import "./update-assistant.css";
 
-const STEPS = ["game", "index", "source", "entries", "mods", "notes", "summary"] as const;
+const STEPS = ["game", "index", "source", "version", "entries", "mods", "notes", "summary"] as const;
 
 export default function UpdateAssistant() {
   const { t } = useTranslation();
@@ -30,7 +31,7 @@ export default function UpdateAssistant() {
   const [step, setStep] = useState(0);
   // « Recommencer » vide la session ET revient à la première étape
   const api = { ...session, reset: () => { session.reset(); setStep(0); } };
-  // Jeu → Index → Source : l'index suffit ; les étapes suivantes demandent un latest chargé
+  // Jeu → Index → Source : l'index suffit ; version et étapes suivantes demandent un latest chargé
   const hasIndex = api.session.index !== null;
   const hasLatest = api.session.view !== null;
   const reachable = (position: number): boolean => position === 0 || (position <= 2 ? hasIndex : hasLatest);
@@ -39,6 +40,7 @@ export default function UpdateAssistant() {
     game: <GameStep api={api} />,
     index: <IndexStep api={api} />,
     source: <SourceStep api={api} />,
+    version: <VersionStep api={api} />,
     entries: <EntriesStep api={api} />,
     mods: <ModsStep api={api} />,
     notes: <NotesStep api={api} />,

@@ -2,7 +2,7 @@
  * @author Valkream Team
  * @license MIT-NC
  *
- * Étape 2 : les entrées du latest (modifier, ajouter, désactiver / réactiver les entrées en commentaire).
+ * Entrées du latest : modifier, ajouter, désactiver / réactiver les entrées en commentaire.
  */
 
 import { Alert, Box, Button, Stack, TextField, Typography } from "@mui/material";
@@ -11,7 +11,8 @@ import { useTranslation } from "react-i18next";
 
 import EntryCard from "./EntryCard";
 import ThemedSelect, { Option } from "./ThemedSelect";
-import { ENTRY_TYPES } from "./entry-helpers";
+import { ENTRY_TYPES, prefillEntryFileOptions } from "./entry-helpers";
+import type { EditOp } from "@shared/types";
 import type { UpdateApi } from "./use-update-session";
 
 const TIERS = ["game-base", "game-details"];
@@ -26,6 +27,7 @@ export default function EntriesStep({ api }: { api: UpdateApi }) {
   if (!view) return null;
 
   const exists = view.entries.some((item) => item.tier === tier && item.entry === name.trim()) || view.commented.some((item) => item.tier === tier && item.entry === name.trim());
+  const fileDefaults = prefillEntryFileOptions(session.gameId, name.trim(), type, view.entries);
 
   return (
     <Stack spacing={1.5}>
@@ -59,8 +61,24 @@ export default function EntriesStep({ api }: { api: UpdateApi }) {
               <Option key={item} value={item}>{item}</Option>
             ))}
           </ThemedSelect>
-          <Button variant="contained" disabled={busy || exists || !/^[\w.-]+$/.test(name.trim())} onClick={async () => { if (await apply([{ op: "add", tier, entry: name.trim(), type }])) setName(""); }}>{t("assistant.entries.add")}</Button>
+          <Button
+            variant="contained"
+            disabled={busy || exists || !/^[\w.-]+$/.test(name.trim())}
+            onClick={async () => {
+              const entry = name.trim();
+              const ops: EditOp[] = [{ op: "add", tier, entry, type }];
+              for (const [key, yaml] of Object.entries(fileDefaults.options)) ops.push({ op: "set", tier, entry, key, yaml });
+              if (await apply(ops)) setName("");
+            }}
+          >
+            {t("assistant.entries.add")}
+          </Button>
         </Stack>
+        {fileDefaults.template && (type === "zip_url" || type === "hash_url") && (
+          <Typography variant="caption" sx={{ display: "block", mt: 1 }}>
+            {t("assistant.entries.fileTemplate", { entry: fileDefaults.template.entry })}
+          </Typography>
+        )}
         {name.trim() && (session.remote?.entryNames.length ?? 0) > 0 && !session.remote?.entryNames.includes(name.trim()) && (
           <Alert severity="warning" sx={{ mt: 1 }}>{t("assistant.builder.unknownEntry", { entry: name.trim() })}</Alert>
         )}

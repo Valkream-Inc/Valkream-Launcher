@@ -29,7 +29,7 @@ export default function EntryCard({ entry, api }: { entry: EntryView; api: Updat
   const ref = { tier: entry.tier, entry: entry.entry };
   const specs = useOptionCatalog();
   const [link, setLink] = useState("");
-  const [withFiles, setWithFiles] = useState(false);
+  const [withFiles, setWithFiles] = useState(entry.yaml["hash-folder"] !== undefined);
   const [info, setInfo] = useState("");
   const [archiving, setArchiving] = useState(false);
   // hash_url : l'option `zip` (archive de tous les fichiers) est créée en même temps que le manifeste quand elle est demandée
@@ -49,7 +49,10 @@ export default function EntryCard({ entry, api }: { entry: EntryView; api: Updat
   const chosenLink = (kind: "zip" | "manifest"): string => {
     const current = typeof slotValue === "string" ? slotValue : scalarString(entry.yaml.content);
     if (link) return link;
-    if (current && isServerLink(current)) return current;
+    if (current && isServerLink(current)) {
+      if (kind === "zip") return format === "tar.gz" ? current.replace(/\.zip$/i, ".tar.gz") : current.replace(/\.tar\.gz$/i, ".zip");
+      return current;
+    }
     const base = suggestLink(session.gameId, entry.entry, kind, entry.version);
     const suggested = slotKey === "all" ? base : base.replace(/(\.[a-z.]+)$/, `-${slotKey}$1`);
     return kind === "zip" && format === "tar.gz" ? suggested.replace(/\.zip$/, ".tar.gz") : suggested;
@@ -85,7 +88,7 @@ export default function EntryCard({ entry, api }: { entry: EntryView; api: Updat
       ];
       if (withZip && entry.type === "hash_url") {
         // Archive du même dossier (option `zip`) : le launcher en extrait les fichiers manquants quand c'est plus rapide que les télécharger un à un
-        const link = slotKey === "all" ? suggestLink(session.gameId, entry.entry, "zip") : suggestLink(session.gameId, entry.entry, "zip").replace(/(\.[a-z.]+)$/, `-${slotKey}$1`);
+        const link = slotKey === "all" ? suggestLink(session.gameId, entry.entry, "zip", entry.version) : suggestLink(session.gameId, entry.entry, "zip", entry.version).replace(/(\.[a-z.]+)$/, `-${slotKey}$1`);
         const archiveLink = format === "tar.gz" ? link.replace(/\.zip$/, ".tar.gz") : link;
         setArchiving(true);
         try {

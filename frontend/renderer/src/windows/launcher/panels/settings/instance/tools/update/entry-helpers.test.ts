@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { fileSlug, isServerLink, listToYaml, scalarString, simpleList, suggestLink } from "./entry-helpers";
+import { fileSlug, isServerLink, listToYaml, prefillEntryFileOptions, scalarString, simpleList, suggestLink } from "./entry-helpers";
 
 describe("simpleList", () => {
   it("liste à tirets, liste en ligne, vide", () => {
@@ -31,6 +31,33 @@ describe("autres aides", () => {
     assert.equal(suggestLink("G", "game", "files"), "/games/G/hash/game/");
     assert.equal(fileSlug("../é"), "entry");
     assert.equal(fileSlug("a..b"), "a.b");
+  });
+  it("préremplit les options de fichiers du dernier type identique sans reprendre ses hash/liens", () => {
+    const result = prefillEntryFileOptions("G", "new-mods", "hash_url", [
+      {
+        type: "hash_url",
+        entry: "older-mods",
+        yaml: { content: "/games/G/hash/older.json", hash: "older" },
+      },
+      {
+        type: "hash_url",
+        entry: "last-mods",
+        yaml: {
+          content: "win32: /games/G/hash/last.json\nlinux: /games/G/hash/last-linux.json",
+          hash: "stale",
+          "hash-folder": "/games/G/hash/last-files/",
+          zip: "/games/G/last.zip",
+          to_ignore: '- "*.log"',
+        },
+      },
+    ]);
+
+    assert.equal(result.template?.entry, "last-mods");
+    assert.equal(result.options.content, '{"win32":"/games/G/hash/new-mods-win32.json","linux":"/games/G/hash/new-mods-linux.json"}');
+    assert.equal(result.options["hash-folder"], '"/games/G/hash/new-mods/"');
+    assert.equal(result.options.zip, '"/games/G/new-mods-1.tar.gz"');
+    assert.equal(result.options.to_ignore, '- "*.log"');
+    assert.equal(result.options.hash, undefined);
   });
   it("lien du serveur : chemin sûr", () => {
     assert.equal(isServerLink("/games/x/y.zip"), true);

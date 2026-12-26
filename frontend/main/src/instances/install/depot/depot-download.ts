@@ -52,7 +52,9 @@ const ACCOUNT_NAME = /^[A-Za-z0-9_.-]{2,64}$/;
 
 /** `Logging 'compte' into Steam3...` → `compte` (hors connexion anonyme). */
 export const parseDepotAccount = (line: string): string | undefined => {
-  const name = /logging\s+'([^']{1,64})'\s+into steam/i.exec(line)?.[1];
+  const name =
+    /logging\s+'([^']{1,64})'\s+into steam/i.exec(line)?.[1] ??
+    /next time you can login with -username\s+(\S+)\s+-remember-password/i.exec(line)?.[1];
   return name && ACCOUNT_NAME.test(name) && name.toLowerCase() !== "anonymous" ? name : undefined;
 };
 

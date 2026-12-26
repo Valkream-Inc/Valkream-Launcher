@@ -179,6 +179,12 @@ const createHashProvider = (source: "remote" | "steam" | "depot"): Provider => a
   // liste des fichiers en cause (rien n'est copié pour rien).
   const steamUsable = new Set<string>();
   const throwVersionMismatch = (): never => {
+    if (entry.depot !== undefined) {
+      context.onSourceNeeded?.(
+        toFetch.map(([file]) => file),
+        wanted.length,
+      );
+    }
     // `build` : texte traduit à la construction du message (fr par défaut), voir `GameSourceError`.
     throw new GameSourceError(
       entry.buildid === undefined ? "err.versionMismatch" : steamGame?.buildId ? "err.versionMismatchBuild" : "err.versionMismatchBuildUnknown",
@@ -279,11 +285,20 @@ const createHashProvider = (source: "remote" | "steam" | "depot"): Provider => a
       const fromSteam = path.join(steamGame.dir, ...file.split("/"));
       // Copie par flux : la progression avance aussi pendant un fichier de plusieurs Go
       const size = fs.statSync(fromSteam).size;
+      const copyHash = createHash("sha256");
       let copied = 0;
+      let lastProgressAt = 0;
       await copyFileWithProgress(fromSteam, partial, (bytes) => {
         copied += bytes;
+        const now = Date.now();
+        if (now - lastProgressAt < 250 && copied < size) return;
+        lastProgressAt = now;
         progress.update(file, size > 0 ? (copied / size) * 0.9 : 0.9, copied);
-      });
+      }, (chunk) => copyHash.update(chunk));
+      if (copyHash.digest("hex") !== expected) {
+        fs.rmSync(partial, { force: true });
+        throw new LocalizedError("err.hashInvalid", { name, file });
+      }
       stageVerified(file, partial);
       progress.finish(file, size);
       return;

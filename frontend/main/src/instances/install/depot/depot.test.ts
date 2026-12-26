@@ -58,6 +58,10 @@ describe("compte Steam mémorisé", () => {
 
   it("lit le compte dans la sortie (jamais anonymous, jamais de valeur douteuse)", () => {
     assert.equal(parseDepotAccount("Logging 'valkream_fan' into Steam3..."), "valkream_fan");
+    assert.equal(
+      parseDepotAccount("Success! Next time you can login with -username valkream_fan -remember-password instead of -qr."),
+      "valkream_fan",
+    );
     assert.equal(parseDepotAccount("Logging 'anonymous' into Steam3..."), undefined);
     assert.equal(parseDepotAccount("Logging 'x -dir /' into Steam3..."), undefined);
     assert.equal(parseDepotAccount("Got 12 files"), undefined);
@@ -75,7 +79,8 @@ describe("compte Steam mémorisé", () => {
     const seen: string[][] = [];
     const runner: DepotRunner = async (_c, args, { onLine }) => {
       seen.push(args);
-      onLine("Logging 'valkream_fan' into Steam3...");
+      onLine("Logging in with QR code...");
+      onLine("Success! Next time you can login with -username valkream_fan -remember-password instead of -qr.");
       return 0;
     };
     await downloadWithDepot(input(runner, account));

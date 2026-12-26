@@ -117,7 +117,7 @@ const instancesConfig: InstanceMainConfig[] = [
       "mods-admin-r5": ["game/R5/Content/Paks/~mods", "game/R5/Builds/WindowsServer/R5/Content/Paks/~mods"],
     },
     steamAppId: 3041230,
-    executable: { win32: "game/R5/Binaries/Win64/R5-Win64-Shipping.exe" },
+    executable: { win32: "game/Windrose.exe" },
     launchInServerDetails: false, // bouton « Rejoindre » (steam://connect) dans les détails du serveur
     defaultSettings: DEFAULT_SETTINGS,
   },
